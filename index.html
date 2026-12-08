@@ -28,12 +28,23 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 
 /* 背景・キャラ・スチル */
 #bg{position:absolute;inset:0;background-size:cover;background-position:center}
+/* 画面下部をうっすら沈めて、立ち絵が手前に立っているように見せる */
+#bg::after{content:'';position:absolute;left:0;right:0;bottom:0;height:48%;pointer-events:none;
+  background:linear-gradient(rgba(30,12,48,0),rgba(30,12,48,.28) 35%,rgba(30,12,48,.55))}
 #bgLabel{position:absolute;left:2cqw;top:15cqh;font-size:2.5cqw;color:rgba(255,255,255,.85);background:rgba(0,0,0,.28);padding:.4cqh 1.6cqw;border-radius:2cqw}
 #tint{position:absolute;inset:0;pointer-events:none;transition:background .8s}
-#chara{position:absolute;left:0;right:0;bottom:24cqh;height:64cqh;display:flex;justify-content:center;align-items:flex-end;
+/* 立ち絵：足元＝メッセージウィンドウ上端（bottom:8cqh + height:20cqh = 28cqh）に接地。頭はHUDの下（上端16cqh） */
+#chara{position:absolute;left:0;right:0;bottom:28cqh;height:56cqh;display:flex;justify-content:center;align-items:flex-end;isolation:isolate;
   opacity:0;transform:translateY(1.5cqh);transition:opacity .3s,transform .3s;pointer-events:none}
 #chara.show{opacity:1;transform:none}
-#charaImg{height:100%;max-width:100%;object-fit:contain;object-position:bottom}
+/* 足元の柔らかい楕円の影 */
+#chara::before{content:'';position:absolute;left:50%;bottom:0;width:30cqw;height:2.4cqh;z-index:-1;transform:translate(-50%,45%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(20,6,32,.55),rgba(20,6,32,.25) 60%,rgba(20,6,32,0))}
+#charaImg{height:100%;max-width:100%;object-fit:contain;object-position:bottom;display:block}
+/* タイトル画面中：キャラは右寄せ・画面下部に接地（ロゴ・ボタンと重ならない） */
+#game:has(#screen.title:not([hidden])) #chara{bottom:calc(9cqh + env(safe-area-inset-bottom));height:60cqh;justify-content:flex-end}
+#game:has(#screen.title:not([hidden])) #charaImg,#game:has(#screen.title:not([hidden])) #sil{transform:translateX(6cqw)}
+#game:has(#screen.title:not([hidden])) #chara::before{left:auto;right:10cqw;transform:translateY(45%)}
 #emote{position:absolute;left:62%;top:4%;font-size:9cqw;line-height:1;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.6,1);
   filter:drop-shadow(0 0 1cqw rgba(255,255,255,.9))}
 #emote.on{opacity:1;transform:none}
@@ -97,9 +108,18 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .choice .tag{font-size:2.7cqw;background:#8e44ad;color:#fff;padding:.3cqh 1.8cqw;border-radius:3cqw;white-space:nowrap;flex:0 0 auto}
 #choices.grid .choice{flex-direction:column;align-items:flex-start;justify-content:center;gap:.3cqh;min-height:6cqh;padding:.4cqh 3cqw;font-size:3.6cqw}
 #choices.grid .choice .tag{font-size:2.5cqw;padding:.2cqh 1.6cqw}
-#toolbar{position:absolute;left:2cqw;right:2cqw;bottom:calc(1cqh + env(safe-area-inset-bottom));height:5.8cqh;z-index:8;display:flex;justify-content:flex-end;gap:1.6cqw}
-#toolbar button{min-width:17cqw;background:rgba(36,16,56,.88);border:.4cqw solid #b57edc;border-radius:3cqw;font-size:3.4cqw;font-weight:bold}
-#toolbar button.on{background:#d35fb7;border-color:#ffd6ec}
+/* ツールバー：メッセージ枠と同じ横幅で4等分（幅・高さ・間隔を均一に） */
+#toolbar{position:absolute;left:3cqw;right:3cqw;bottom:calc(1cqh + env(safe-area-inset-bottom));height:5.4cqh;z-index:8;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw}
+#toolbar button{height:100%;min-width:0;padding:0;border-radius:3cqw;font-size:3.4cqw;font-weight:bold;letter-spacing:.05em;color:#f6e6ff;
+  background:linear-gradient(#5a2d82,#341650 55%,#26103c);border:.35cqw solid #b57edc;
+  box-shadow:inset 0 .25cqh 0 rgba(255,255,255,.22),0 .45cqh 0 #170824,0 .8cqh 1.6cqw rgba(0,0,0,.35);
+  text-shadow:0 .15cqh 0 rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s,filter .15s}
+#toolbar button:active{transform:translateY(.35cqh);box-shadow:inset 0 .25cqh 0 rgba(255,255,255,.22),0 .1cqh 0 #170824}
+#toolbar button.on{color:#fff;background:linear-gradient(#ff8fd0,#d35fb7 55%,#a83c93);border-color:#ffd6ec;
+  box-shadow:inset 0 .25cqh 0 rgba(255,255,255,.45),0 .45cqh 0 #6e1f5f,0 0 2.2cqw rgba(255,140,210,.75)}
+#toolbar button:disabled{color:rgba(246,230,255,.45);background:linear-gradient(#3a3044,#2a2232);border:.35cqw dashed rgba(181,126,220,.4);
+  box-shadow:none;text-shadow:none;cursor:default;transform:none}
 
 /* 演出 */
 #banner{position:absolute;left:0;right:0;top:36cqh;z-index:9;text-align:center;font-size:7.5cqw;font-weight:bold;pointer-events:none;opacity:0;
@@ -124,19 +144,47 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 
 /* 画面（タイトル等）・オーバーレイ */
 #screen{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column}
-#screen.title{background:linear-gradient(rgba(42,16,66,.85),rgba(120,50,140,.15) 30%,rgba(0,0,0,0) 45%,rgba(42,16,66,.92) 62%)}
-.tTop{text-align:center;padding-top:calc(env(safe-area-inset-top) + 5cqh)}
+/* タイトル：上＝ロゴ帯（〜25cqh）、右下＝キャラ（31cqh〜）、左下＝ボタン列 */
+#screen.title{background:
+  linear-gradient(rgba(42,16,66,.82),rgba(42,16,66,.55) 20%,rgba(42,16,66,0) 32%),
+  linear-gradient(90deg,rgba(42,16,66,.78),rgba(42,16,66,.45) 42%,rgba(42,16,66,0) 60%)}
+.tTop{position:relative;text-align:center;padding-top:calc(env(safe-area-inset-top) + 3.5cqh)}
 .tSub{font-size:3.4cqw;letter-spacing:.3em;color:#ffd6ec}
-.tTop h1{margin:1cqh 0 0;font-size:9cqw;line-height:1.15;letter-spacing:.05em;text-shadow:0 0 2cqw #d35fb7,0 0 5cqw #8e44ad}
-.tTop h1 span{font-size:13cqw;color:#ffd6ec}
-.tVer{display:inline-block;margin-top:1.2cqh;font-size:2.8cqw;background:rgba(0,0,0,.35);padding:.3cqh 2.5cqw;border-radius:3cqw}
-.tBtns{position:absolute;left:12cqw;right:4cqw;bottom:12cqh;display:flex;flex-direction:column;gap:1.4cqh}
-.tBtns button,.bigBtn{min-height:6cqh;border-radius:4cqw;font-size:4.4cqw;font-weight:bold;color:#4a1f66;background:linear-gradient(90deg,#fff,#f6e6ff);box-shadow:0 .6cqh 0 #9b59b6}
-.tBtns button:disabled{opacity:.45}
-.tRec{position:absolute;left:4cqw;right:4cqw;bottom:calc(3cqh + env(safe-area-inset-bottom));text-align:right;font-size:3.2cqw;color:#ffd6ec;text-decoration:underline;pointer-events:auto}
-#screen.splash{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#6b2f8f,#1d0b2c)}
-.splashTxt{font-size:5cqw;font-weight:bold;animation:blink 1.4s infinite;margin-top:6cqh}
-.splashSub{font-size:3cqw;opacity:.8;margin-top:2cqh;text-align:center;line-height:1.6}
+.tLogo{position:relative;display:inline-block;margin:1cqh 0 0}
+.tLogo h1{margin:0;line-height:1.12;letter-spacing:.02em;font-weight:900;
+  background:linear-gradient(#fff 0%,#ffd1ee 30%,#e58ad6 58%,#a35ae0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 .25cqw #fff) drop-shadow(0 0 .25cqw #fff) drop-shadow(0 .5cqw 0 #5b2a86) drop-shadow(0 0 2.2cqw rgba(211,95,183,.75))}
+.tLogo h1 .l1{display:block;font-size:11.5cqw}
+.tLogo h1 .l2{display:block;font-size:9.5cqw;letter-spacing:.12em}
+.tLogo .spk{position:absolute;color:#fff6c8;text-shadow:0 0 1.2cqw #ffd6ec,0 0 2.4cqw #d35fb7;line-height:1;pointer-events:none;animation:twinkle 2.4s infinite}
+.tLogo .s1{left:-4cqw;top:-1cqh;font-size:5cqw}
+.tLogo .s2{right:-3cqw;top:2cqh;font-size:3.6cqw;animation-delay:.8s}
+.tLogo .s3{left:4cqw;bottom:-.5cqh;font-size:3cqw;animation-delay:1.5s;color:#ffd6ec}
+.tLogo .s4{right:9cqw;bottom:-1.5cqh;font-size:4cqw;animation-delay:.4s;color:#e3c4ff}
+/* 「第2段階」：ロゴ右下に斜めのリボン。キャラの頭（31cqh〜）より上に収まる */
+.tVer{position:absolute;right:-2cqw;bottom:-3.6cqh;transform:rotate(-6deg);font-size:2.9cqw;font-weight:bold;letter-spacing:.1em;color:#fff;
+  background:linear-gradient(90deg,#8e44ad,#d35fb7);padding:.4cqh 3cqw;border-radius:3cqw;border:.3cqw solid #ffd6ec;box-shadow:0 .4cqh 1.2cqw rgba(40,0,60,.45)}
+/* タイトルボタン：左列・同じ幅/高さ/間隔 */
+.tBtns{position:absolute;left:5cqw;width:44cqw;bottom:calc(11cqh + env(safe-area-inset-bottom));display:grid;grid-auto-rows:6.4cqh;gap:1.6cqh}
+.tBtns button{width:100%;height:100%;padding:0;border-radius:3.5cqw;font-size:4.4cqw;font-weight:bold;letter-spacing:.08em;color:#4a1f66;
+  background:linear-gradient(#fff 0%,#f7e9ff 50%,#e9cdfb 100%);border:.4cqw solid #fff;
+  box-shadow:inset 0 -.4cqh 0 rgba(155,89,182,.18),0 .6cqh 0 #8e44ad,0 1.2cqh 2.4cqw rgba(30,8,50,.45);
+  transition:transform .08s,box-shadow .08s}
+.tBtns button:active:not(:disabled){transform:translateY(.5cqh);box-shadow:inset 0 -.4cqh 0 rgba(155,89,182,.18),0 .1cqh 0 #8e44ad,0 .4cqh 1.2cqw rgba(30,8,50,.4)}
+.tBtns button:disabled{cursor:default;color:rgba(255,255,255,.5);background:linear-gradient(#6d6378,#4e4558);border:.4cqw dashed rgba(255,255,255,.35);
+  box-shadow:0 .3cqh 0 #2e2836;text-shadow:none}
+.bigBtn{min-height:6cqh;border-radius:4cqw;font-size:4.4cqw;font-weight:bold;color:#4a1f66;background:linear-gradient(90deg,#fff,#f6e6ff);box-shadow:0 .6cqh 0 #9b59b6}
+.tRec{position:absolute;left:4cqw;bottom:calc(3cqh + env(safe-area-inset-bottom));font-size:3cqw;color:#ffd6ec;text-decoration:underline;pointer-events:auto;
+  background:rgba(42,16,66,.6);padding:.6cqh 3cqw;border-radius:3cqw}
+/* スプラッシュ：キービジュアル（title.png）を全面に */
+#screen.splash{align-items:center;justify-content:flex-end;background:#1d0b2c}
+.splashImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fadeIn .9s}
+.splashFoot{position:relative;width:100%;text-align:center;padding:10cqh 0 calc(4cqh + env(safe-area-inset-bottom));
+  background:linear-gradient(rgba(29,11,44,0),rgba(29,11,44,.7) 45%,rgba(29,11,44,.88))}
+.splashFoot .tSub{font-size:3cqw}
+.splashTxt{display:inline-block;font-size:5cqw;font-weight:bold;animation:blink 1.4s infinite;margin-top:1.4cqh;padding:.8cqh 6cqw;border-radius:5cqw;
+  background:linear-gradient(90deg,rgba(142,68,173,.85),rgba(211,95,183,.85));border:.35cqw solid #ffd6ec;box-shadow:0 0 3cqw rgba(255,150,210,.6)}
+.splashSub{font-size:3cqw;opacity:.85;margin-top:1.4cqh;text-align:center;line-height:1.6}
 #screen.form{background:linear-gradient(#3b1d57,#1d0b2c);padding:calc(env(safe-area-inset-top) + 8cqh) 7cqw 4cqh}
 .form h2{font-size:5.6cqw;text-align:center;margin:0 0 5cqh}
 .form label{display:block;font-size:3.8cqw;margin-bottom:3cqh}
@@ -184,6 +232,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 @keyframes floatUp{0%{opacity:0;transform:translateY(1cqh)}20%{opacity:1}100%{opacity:0;transform:translateY(-5cqh)}}
 @keyframes toast{0%{opacity:0;transform:translateY(-1cqh)}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
 @keyframes beat{0%,100%{transform:scale(1)}40%{transform:scale(1.25)}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
 </style>
 </head>
@@ -563,7 +612,9 @@ let faceReq=0, bgReq=0;
 // ---------- 衣装・脇役 ----------
 // 衣装の使い分け:
 //   仕事の場面（outfitLock='suit' か null）… 表情立ち絵 satoko_<表情>.png（＝スーツ姿）をそのまま使う
-//   私服の場面（デート・季節イベント・休日のLINE）… 衣装立ち絵 satoko_outfit_<衣装>.png を表示し、
+//   私服の場面（デート・季節イベント・週末に自分から送るLINE）… 衣装立ち絵 satoko_outfit_<衣装>.png を表示し、
+//   デートの私服は、デートスポットへ移動して背景が切り替わった時点で着替える（誘いの会話中は仕事服のまま）。
+//   デートが終わったら仕事服（'suit'）に戻す。
 //   衣装絵は表情が1種類なので、表情は頭の横の「エモート」（♡・！・💧など）で表す。
 //   衣装絵が無いときは表情立ち絵にフォールバック。
 let outfitLock = null;   // 場面の衣装（各場面のはじめに設定する）
@@ -1093,7 +1144,7 @@ async function weekendRest(text){
 
 async function weekend(){
   hideChara(); setBg('bg_office'); Sound.playBGM('daily'); updateHUD('週末');
-  outfitLock=seasonOutfit();   // 休日のさとこは季節の私服
+  outfitLock='suit';   // デートの誘い（LINE経由も含む）の会話中は仕事服。私服への着替えは date() でスポットに移動してから
   await banner('週末');
   // 季節イベント（該当月の第1週・1周で1回）
   const c=cal(G.turn);
@@ -1182,6 +1233,7 @@ async function weekend(){
 
 async function date(key, invited){
   const sp=SPOTS[key];
+  hideChara();   // 誘いの場面の仕事服の立ち絵を消してから、スポットへ移動して着替える
   setBg(sp.bg); Sound.playBGM(key==='izakaya'||key==='illumination'?'night':'date'); updateHUD('デート');
   // レア衣装：ミニスカ＋黒タイツ（滅多に履かない。仲良し以上でたまに）
   outfitLock = (G.tokimeki>=40 && Math.random()<0.15) ? 'miniskirt' : sp.outfit;
@@ -1215,7 +1267,7 @@ async function date(key, invited){
   if(total>=9){ await S('…今日、すっごく楽しかった。','blush'); await S('{nick}といると、時間があっという間だね。','blush'); }
   else if(G.stats[sp.stat]>=50) await S(sp.closeHigh,'smile');
   else await S('今日はありがと！ よし、次はどこ行こっか！','smile');
-  hideChara();
+  hideChara(); outfitLock='suit';   // デート終了。日常の服装に戻す
   if(total>=CFG.DATE_GOOD_TOTAL) addTokimeki(CFG.DATE_GOOD_BONUS);   // デート全体の手ごたえボーナス
   const sg=addStat(sp.stat,1);
   G.dates[key]++; G.lastDateTurn=G.turn; G.lastSpot=key; touchContact(); addFatigue(CFG.DATE_FATIGUE);
@@ -1239,6 +1291,7 @@ async function messageEvent(){
 // 週末にさとこへメッセージを送る（さみしいオーラを晴らすのにも使える）
 async function sendMessage(){
   Sound.se('phone');
+  outfitLock=seasonOutfit();   // 休日のLINEのやりとりは季節の私服（従来どおり）
   await N('さとこにメッセージを送った。');
   const opts=[
     {text:'今日の仕事、おつかれさま！', t:2, r:[['smile','ありがと！ {nick}もおつかれさま！']]},
@@ -1306,7 +1359,7 @@ async function seasonalEvent(key){
   if(res.t>0) addTokimeki(res.t);
   touchContact();
   await playLines(ev.outro);
-  hideChara(); outfitLock=seasonOutfit(); Sound.playBGM('daily');
+  hideChara(); outfitLock='suit'; Sound.playBGM('daily');
 }
 
 // ---------- ライバルイベント（ゆういち） ----------
@@ -1323,7 +1376,7 @@ async function rivalEvent(){
     await S('でも、来週は{nick}と遊びたいな！','smile');
     addTokimeki(-2);
     G.rivalCooldown=2;
-    hideChara(); outfitLock=seasonOutfit();
+    hideChara(); outfitLock='suit';
     return;
   }
   await S('{nick}、勝負するの!? がんばって！','smile');
@@ -1343,7 +1396,7 @@ async function rivalEvent(){
     addTokimeki(1);
     G.rivalCooldown=2;
   }
-  hideChara(); outfitLock=seasonOutfit();
+  hideChara(); outfitLock='suit';
 }
 
 // ゲーセン対戦ミニゲーム：動くマーカーが金のゾーンに入ったときに止める
@@ -1546,8 +1599,8 @@ function loadGame(data){
 
 function showSplash(){
   el.screen.hidden=false; el.screen.className='splash';
-  el.screen.innerHTML=`<div class="tSub">さとこゲーム第三弾</div><img src="images/title.png" alt="ときめきさとこメモリアル" style="width:min(92%,62cqh);border-radius:4cqw;margin-top:2cqh;box-shadow:0 2cqh 6cqw rgba(60,0,80,.35)">
-    <div class="splashTxt">タップしてはじめる</div><div class="splashSub">音が出ます<br>（設定でOFFにできます）</div>`;
+  el.screen.innerHTML=`<img class="splashImg" src="images/title.png" alt="ときめきさとこメモリアル">
+    <div class="splashFoot"><div class="tSub">さとこゲーム第三弾</div><div class="splashTxt">タップしてはじめる</div><div class="splashSub">音が出ます<br>（設定でOFFにできます）</div></div>`;
   el.screen.onclick=()=>{ el.screen.onclick=null; Sound.init(); showTitle(); };
 }
 function showTitle(){
@@ -1555,7 +1608,9 @@ function showTitle(){
   setBg('bg_office'); showChara('smile'); Sound.playBGM('title');
   const rec=LS.get(KEY.rec,{seen:{},best:0}), seenN=Object.keys(rec.seen||{}).length, hasAuto=!!LS.get(KEY.auto,null);
   el.screen.hidden=false; el.screen.className='title'; el.screen.onclick=null;
-  el.screen.innerHTML=`<div class="tTop"><div class="tSub">さとこゲーム第三弾</div><h1>ときめき<br><span>さとこ</span><br>メモリアル</h1><div class="tVer">第2段階</div></div>
+  el.screen.innerHTML=`<div class="tTop"><div class="tSub">さとこゲーム第三弾</div>
+      <div class="tLogo"><h1><span class="l1">ときめきさとこ</span><span class="l2">メモリアル</span></h1>
+        <i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">♡</i><i class="spk s4">✧</i><div class="tVer">第2段階</div></div></div>
     <div class="tBtns">
       <button id="tNew">はじめから</button>
       <button id="tCont" ${hasAuto?'':'disabled'}>つづきから</button>
