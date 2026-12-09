@@ -1,0 +1,159 @@
+RATE-LIMIT 78 (試行1/5): 60秒待って再試行
+RATE-LIMIT 81 (試行1/5): 60秒待って再試行
+RATE-LIMIT 84 (試行1/5): 60秒待って再試行
+RATE-LIMIT 84 (試行2/5): 60秒待って再試行
+RATE-LIMIT 84 (試行3/5): 60秒待って再試行
+RATE-LIMIT 86 (試行1/5): 60秒待って再試行
+RATE-LIMIT 86 (試行2/5): 60秒待って再試行
+RATE-LIMIT 88 (試行1/5): 60秒待って再試行
+RATE-LIMIT 88 (試行2/5): 60秒待って再試行
+RATE-LIMIT 89 (試行1/5): 60秒待って再試行
+RATE-LIMIT 89 (試行2/5): 60秒待って再試行
+RATE-LIMIT 94 (試行1/5): 60秒待って再試行
+RATE-LIMIT 94 (試行2/5): 60秒待って再試行
+RATE-LIMIT 97 (試行1/5): 60秒待って再試行
+RATE-LIMIT 98 (試行1/5): 60秒待って再試行
+RATE-LIMIT 100 (試行1/5): 60秒待って再試行
+RATE-LIMIT 100 (試行2/5): 60秒待って再試行
+RATE-LIMIT 100 (試行3/5): 60秒待って再試行
+RATE-LIMIT 100 (試行4/5): 60秒待って再試行
+RATE-LIMIT 100 (試行5/5): 60秒待って再試行
+FAIL 100: 最終失敗、後で再試行対象にする: /python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 429: Too Many Requests
+
+RATE-LIMIT 101 (試行1/5): 60秒待って再試行
+RATE-LIMIT 101 (試行2/5): 60秒待って再試行
+RATE-LIMIT 102 (試行1/5): 60秒待って再試行
+RATE-LIMIT 103 (試行1/5): 60秒待って再試行
+RATE-LIMIT 104 (試行1/5): 60秒待って再試行
+RATE-LIMIT 104 (試行2/5): 60秒待って再試行
+RATE-LIMIT 104 (試行3/5): 60秒待って再試行
+RATE-LIMIT 104 (試行4/5): 60秒待って再試行
+RATE-LIMIT 104 (試行5/5): 60秒待って再試行
+FAIL 104: 最終失敗、後で再試行対象にする: /python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 429: Too Many Requests
+
+RATE-LIMIT 105 (試行1/5): 60秒待って再試行
+RATE-LIMIT 105 (試行2/5): 60秒待って再試行
+RATE-LIMIT 105 (試行3/5): 60秒待って再試行
+進捗: 生成25 スキップ78 失敗2 / 全516
+RATE-LIMIT 106 (試行1/5): 60秒待って再試行
+RATE-LIMIT 106 (試行2/5): 60秒待って再試行
+RATE-LIMIT 106 (試行3/5): 60秒待って再試行
+RATE-LIMIT 106 (試行4/5): 60秒待って再試行
+RATE-LIMIT 106 (試行5/5): 60秒待って再試行
+FAIL 106: 最終失敗、後で再試行対象にする: /python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 429: Too Many Requests
+
+RATE-LIMIT 107 (試行1/5): 60秒待って再試行
+RATE-LIMIT 107 (試行2/5): 60秒待って再試行
+RATE-LIMIT 108 (試行1/5): 60秒待って再試行
+RATE-LIMIT 108 (試行2/5): 60秒待って再試行
+RATE-LIMIT 108 (試行3/5): 60秒待って再試行
+RATE-LIMIT 109 (試行1/5): 60秒待って再試行
+RATE-LIMIT 109 (試行2/5): 60秒待って再試行
+RATE-LIMIT 109 (試行3/5): 60秒待って再試行
+RATE-LIMIT 109 (試行4/5): 60秒待って再試行
+RATE-LIMIT 109 (試行5/5): 60秒待って再試行
+FAIL 109: 最終失敗、後で再試行対象にする: /python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 429: Too Many Requests
+
+RATE-LIMIT 110 (試行1/5): 60秒待って再試行
+RATE-LIMIT 110 (試行2/5): 60秒待って再試行
+RATE-LIMIT 110 (試行3/5): 60秒待って再試行
+RATE-LIMIT 110 (試行4/5): 60秒待って再試行
+RATE-LIMIT 110 (試行5/5): 60秒待って再試行
+FAIL 110: 最終失敗、後で再試行対象にする: /python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 429: Too Many Requests
+
+RATE-LIMIT 111 (試行1/5): 60秒待って再試行
+RATE-LIMIT 111 (試行2/5): 60秒待って再試行
+RATE-LIMIT 112 (試行1/5): 60秒待って再試行
+RATE-LIMIT 112 (試行2/5): 60秒待って再試行
+RATE-LIMIT 112 (試行3/5): 60秒待って再試行
+RATE-LIMIT 113 (試行1/5): 60秒待って再試行
+RATE-LIMIT 113 (試行2/5): 60秒待って再試行
+RATE-LIMIT 113 (試行3/5): 60秒待って再試行
+RATE-LIMIT 113 (試行4/5): 60秒待って再試行
+FAIL 127 (試行1/5): us, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/client.py", line 305, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response
+
+FAIL 1 (試行1/5): /usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+FAIL 1 (試行2/5): /usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+FAIL 1 (試行3/5): /usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+FAIL 1 (試行4/5): /usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+FAIL 1 (試行5/5): /usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+FAIL 1: 最終失敗、後で再試行対象にする: /usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+FAIL 9 (試行1/5): /usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+FAIL 9 (試行2/5): /usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+

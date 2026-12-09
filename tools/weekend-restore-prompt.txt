@@ -1,0 +1,79 @@
+恋愛シミュレーションゲーム「ときめきさとこメモリアル」の index.html の weekend() 関数を、週末メニューの旧2段階式に復元する編集をしてほしい。作業ディレクトリは /home/hatch/workspace/tokimeki-satoko 。
+
+weekend() の後半は1画面の8項目リストになっている（プロンプト「週末だ。さとこをどこに誘おう？」でデート先6か所＋メッセージを送る＋ゆっくり休む）。この部分だけを置き換える。季節イベント・ゆういちに先を越された週末・さとこからの誘い（LINE含む）の処理は weekend() の前半にあり、一切変更しないこと。
+
+以下の for(;;){...} ブロック全体（「週末の行動は1回の選択で決める」というコメント行を含む）。このブロックは index.html の weekend() 関数内の、showPrompt('週末だ。さとこをどこに誘おう？') から始まる for ループで、choose の選択肢がデート先6か所＋「メッセージを送る」＋「ゆっくり休む」になっているもの。Read で該当箇所をまず確認すること。
+
+上記ブロックを以下に置き換える（承諾率の計算・断られ時の分岐・疲れの扱いは現状の式と文言をそのまま維持すること）：
+
+// 週末メニュー（旧2段階式に復元。v8）
+// 第1段階：過ごし方を3択で選ぶ。第2段階：デート先を選ぶ（未解放はロック表示で、選ぶと条件を教えて選び直し）
+for(;;){
+showPrompt('週末だ。どう過ごそう？');
+const a=await choose([
+{text:'デートに誘う', tag:'さとこと出かける'},
+{text:'メッセージを送る', tag:'さみしいオーラ解消'},
+{text:'ひとりでゆっくり過ごす', tag:'疲れ ' + G.fatigue},
+]);
+if(a===1) return sendMessage();
+if(a===2) return weekendRest();
+// 第2段階：デート先を選ぶ。「やっぱりやめておく」で第1段階に戻る
+for(;;){
+showPrompt('週末だ。さとこをどこに誘おう？');
+const keys=Object.keys(SPOTS);
+const j=await choose([...keys.map(k=>{ const sp=SPOTS[k]; const locked=G.tokimeki<sp.unlock;
+return locked? {text:sp.name, tag:'🔒 ときめき' + sp.unlock + '〜'}: {text:sp.name, tag:STATS[sp.stat]};}),
+{text:'やっぱりやめておく', tag:'前の画面に戻る'}], true);
+if(j===keys.length) break;
+const key=keys[j], sp=SPOTS[key];
+if(G.tokimeki<sp.unlock){
+await S('{nick}、' + sp.name + 'はね、もっと仲良くなったら一緒に行こ！ あとちょっとだよ！','smile');
+continue;
+}
+let p=CFG.ACCEPT_BASE + G.tokimeki*CFG.ACCEPT_PER_TOKI;
+if(G.stats[sp.stat]>=30) p+=CFG.ACCEPT_STAT_BONUS;
+if(G.fatigue>=CFG.FATIGUE_EXHAUSTED) p-=CFG.ACCEPT_TIRED_PENALTY;
+if(datedLast) p-=CFG.ACCEPT_CONSEC_PENALTY;
+if(G.eager){ p+=CFG.ACCEPT_EAGER_BONUS; G.eager=false;}
+p=clamp(p,0.15,0.95);
+const totalDates=Object.values(G.dates).reduce((a,b)=>a+b,0);
+if(totalDates===0) p=1; // はじめてのお誘いは必ずOK
+Sound.se('phone'); await wait(500);
+if(Math.random()<p){
+await S(pick(sp.accept),'smile');
+await date(key,false);
+} else if(G.fatigue>=CFG.FATIGUE_EXHAUSTED){
+await S('{nick}、最近がんばりすぎてない？ 今回はしっかり休んで、元気になったら行こ！ 約束ね！','surprise');
+addTokimeki(1);
+await weekendRest(null);
+} else {
+await S(pick(DECLINES),'sad');
+await weekendRest(null);
+}
+return;
+}
+}
+
+注意：上記の新しいコードではテンプレートリテラルを避けて文字列連結に書き換えてあるが、これはあくまで指示文の都合である。実際の編集では、元のコードと同じテンプレートリテラル記法（バッククォート＋${}）を使ってよい。元のファイルの記法に合わせること。
+
+通しプレイsimが新しい2段階メニューを正しく回れるよう、__pick 関数に以下を追加・修正する：
+- smart 戦略：プロンプト文に「どう過ごそう」が含まれるときは必ず 0（デートに誘う）を返す分岐を、ミニゲーム分岐の直後・n===6 分岐の前あたりに追加する。
+- casual 戦略の「どこに誘おう」分岐：n-1 は「やっぱりやめておく」、n-2 は最後のスポットになったので、コメントと挙動を合わせる。r>=0.8 のとき n-1（やめておく→第1段階へ戻る）、それ以外は解放済みスポットからランダム、という形に直す（2割やめておく・8割デートのつもりで書く）。
+- casual 戦略に「どう過ごそう」分岐を追加する：r<0.6 なら 0（デート）、r<0.8 なら 1（メッセージ）、それ以外は 2（休む）。この分岐は「どこに誘おう」分岐より前に置く。
+- 既存の他の分岐（育成コマンド n===6 など）は触らないこと。
+
+「設定変更」の節あたり、v7 の記述の後に v8（未公開）の項目を追加する。内容：「v8（2026-12-09、未公開）：週末メニューを旧2段階式に復元（本人指示「週末はなにする？の所のメニュー画面が前の方が良かった」）。第1段階「週末だ。どう過ごそう？」でデートに誘う／メッセージを送る／ひとりでゆっくり過ごすの3択、第2段階「週末だ。さとこをどこに誘おう？」でスポット一覧（未解放はロック表示）＋「やっぱりやめておく」（第1段階に戻る）。承諾率・疲れ・季節イベント・さとこからの誘い等の挙動は維持。フルボイス化と合わせて v8 として公開予定。」という趣旨で簡潔に。
+
+
+- GitHubへのpush・公開はしない。version.json・sw.js・index.html内のAPP_VERは変更しない。
+- audio/voice/ と tools/gen_voices.py には絶対に触らない（別ジョブで音声生成中）。
+- weekend() の前半（季節イベント・ゆういち・さとこからの誘い）と date()・sendMessage()・weekendRest() は変更しない。
+- NG事項：年齢ネタ禁止、さとこに悪口・愚痴を言わせない、色っぽい表現なし、バッドエンドなし。新しいセリフは追加しない（既存の文言のみ使う）。
+
+編集後に次を実行して結果を報告すること：
+1. index.html から script タグの中身を抜き出して /tmp/weekend-check.js に書き、node --check /tmp/weekend-check.js で構文チェック。
+2. node tests/sim.js 5 smart を実行し、5周ともエンディングまで到達すること（FAIL や stuck がないこと）を確認。
+3. node tests/sim.js 3 casual を実行し、3周ともエンディングまで到達すること。
+4. 2段階メニューが実際に出ることの確認：index.html の weekend() 内に「どう過ごそう」と「どこに誘おう」の両プロンプトがあり、choose の呼び出しが2か所あることを grep で示す。
+
+最後に、変更内容・sim結果（エンディング分布と平均プレイ時間）・残課題を簡潔に報告すること。

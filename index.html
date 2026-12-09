@@ -43,13 +43,27 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 #chara.show{opacity:1;transform:none}
 #charaImg{height:100%;max-width:none;object-fit:contain;object-position:top;display:block}
 /* タイトル画面中：全身表示。キャラは右寄せ・画面下部に接地（ロゴ・ボタンと重ならない） */
-#game:has(#screen.title:not([hidden])) #chara{top:auto;bottom:calc(9cqh + env(safe-area-inset-bottom));height:60cqh;justify-content:flex-end;align-items:flex-end;
-  -webkit-mask-image:none;mask-image:none}
-#game:has(#screen.title:not([hidden])) #charaImg{max-width:100%;object-position:bottom}
-#game:has(#screen.title:not([hidden])) #charaImg,#game:has(#screen.title:not([hidden])) #sil{transform:translateX(6cqw)}
-/* 足元の柔らかい楕円の影（全身表示のタイトル画面だけ。会話シーンの見切れ構図では出さない） */
-#game:has(#screen.title:not([hidden])) #chara::before{content:'';position:absolute;right:10cqw;bottom:0;width:30cqw;height:2.4cqh;z-index:-1;transform:translateY(45%);border-radius:50%;
-  background:radial-gradient(closest-side,rgba(20,6,32,.55),rgba(20,6,32,.25) 60%,rgba(20,6,32,0))}
+/* タイトル画面・スプラッシュ中は立ち絵を出さない（キービジュアル title.png が主役。立ち絵が背景の家具に乗って見えるのを防ぐ） */
+#game:has(#screen.title:not([hidden])) #chara,#game:has(#screen.splash:not([hidden])) #chara{display:none}
+/* title.png にはロゴが描かれているので、HTMLのロゴ文字は重ねない（場所だけ確保して「第2.5段階」リボンの位置を保つ） */
+#screen.title .tLogo h1,#screen.title .tLogo .spk{visibility:hidden}
+/* スマホUI（LINE風メッセージの場面）：立ち絵の代わりに、画面中央にスマホの枠とチャット欄を出す */
+#phone{position:absolute;left:50%;top:calc(12cqh + env(safe-area-inset-top));width:66cqw;height:48cqh;transform:translateX(-50%);z-index:4;
+  display:none;flex-direction:column;background:#1b1124;border:1.6cqw solid #241830;border-radius:7cqw;overflow:hidden;
+  box-shadow:0 0 0 .4cqw #6d4f8c,0 1.5cqh 4cqw rgba(20,6,32,.6);animation:fadeIn .25s}
+#game.phoneOn #phone{display:flex}
+#phone .pNotch{position:absolute;left:50%;top:.6cqh;width:16cqw;height:1.2cqh;transform:translateX(-50%);background:#241830;border-radius:1cqh;z-index:1}
+#phone .pHead{display:flex;align-items:center;gap:2.4cqw;padding:2.6cqh 3.5cqw 1cqh;background:linear-gradient(#3b1d57,#5a2d7e);color:#fff}
+#phone .pIcon{width:9cqw;height:9cqw;border-radius:50%;flex:0 0 auto;border:.4cqw solid #ffd6ec;background:#fff url("images/satoko_normal.png") 50% 15%/340% auto no-repeat}
+#phone .pName{font-size:3.8cqw;font-weight:bold}
+#phone .pChat{flex:1;display:flex;flex-direction:column;gap:1cqh;padding:1.4cqh 2.6cqw;overflow-y:auto;background:#cfd9ec;-webkit-overflow-scrolling:touch}
+#phone .pChat>:first-child{margin-top:auto}
+#phone .pb{max-width:80%;padding:.9cqh 3cqw;border-radius:3.6cqw;font-size:3.6cqw;line-height:1.55;white-space:pre-wrap;word-break:break-all;color:#2a1838;animation:fadeIn .2s}
+#phone .pb.in{align-self:flex-start;background:#fff;border-top-left-radius:1cqw}
+#phone .pb.out{align-self:flex-end;background:#a6e483;border-top-right-radius:1cqw}
+#phone .pNext{position:absolute;right:4cqw;bottom:1cqh;font-size:3.2cqw;color:#5a2d7e;animation:bob 1s infinite}
+/* スマホUI中の選択肢はスマホの下に並べる */
+#game.phoneOn #choices{top:62cqh;bottom:8cqh;justify-content:flex-start}
 #emote{position:absolute;left:62%;top:4%;font-size:9cqw;line-height:1;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.6,1);
   filter:drop-shadow(0 0 1cqw rgba(255,255,255,.9))}
 #emote.on{opacity:1;transform:none}
@@ -153,7 +167,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 #screen{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column}
 /* タイトル：上＝ロゴ帯（〜25cqh）、右下＝キャラ（31cqh〜）、左下＝ボタン列 */
 #screen.title{background:
-  linear-gradient(rgba(42,16,66,.82),rgba(42,16,66,.55) 20%,rgba(42,16,66,0) 32%),
+  linear-gradient(rgba(42,16,66,.45),rgba(42,16,66,0) 8%),
   linear-gradient(90deg,rgba(42,16,66,.78),rgba(42,16,66,.45) 42%,rgba(42,16,66,0) 60%)}
 .tTop{position:relative;text-align:center;padding-top:calc(env(safe-area-inset-top) + 3.5cqh)}
 .tSub{font-size:3.4cqw;letter-spacing:.3em;color:#ffd6ec}
@@ -263,6 +277,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
       <div class="silFace"></div>
       <div class="silLabel"></div>
     </div>
+  </div>
+  <div id="phone" aria-label="さとことのメッセージ">
+    <div class="pNotch"></div>
+    <div class="pHead"><div class="pIcon" role="img" aria-label="さとこのアイコン"></div><div class="pName">さとこ</div></div>
+    <div class="pChat" id="phoneChat"></div>
+    <div class="pNext" id="phoneNext" hidden>▼</div>
   </div>
   <div id="cg"><img id="cgImg" alt="" hidden><div id="cgPh" hidden></div></div>
 
@@ -391,7 +411,7 @@ const LS = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} },
 };
 const KEY = {auto:'tsm_autosave', slot:i=>'tsm_slot'+i, read:'tsm_read', rec:'tsm_record', set:'tsm_settings'};
-const settings = Object.assign({bgm:true, se:true, speed:'normal'}, LS.get(KEY.set, {}));
+const settings = Object.assign({bgm:true, se:true, voice:true, speed:'normal'}, LS.get(KEY.set, {}));
 const TEXT_SPEED = {slow:55, normal:30, fast:12, instant:0};
 
 // ---------- 画像（images/ に置くだけで差し替え） ----------
@@ -516,6 +536,51 @@ const Sound = (() => {
   };
 })();
 
+// ---------- ボイス（さとこのセリフ。BGM・効果音の仕組みとは独立） ----------
+// audio/voice/manifest.json … キー＝セリフの原文テンプレート（{nick}等を置換する前の、ソースに書かれたままの文字列）、値＝mp3の相対パス。
+// say() に渡された raw（＝原文）でそのまま引く。表示用に置換した後のテキストからは引かない。
+// ${…} を含むセリフは S('原文', face, {変数}) の形で書き、原文を vkey として持たせる（vline() 参照）。
+// mp3 はセリフ表示のたびに new Audio で読み込む（プリロードなし・SWの事前キャッシュなし）。マニフェストに無いセリフは無音。
+// Audio や fetch が無い環境（テスト用simなど）では何もしない。
+const Voice = (()=>{
+  const ok = typeof Audio==='function';
+  let map=null, cur=null, onEnd=null;
+  function load(){
+    if(!ok || typeof fetch!=='function') return;
+    try{
+      fetch('audio/voice/manifest.json').then(r=>r.ok?r.json():null)
+        .then(j=>{ if(j && typeof j==='object') map=j; }).catch(()=>{});
+    }catch(e){}
+    try{ document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); }); }catch(e){}
+  }
+  function stop(){
+    onEnd=null;
+    if(cur){ const a=cur; cur=null; try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} }
+  }
+  function play(key){
+    stop();
+    if(!ok || !map || !settings.voice || typeof key!=='string') return false;
+    const url = Object.prototype.hasOwnProperty.call(map,key) ? map[key] : null;
+    if(typeof url!=='string' || !url) return false;
+    let a; try{ a=new Audio(url); }catch(e){ return false; }
+    cur=a;
+    const fin=()=>{ if(cur!==a) return; cur=null; const f=onEnd; onEnd=null; if(f) f(); };
+    a.addEventListener('ended',fin); a.addEventListener('error',fin);
+    try{ const p=a.play(); if(p && p.catch) p.catch(fin); }catch(e){ fin(); }
+    return true;
+  }
+  // 再生中なら終わったときに f を呼ぶ（stop() されたら呼ばない）。再生していなければ false
+  function onDone(f){ if(!cur) return false; onEnd=f; return true; }
+  return {load, play, stop, onDone};
+})();
+// セリフの原文（ボイスのキー）。vline() で作った文字列は vkey に原文を持つ。それ以外は raw そのものが原文
+const voiceKey = raw => typeof raw==='string' ? raw : (raw && typeof raw.vkey==='string' ? raw.vkey : null);
+// ${…} を含むセリフ用：原文テンプレートを保ったまま変数を埋める（例 vline('${sp.name}はね…', {sp})）
+function vline(raw, vars){
+  const s=new String(raw.replace(/\$\{([\w.]+)\}/g, (m,p)=>{ const v=p.split('.').reduce((o,k)=>o==null?o:o[k], vars); return v==null?m:String(v); }));
+  s.vkey=raw; return s;
+}
+
 // ---------- DOM ----------
 const el = {
   game:$('#game'), bg:$('#bg'), bgLabel:$('#bgLabel'), tint:$('#tint'), chara:$('#chara'), charaImg:$('#charaImg'), sil:$('#sil'),
@@ -523,7 +588,7 @@ const el = {
   banner:$('#banner'), choices:$('#choices'), msg:$('#msg'), name:$('#msgName'), text:$('#msgText'), next:$('#msgNext'),
   toolbar:$('#toolbar'), flash:$('#flash'), floats:$('#floats'), toast:$('#toast'), screen:$('#screen'), overlay:$('#overlay'),
   ovTitle:$('#ovTitle'), ovBody:$('#ovBody'), ovFoot:$('#ovFoot'),
-  emote:$('#emote'), mgbar:$('#mgbar'), mgzone:$('#mgzone'), mgmark:$('#mgmark'),
+  emote:$('#emote'), phoneChat:$('#phoneChat'), phoneNext:$('#phoneNext'), mgbar:$('#mgbar'), mgzone:$('#mgzone'), mgmark:$('#mgmark'),
 };
 
 // ---------- 状態 ----------
@@ -564,25 +629,42 @@ function say(name, raw){
   const id=RUN.id, text=fmt(raw), key=hash(name+'|'+raw), wasRead=readSet.has(key);
   readSet.add(key); saveReadSoon(); pushLog(name, text);
   if(mode.skip && !wasRead) setSkip(false);   // 未読で既読スキップ停止
+  // スマホUI中：さとこのセリフはチャットの吹き出しへ。それ以外（地の文など）はスマホを閉じて通常表示に戻す
+  const inPhone = phone.on && name.startsWith('さとこ');
+  if(phone.on && !inPhone) phoneClose();
+  let tgt=el.text, nxt=el.next;
   return new Promise(resolve=>{
-    clearTimers(); setMsg(name, '');
+    clearTimers();
+    if(inPhone){ msgHide(); tgt=phoneBubble('in', ''); nxt=el.phoneNext; nxt.hidden=true; }
+    else setMsg(name, '');
+    // ボイス：さとこのセリフ（立ち絵・LINE・スマホの吹き出し）だけ、原文テンプレートで引いて再生。スキップ中は鳴らさない
+    if(name.startsWith('さとこ') && !mode.skip) Voice.play(voiceKey(raw)); else Voice.stop();
     const chars=Array.from(text); let i=0, typing=false;
-    const go=()=>{ clearTimers(); advance=null; resolve(); };
+    const go=()=>{ clearTimers(); Voice.stop(); advance=null; nxt.hidden=true; resolve(); };
     const waitNext=()=>{
-      clearTimeout(autoTimer); autoTimer=null; el.next.hidden=false;
+      clearTimeout(autoTimer); autoTimer=null; nxt.hidden=false;
       if(mode.skip) autoFire(go, 70);
-      else if(mode.auto) autoFire(go, 1300+chars.length*55);
+      else if(mode.auto){
+        const ms=1300+chars.length*55;
+        // オート中はボイスを最後まで聞いてから進む（読み込みが止まった時の保険で上限つき）
+        if(Voice.onDone(()=>{ if(mode.auto) autoFire(go, 600); })) autoFire(go, ms+10000);
+        else autoFire(go, ms);
+      }
     };
-    const finish=()=>{ clearInterval(typeTimer); typeTimer=null; typing=false; el.text.textContent=text; waitNext(); };
+    const put=t=>{ tgt.textContent=t; if(inPhone) phoneScroll(); };
+    const finish=()=>{ clearInterval(typeTimer); typeTimer=null; typing=false; put(text); waitNext(); };
     const speed=TEXT_SPEED[settings.speed];
-    if(mode.skip || !speed){ el.text.textContent=text; waitNext(); }
-    else { typing=true; typeTimer=setInterval(()=>{ i++; el.text.textContent=chars.slice(0,i).join(''); if(i>=chars.length) finish(); }, speed); }
+    if(mode.skip || !speed){ put(text); waitNext(); }
+    else { typing=true; typeTimer=setInterval(()=>{ i++; put(chars.slice(0,i).join('')); if(i>=chars.length) finish(); }, speed); }
     advance=()=>{ if(typing) finish(); else go(); };
     advance.rewait=()=>{ if(!typing) waitNext(); };   // オート/スキップ切替時に再判定
   }).then(()=>guard(id));
 }
 const N = raw => say('', raw);
-function S(raw, face){ if(face) showChara(face); else if(!el.chara.classList.contains('show')) showChara('normal'); return say('さとこ', raw); }
+// vars を渡すと raw 中の ${…} を埋める（ボイスは置換前の raw で引く）
+function S(raw, face, vars){ if(vars) raw=vline(raw, vars);
+  if(phone.on) return say('さとこ', raw);   // スマホUI中は立ち絵を出さず、吹き出しで表示
+  if(face) showChara(face); else if(!el.chara.classList.contains('show')) showChara('normal'); return say('さとこ', raw); }
 // lines: [[表情, セリフ]]。表情の代わりに 'N'＝地の文、'@friend'＝だいちゃん、'@senpai'＝ゆういち、'@boss'＝課長（立ち絵なし）
 async function playLines(lines){
   for(const [f,t] of lines){
@@ -605,7 +687,7 @@ function choose(opts, grid){
       if(typeof o==='string') o={text:o};
       const b=document.createElement('button'); b.className='choice';
       b.innerHTML=`<span>${esc(fmt(o.text))}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}`;
-      b.addEventListener('click',e=>{ e.stopPropagation(); Sound.se('select'); el.choices.hidden=true; el.choices.innerHTML=''; pushLog('', '▶ '+fmt(o.text), true); resolve(i); });
+      b.addEventListener('click',e=>{ e.stopPropagation(); Voice.stop(); Sound.se('select'); el.choices.hidden=true; el.choices.innerHTML=''; pushLog('', '▶ '+fmt(o.text), true); if(phone.on) phoneBubble('out', fmt(o.text)); resolve(i); });
       el.choices.appendChild(b);
     });
     el.choices.hidden=false;
@@ -622,7 +704,7 @@ function waitTap(){
 }
 function wait(ms){ const id=RUN.id; return new Promise(r=>setTimeout(r, mode.skip?Math.min(ms,150):ms)).then(()=>guard(id)); }
 async function banner(text){
-  msgHide(); el.banner.textContent=text; el.banner.className=''; void el.banner.offsetWidth; el.banner.className='show';
+  Voice.stop(); msgHide(); el.banner.textContent=text; el.banner.className=''; void el.banner.offsetWidth; el.banner.className='show';
   Sound.se('banner'); await wait(1300); el.banner.className='';
 }
 function setAuto(on){ mode.auto=on; if(on) mode.skip=false; updateToolbar(); if(advance&&advance.rewait) advance.rewait(); }
@@ -647,6 +729,7 @@ function setEmote(face){
   if(m){ void el.emote.offsetWidth; el.emote.classList.add('on'); }
 }
 async function showChara(face, outfit){
+  phoneClose();
   const r=++faceReq; el.chara.classList.add('show');
   const key = outfit || outfitLock;
   el.chara.classList.toggle('drunk', face==='drunk');
@@ -661,12 +744,33 @@ async function showChara(face, outfit){
   else { el.charaImg.hidden=true; el.sil.hidden=false; el.silFace.textContent=FACES[face][1];
          el.silLabel.innerHTML=`さとこ（${FACES[face][0]}）<small>仮絵：satoko_${face}.png</small>`; }
 }
-function hideChara(){ faceReq++; setEmote(null); el.chara.classList.remove('show','drunk'); }
+function hideCharaOnly(){ faceReq++; setEmote(null); el.chara.classList.remove('show','drunk'); }
+function hideChara(){ hideCharaOnly(); phoneClose(); }
+// ---------- スマホUI（LINE風メッセージの場面） ----------
+// 立ち絵の代わりに、スマホの枠（さとこの丸アイコン＋名前＋チャット欄）を出す。
+// 開いている間、さとこのセリフ（say('さとこ…') / S()）は吹き出し、プレイヤーの選択は自分側の吹き出しになる。
+// 地の文など他の話者が来たら閉じる。hideChara()（場面の終わり）や立ち絵の表示でも閉じる。
+const phone = {on:false};
+function phoneOpen(){
+  hideCharaOnly();
+  if(phone.on) return;
+  phone.on=true; el.phoneChat.innerHTML=''; el.phoneNext.hidden=true; el.game.classList.add('phoneOn');
+}
+function phoneClose(){
+  if(!phone.on) return;
+  phone.on=false; el.game.classList.remove('phoneOn'); el.phoneChat.innerHTML=''; el.phoneNext.hidden=true;
+}
+function phoneBubble(side, text){
+  const b=document.createElement('div'); b.className='pb '+side; b.textContent=text;
+  el.phoneChat.appendChild(b); phoneScroll(); return b;
+}
+function phoneScroll(){ el.phoneChat.scrollTop=el.phoneChat.scrollHeight; }
 // 季節の私服（休日のLINEや、スポット衣装が無いときに使う）
 function seasonOutfit(){ return {spring:'jeans', summer:'onepiece', autumn:'knit', winter:'winter'}[season(cal(Math.min(G.turn,CFG.TURNS-1)).month)]; }
 // 脇役：だいちゃん（情報通の友だち）／ゆういち（ライバルの先輩）
 const SUB_INFO = {friend:{file:'sub_friend', name:'だいちゃん'}, senpai:{file:'sub_senpai', name:'ゆういち'}};
 async function showSub(kind){
+  phoneClose();
   const r=++faceReq, info=SUB_INFO[kind]; el.chara.classList.add('show'); el.chara.classList.remove('drunk'); setEmote(null);
   const url=await resolveImg(info.file); if(r!==faceReq) return;
   if(url){ el.charaImg.src=url; el.charaImg.hidden=false; el.sil.hidden=true; }
@@ -675,6 +779,7 @@ async function showSub(kind){
 }
 function subSay(kind, raw){ showSub(kind); return say(SUB_INFO[kind].name, raw); }
 async function setBg(name){
+  Voice.stop();   // 場面が変わったらボイスを止める
   const r=++bgReq, info=BG_INFO[name], sea=season(G?cal(G.turn).month:4);
   el.tint.style.background = info.outdoor ? SEASON_TINT[sea] : 'transparent';
   const url=await resolveImg(name); if(r!==bgReq) return;
@@ -685,6 +790,7 @@ async function setBg(name){
   }
 }
 async function showCG(name){
+  Voice.stop();
   el.cg.classList.add('show');
   const url=await resolveImg(name);
   if(url){ el.cgImg.src=url; el.cgImg.hidden=false; el.cgPh.hidden=true; }
@@ -1552,7 +1658,7 @@ async function doCommand(key){
   if(mult<1) await N(mult<=CFG.EXHAUSTED_MULT ? 'へとへとで、ほとんど身が入らなかった…' : '少し疲れていて、いつもより集中できなかった。');
   if(streak>=2){
     Sound.se('tsukkomi');
-    if(streak>=3) await S(`${streak}回連続!? すごい集中力〜！ でも、たまには気分転換もね！`,'pout');
+    if(streak>=3) await S('${streak}回連続!? すごい集中力〜！ でも、たまには気分転換もね！','pout',{streak});
     else { await S(c.tsukkomi[0],'pout'); await S(c.tsukkomi[1],'smile'); }
     hideChara();
     mult*=CFG.REPEAT_MULT; extraF+=CFG.REPEAT_FATIGUE;
@@ -1591,7 +1697,7 @@ async function weekend(){
     const m = invMsgs.length && Math.random()<0.5 ? pick(invMsgs) : null;
     const key = m ? m.invite : pick(unlockedKeys);
     Sound.se('phone');
-    showChara('smile');
+    phoneOpen();
     await say('さとこ（LINE）', m ? m.text : SPOTS[key].invite);
     if(await choose(m ? m.replies.map(r=>r.text) : ['行く！','ごめん、今回はゆっくり休む'])===0){
       await S('やった！ じゃあ土曜日、駅前に集合ね！','smile');
@@ -1602,41 +1708,60 @@ async function weekend(){
     }
     return;
   }
-  // 週末の行動は1回の選択で決める（デート先6か所＋メッセージ＋休む）。未解放のスポットはロック表示で、選ぶと条件を教えて選び直し
+  // 週末メニュー（旧2段階式に復元。v8）
+  // 第1段階：過ごし方を3択で選ぶ。第2段階：デート先を選ぶ（未解放はロック表示で、選ぶと条件を教えて選び直し）
   for(;;){
-    showPrompt('週末だ。さとこをどこに誘おう？');
-    const keys=Object.keys(SPOTS);
-    const j=await choose([...keys.map(k=>{ const sp=SPOTS[k]; const locked=G.tokimeki<sp.unlock;
-      return locked ? {text:sp.name, tag:`🔒 ときめき${sp.unlock}〜`} : {text:sp.name, tag:STATS[sp.stat]}; }),
-      {text:'メッセージを送る', tag:'さみしいオーラ解消'}, {text:'ゆっくり休む', tag:`疲れ ${G.fatigue}`}], true);
-    if(j===keys.length) return sendMessage();
-    if(j===keys.length+1) return weekendRest();
-    const key=keys[j], sp=SPOTS[key];
-    if(G.tokimeki<sp.unlock){
-      await S(`{nick}、${sp.name}はね、もっと仲良くなったら一緒に行こ！ あとちょっとだよ！`,'smile');
-      continue;
+    showPrompt('週末だ。どう過ごそう？');
+    const a=await choose([
+      {text:'デートに誘う', tag:'さとこと出かける'},
+      {text:'メッセージを送る', tag:'さみしいオーラ解消'},
+      {text:'ひとりでゆっくり過ごす', tag:`疲れ ${G.fatigue}`},
+    ]);
+    if(a===1) return sendMessage();
+    if(a===2) return weekendRest();
+    // 第2段階：デート先を選ぶ。「やっぱりやめておく」で第1段階に戻る
+    for(;;){
+      showPrompt('週末だ。さとこをどこに誘おう？');
+      const keys=Object.keys(SPOTS);
+      const j=await choose([...keys.map(k=>{ const sp=SPOTS[k]; const locked=G.tokimeki<sp.unlock;
+        return locked ? {text:sp.name, tag:`🔒 ときめき${sp.unlock}〜`} : {text:sp.name, tag:STATS[sp.stat]}; }),
+        {text:'やっぱりやめておく', tag:'前の画面に戻る'}], true);
+      if(j===keys.length) break;
+      const key=keys[j], sp=SPOTS[key];
+      // 誘いはLINEで送る（スマホUI）。まず自分から空きを聞くメッセージを送り、さとこの返信を吹き出しで出す
+      phoneOpen();
+      const ask=`来週の週末、空いてる？ ${sp.name}に行ってみたいんやけど、どう？`;
+      pushLog('', '▶ '+ask, true); phoneBubble('out', ask);
+      Sound.se('phone'); await wait(500);
+      if(G.tokimeki<sp.unlock){
+        await S('{nick}、${sp.name}はね、もっと仲良くなったら一緒に行こ！ あとちょっとだよ！','smile',{sp});
+        phoneClose();
+        continue;
+      }
+      let p=CFG.ACCEPT_BASE + G.tokimeki*CFG.ACCEPT_PER_TOKI;
+      if(G.stats[sp.stat]>=30) p+=CFG.ACCEPT_STAT_BONUS;
+      if(G.fatigue>=CFG.FATIGUE_EXHAUSTED) p-=CFG.ACCEPT_TIRED_PENALTY;
+      if(datedLast) p-=CFG.ACCEPT_CONSEC_PENALTY;
+      if(G.eager){ p+=CFG.ACCEPT_EAGER_BONUS; G.eager=false; }
+      p=clamp(p,0.15,0.95);
+      const totalDates=Object.values(G.dates).reduce((a,b)=>a+b,0);
+      if(totalDates===0) p=1;   // はじめてのお誘いは必ずOK
+      if(Math.random()<p){
+        await S(pick(sp.accept),'smile');
+        phoneClose();
+        await date(key,false);   // デートは対面なので立ち絵あり
+      } else if(G.fatigue>=CFG.FATIGUE_EXHAUSTED){
+        await S('{nick}、最近がんばりすぎてない？ 今回はしっかり休んで、元気になったら行こ！ 約束ね！','surprise');
+        addTokimeki(1);
+        phoneClose();
+        await weekendRest(null);
+      } else {
+        await S(pick(DECLINES),'sad');
+        phoneClose();
+        await weekendRest(null);
+      }
+      return;
     }
-    let p=CFG.ACCEPT_BASE + G.tokimeki*CFG.ACCEPT_PER_TOKI;
-    if(G.stats[sp.stat]>=30) p+=CFG.ACCEPT_STAT_BONUS;
-    if(G.fatigue>=CFG.FATIGUE_EXHAUSTED) p-=CFG.ACCEPT_TIRED_PENALTY;
-    if(datedLast) p-=CFG.ACCEPT_CONSEC_PENALTY;
-    if(G.eager){ p+=CFG.ACCEPT_EAGER_BONUS; G.eager=false; }
-    p=clamp(p,0.15,0.95);
-    const totalDates=Object.values(G.dates).reduce((a,b)=>a+b,0);
-    if(totalDates===0) p=1;   // はじめてのお誘いは必ずOK
-    Sound.se('phone'); await wait(500);
-    if(Math.random()<p){
-      await S(pick(sp.accept),'smile');
-      await date(key,false);
-    } else if(G.fatigue>=CFG.FATIGUE_EXHAUSTED){
-      await S('{nick}、最近がんばりすぎてない？ 今回はしっかり休んで、元気になったら行こ！ 約束ね！','surprise');
-      addTokimeki(1);
-      await weekendRest(null);
-    } else {
-      await S(pick(DECLINES),'sad');
-      await weekendRest(null);
-    }
-    return;
   }
 }
 
@@ -1694,7 +1819,7 @@ async function date(key, invited){
 async function messageEvent(){
   Sound.se('phone');
   const m=pick(MSGS.filter(x=>!x.invite));   // 平日のメッセージはデートの誘い以外
-  showChara('smile');
+  phoneOpen();
   await say('さとこ（LINE）', m.text);
   const i=await choose(m.replies);
   await applyRes(m.replies[i]);
@@ -1712,8 +1837,8 @@ async function sendMessage(){
     {text:'今度おすすめのラーメン屋に行こう', t:2, r:[['smile','いいね！ 楽しみ〜！']]},
     {text:'週末の予定を聞く', t:1, r:[['smile','今週末は…あいてるよ！ 何かあるの？']]},
   ];
+  phoneOpen();
   const o=opts[await choose(opts)];
-  showChara('smile');
   // 自分から送るメッセージはオーラを晴らすのが主目的。続けて送ってもときめき度は上がらない
   const spam = G.lastSendTurn>=G.turn-1;
   G.lastSendTurn=G.turn;
@@ -1997,7 +2122,7 @@ function showResult(endId){
 //   画面（タイトル・名前入力）とメニュー
 // =========================================================
 function resetStage(){
-  advance=null; clearTimers(); mode.auto=false; mode.skip=false; updateToolbar();
+  advance=null; clearTimers(); Voice.stop(); mode.auto=false; mode.skip=false; updateToolbar();
   el.choices.hidden=true; el.choices.innerHTML=''; msgHide(); hideChara(); hideCG(); outfitLock=null;
   el.stats.hidden=true; el.banner.className=''; closePanel();
 }
@@ -2037,9 +2162,16 @@ function showSplash(){
     <div class="splashFoot"><div class="tSub">さとこゲーム第三弾</div><div class="splashTxt">タップしてはじめる</div><div class="splashSub">音が出ます<br>（設定でOFFにできます）</div></div>`;
   el.screen.onclick=()=>{ el.screen.onclick=null; Sound.init(); showTitle(); };
 }
+// タイトル画面の背景はキービジュアル title.png（立ち絵 #chara は出さない）
+async function showTitleBg(){
+  const r=++bgReq; el.tint.style.background='transparent';
+  const url=await resolveImg('title'); if(r!==bgReq) return;
+  if(url){ el.bg.style.backgroundImage=`url("${url}")`; el.bgLabel.hidden=true; }
+  else setBg('bg_office');
+}
 function showTitle(){
   RUN.id++; resetStage(); G=null; CP=null; el.hud.hidden=true; el.toolbar.hidden=true;
-  setBg('bg_office'); showChara('smile'); Sound.playBGM('title');
+  hideChara(); showTitleBg(); Sound.playBGM('title');
   const rec=LS.get(KEY.rec,{seen:{},best:0}), seenN=Object.keys(rec.seen||{}).length, hasAuto=!!LS.get(KEY.auto,null);
   el.screen.hidden=false; el.screen.className='title'; el.screen.onclick=null;
   el.screen.innerHTML=`<div class="tTop"><div class="tSub">さとこゲーム第三弾</div>
@@ -2149,6 +2281,7 @@ function openSettings(back){
     };
     row('BGM', [[true,'ON'],[false,'OFF']], settings.bgm, v=>{ settings.bgm=v; Sound.refresh(); });
     row('効果音', [[true,'ON'],[false,'OFF']], settings.se, v=>{ settings.se=v; });
+    row('ボイス', [[true,'ON'],[false,'OFF']], settings.voice, v=>{ settings.voice=v; if(!v) Voice.stop(); });
     row('文字の速さ', [['slow','遅'],['normal','普'],['fast','速'],['instant','瞬']], settings.speed, v=>{ settings.speed=v; });
   }, back);
 }
@@ -2184,11 +2317,12 @@ document.addEventListener('keydown', e=>{
 
 // ---------- 起動 ----------
 ALL_IMAGES.forEach(resolveImg);   // 画像の有無を先読み
+Voice.load();   // ボイスのマニフェスト（失敗しても無音で通常どおり動く）
 setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=7;
+const APP_VER=8;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
