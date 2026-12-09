@@ -346,7 +346,7 @@ const CFG = {
   FATIGUE_EXHAUSTED: 80, EXHAUSTED_MULT: 0.5,   // 疲れ80以上で効果0.5倍・デート失敗しやすい
   REPEAT_MULT: 0.6, REPEAT_FATIGUE: 6,          // 同じコマンド連続のペナルティ
   CAMEO_RATE: 0.2,             // 育成中にさとこが顔を出す確率（ときめき+1）
-  INVITE_MIN_TOKI: 15, INVITE_BASE: 0.06, INVITE_PER_TOKI: 0.004,   // さとこから誘われる確率
+  INVITE_MIN_TOKI: 15, INVITE_BASE: 0.08, INVITE_PER_TOKI: 0.005,   // さとこから誘われる確率（v10イベント増量パックで頻度アップ）
   ACCEPT_BASE: 0.55, ACCEPT_PER_TOKI: 0.005, ACCEPT_STAT_BONUS: 0.1,  // デートOK率
   ACCEPT_TIRED_PENALTY: 0.35, ACCEPT_CONSEC_PENALTY: 0.15, ACCEPT_EAGER_BONUS: 0.25,
   MSG_RATE: 0.3,               // 平日にLINEメッセージが届く確率
@@ -373,6 +373,7 @@ const BG_INFO = {
   bg_cafe:        {label:'カフェ', grad:'linear-gradient(180deg,#f8efe4 0%,#e6c9a8 55%,#b58a5f 100%)'},
   bg_aquarium:    {label:'水族館', grad:'linear-gradient(180deg,#062a4a 0%,#0b5a8a 55%,#2a9db5 100%)'},
   bg_street_night:{label:'夜の街', outdoor:true, grad:'linear-gradient(180deg,#0e1433 0%,#2b2a63 55%,#6b3f7f 100%)'},
+  bg_amusement:  {label:'遊園地', outdoor:true, grad:'linear-gradient(180deg,#7ec8f7 0%,#f7b733 55%,#e86a92 100%)'},
   bg_room:        {label:'自宅', grad:'linear-gradient(180deg,#fbeef5 0%,#e8cfe6 55%,#b79ac9 100%)'},
   bg_aurora:      {label:'オーロラの夜空', grad:'linear-gradient(170deg,#030a1f 0%,#0b2a4a 35%,#1f9f74 55%,#7b3fa8 72%,#030a1f 100%)'},
 };
@@ -637,7 +638,7 @@ const fmt = s => G ? s.split('{nick}').join(G.nick).split('{name}').join(G.name)
 function newState(name, nick){
   const stats={}; Object.keys(STATS).forEach(k=>stats[k]=CFG.START_STAT);
   return {v:3, name, nick, turn:0, phase:'prologue', stats, tokimeki:CFG.START_TOKIMEKI, fatigue:0,
-          lastCmd:null, cmdStreak:0, dates:{ramen:0, arcade:0, izakaya:0, cafe:0, aquarium:0, illumination:0},
+          lastCmd:null, cmdStreak:0, dates:{ramen:0, arcade:0, izakaya:0, cafe:0, aquarium:0, illumination:0, amusement:0},
           lastDateTurn:-9, lastContactTurn:0, auraOn:false, seasonDone:{}, cg:{},
           lastSpot:null, lastSendTurn:-9,
           evLast:{}, hapSeen:{}, poolSeen:{}, miniSeen:{}, lastMiniWho:null, duels:{}, rivalTake:-1, eager:false};
@@ -1302,6 +1303,59 @@ const SPOTS = {
           lo:{t:1, r:[['N','選んだ星は、ちょっと割れていた…'],['smile','あははっ、交換してもらお！']]}},
         {text:'ソーセージを買う', t:1, r:[['smile','花より団子〜！ わたしも食べる！']]}]},
     ]},
+  amusement:{name:'遊園地', bg:'bg_amusement', stat:'tairyoku', outfit:'jeans', unlock:50,
+    intro:[['smile','遊園地だ〜！ ジェットコースター、乗ろ乗ろ！']],
+    accept:['遊園地!? 行く！ 絶叫系、わたし得意だよ！','いいね！ 一日中遊んじゃお！'],
+    invite:'ねえ{nick}、今度の週末遊園地行かない？ ジェットコースター、一緒に乗ろ！',
+    closeHigh:'{nick}と遊ぶ遊園地、最高！ ぜんぶ楽しかった！',
+    happen:[
+      {mini:true,
+       ask:[['surprise','あのジェットコースター、すっごい速そう！ {nick}、いちばん前に乗ってみない？']],
+       win:[['N','風を切って駆け抜けた！'],['surprise','やっほ〜！ 最高！ {nick}、すっごい楽しそうだった！']],
+       lose:[['N','速さにびっくりして、思わず目をつぶってしまった…'],['smile','あははっ、顔がこわばってたよ！ でも楽しかったね！']]},
+      {ask:[['smile','観覧車、いちばん上からの景色がすごいんだって！']], opts:[
+        {text:'てっぺんで写真を撮る', stat:'sense', need:50,
+          hi:{t:3, r:[['N','街いっぱいの景色を、ふたりで写真に収めた。'],['blush','この写真、宝物にする！']]},
+          lo:{t:1, r:[['N','シャッターのタイミングがずれて、ブレてしまった…'],['smile','ふふ、次はきれいに撮ろ！']]}},
+        {text:'ゆっくり景色をながめる', t:2, r:[['smile','…きれいだね。風も気持ちいい〜！']]},
+        {text:'次のアトラクションの作戦を立てる', t:1, r:[['normal','作戦会議だね！ よし、まずはやってみよっか！']]}]},
+      {ask:[['N','パレードが始まった。カエルの着ぐるみが手を振っている。'],['surprise','カエルだ！ {nick}、見て見て！']], opts:[
+        {text:'カエルと一緒に写真', t:3, r:[['N','カエルの着ぐるみと、はいチーズ！'],['smile','カエル、かわいい〜！']]},
+        {text:'パレードのルートを先読みする', stat:'kouryaku', need:45,
+          hi:{t:3, r:[['N','先回りして、いちばんいい場所で見られた。'],['surprise','特等席！ 段取り上手だね！']]},
+          lo:{t:1, r:[['N','先回りしたけど、逆方向だった…'],['smile','あははっ、どっちも見られたからオッケー！']]}},
+        {text:'屋台でチュロスを買う', t:2, r:[['smile','あま〜い！ 半分こしよ！']]}]},
+    ],
+    pool:[
+      {ask:[['smile','メリーゴーラウンド、乗ろ！ わたし、白いお馬さん！']], opts:[
+        {text:'となりの馬に乗る', t:2, r:[['smile','並んで回るの、楽しいね〜！']]},
+        {text:'回りながら写真を撮る', stat:'sense', need:45,
+          hi:{t:3, r:[['N','回転に合わせて、きれいな1枚が撮れた！'],['surprise','わあ、うまく撮れてる！ さすが！']]},
+          lo:{t:1, r:[['N','撮った写真は、ぐるぐる回ってブレブレだった…'],['smile','あははっ、これも思い出だね！']]}},
+        {text:'見守る', t:1, r:[['smile','見ててね〜！ 手、振るから！']]}]},
+      {ask:[['surprise','お化け屋敷…ちょっとだけ、こわいかも…']], opts:[
+        {text:'先に立って進む', t:3, r:[['blush','…{nick}が前だと、安心する。ありがと。']]},
+        {text:'ふたりで声を出して進む', t:2, r:[['smile','せーの…わあっ！ …あははっ、びっくりした〜！']]},
+        {text:'さとこの後ろに隠れる', t:1, r:[['smile','あははっ、逆〜！ じゃあわたしが守るね！']]}]},
+      {ask:[['smile','ゲームコーナー発見！ ぬいぐるみ、取っちゃお！']], opts:[
+        {text:'本気でねらう', stat:'game', need:55,
+          hi:{t:3, r:[['N','アームの動きを読んで…カエルのぬいぐるみをゲット！'],['surprise','取れた！ …えっ、わたしにくれるの？ ありがと！']]},
+          lo:{t:1, r:[['N','あと少しのところで落としてしまった…'],['smile','おしい〜！ 次はふたりで作戦立てよ！']]}},
+        {text:'さとこに任せる', t:2, r:[['smile','まかせて！ …あっ、取れた！ やった〜！']]},
+        {text:'取れたらおそろいにする', t:2, r:[['blush','おそろい…いいね！ がんばろ！']]}]},
+      {ask:[['smile','アイス屋さんだ！ 暑い日のアイス、最高だよね〜']], opts:[
+        {text:'さとこと半分こ', t:2, r:[['smile','半分こ！ …あま〜い！ しあわせ〜！']]},
+        {text:'限定フレーバーを当てる', stat:'gourmet', need:50,
+          hi:{t:3, r:[['N','期間限定の味を言い当てた。店員さんもびっくりしていた。'],['surprise','すごっ！ {nick}、グルメだね〜！']]},
+          lo:{t:1, r:[['N','限定の味を言い当てられなかった…'],['smile','でもおいしい！ 当たりでもハズレでも、楽しいね！']]}},
+        {text:'写真映えするのを選ぶ', t:1, r:[['smile','色がきれい！ はい、チーズ！']]}]},
+      {ask:[['N','夕方になって、噴水ショーが始まった。光と水が踊っている。'],['smile','…きれい。']], opts:[
+        {text:'いちばんいい場所に案内する', stat:'sense', need:55,
+          hi:{t:3, r:[['N','光がちょうどいい場所から、ショーをながめた。'],['blush','…特等席だね。{nick}と見られて、よかった。']]},
+          lo:{t:1, r:[['N','いい場所をさがしたけど、人が多くて見えにくかった…'],['smile','でも、水しぶきが気持ちよかったね！']]}},
+        {text:'並んで見上げる', t:3, r:[['blush','…今日はほんとに楽しかった。{nick}と来てよかった。']]},
+        {text:'明日の仕事の話をする', t:1, r:[['smile','明日もがんばろね！ …でも今は、ショーに集中しよ！']]}]},
+    ]},
 };
 const DECLINES = [
   'ごめん！ その日は会議の資料づくりがあって…。また誘ってくれる？',
@@ -1353,6 +1407,26 @@ const MSGS = [
     {text:'ごめん、今回はゆっくり休む', go:false},
   ]},
   {text:'今週末ゲーセン行かない？ 新しい台が入ったんだって！', invite:'arcade', replies:[
+    {text:'行く！', go:true},
+    {text:'ごめん、今回はゆっくり休む', go:false},
+  ]},
+  {text:'今週末カフェ行かない？ ゆっくりおしゃべりしたいな〜', invite:'cafe', replies:[
+    {text:'行く！', go:true},
+    {text:'ごめん、今回はゆっくり休む', go:false},
+  ]},
+  {text:'今週末、おつかれさま会しない？ 気になる居酒屋さんあるんだ！', invite:'izakaya', replies:[
+    {text:'行く！', go:true},
+    {text:'ごめん、今回はゆっくり休む', go:false},
+  ]},
+  {text:'今週末水族館行かない？ イルカのショーがあるんだって！', invite:'aquarium', replies:[
+    {text:'行く！', go:true},
+    {text:'ごめん、今回はゆっくり休む', go:false},
+  ]},
+  {text:'今週末イルミネーション見に行かない？ すっごくきれいな場所があるんだ！', invite:'illumination', replies:[
+    {text:'行く！', go:true},
+    {text:'ごめん、今回はゆっくり休む', go:false},
+  ]},
+  {text:'来週の週末、空いてる？ 遊園地、一緒に行かない？ ジェットコースター乗ろ！', invite:'amusement', replies:[
     {text:'行く！', go:true},
     {text:'ごめん、今回はゆっくり休む', go:false},
   ]},
@@ -1422,6 +1496,55 @@ const MINI = [
     {text:'すごい！ 一緒に喜ぶ', t:3, r:[['blush','ありがと！ {nick}が一緒に喜んでくれるのが、いちばんうれしいかも。']]},
     {text:'さとこならできると思ってた', t:3, r:[['surprise','ほんと？ …そんなふうに思ってくれてたんだ。'],['blush','うれしいな。']]},
     {text:'お祝いにコーヒーをおごる', t:2, r:[['smile','やった！ じゃあカフェラテで！ 今日はいい日だな〜！']]}]},
+  // ---- イベント増量パック（v10）：仕事終わりの誘い／おっちょこちょい・照れ場面／超優等生の仕事場面 ----
+  {id:'afterwork_drink', who:'satoko', min:3, lines:[['N','仕事終わり、さとこが声をかけてきた。'],['smile','{nick}、このあと時間ある？ ちょっといっぱい行かない？']], opts:[
+    {text:'行く！', t:3, r:[['smile','やった！ おつかれさま会だ〜！'],['N','駅前の居酒屋で、今日の仕事の話で盛り上がった。']], eff:{fatigue:4}},
+    {text:'軽く一杯だけ', t:2, r:[['smile','一杯だけね！ …なんて、ついつい長くなっちゃうかも。']]},
+    {text:'今日は帰るね', t:1, r:[['smile','そっか！ また今度ね！']]}]},
+  {id:'afterwork_shopping', who:'satoko', min:3, lines:[['N','仕事終わりの駅前。さとこが買い物袋を下げて歩いている。'],['smile','{nick}、ちょうどよかった！ プレゼント選び、付き合ってくれない？']], opts:[
+    {text:'一緒に選ぶ', stat:'sense', need:45,
+      hi:{t:3, r:[['N','相手の好みを聞き出して、ぴったりの贈り物を選んだ。'],['surprise','これだ！ {nick}、選ぶの上手！ 天才じゃん！']]},
+      lo:{t:1, r:[['N','迷いに迷って、結局さとこの直感で決めた。'],['smile','でも楽しかった！ また付き合ってね！']]}},
+    {text:'ラッピングを手伝う', t:2, r:[['smile','包装、きれい！ ありがと〜！']]},
+    {text:'さとこの買い物に付き合う', t:1, r:[['smile','付き合ってくれてありがと！ 荷物、持ってくれるの？ 助かる〜！']]}]},
+  {id:'afterwork_cafe', who:'satoko', min:4, lines:[['N','仕事終わり、さとこがカフェの席で明日の段取りを考えている。'],['normal','{nick}、明日の打ち合わせ、ちょっと相談していい？']], opts:[
+    {text:'段取りを一緒に組み立てる', stat:'kouryaku', need:45,
+      hi:{t:3, r:[['N','明日の流れを整理したら、さとこの顔がぱっと明るくなった。'],['smile','これで安心！ {nick}、段取りの天才だね！']], eff:{kouryaku:2}},
+      lo:{t:1, r:[['N','話しているうちに、さとこが自分で答えを見つけた。'],['smile','話してたら、すっきりした！ ありがと！']]}},
+    {text:'コーヒーをおごる', t:2, r:[['blush','…ありがと。がんばった後のコーヒー、おいしいね。']]},
+    {text:'「明日もよろしくね」と声をかける', t:1, r:[['smile','うん！ 明日もよろしくね！']]}]},
+  {id:'bump_corridor', who:'satoko', min:2, lines:[['N','廊下の角で、さとことばったりぶつかった。'],['blush','わっ…！ ご、ごめん！ …あ、{nick}！']], opts:[
+    {text:'「大丈夫？」と声をかける', t:2, r:[['blush','うん、大丈夫！ …びっくりした〜。']]},
+    {text:'ぶつかった書類を拾う', t:3, r:[['N','散らばった書類を拾って渡した。'],['blush','…ありがと。助かった…。']]},
+    {text:'「急いでたの？」と聞く', t:1, r:[['smile','うん、会議に遅れそうで…！ あははっ。']]}]},
+  {id:'bump_elevator', who:'satoko', min:5, lines:[['N','エレベーターのドアが開いたら、さとこが中から出てきて、ぶつかりそうになった。'],['blush','きゃっ…！ あ、{nick}！ びっくりした〜！']], opts:[
+    {text:'ドアを押さえてあげる', t:3, r:[['blush','…ありがと。気がつくね、{nick}。']]},
+    {text:'「何階に行くの？」と聞く', t:2, r:[['smile','3階！ {nick}は？ …一緒に行こっか！']]},
+    {text:'照れてそっぽを向く', t:1, r:[['smile','ふふ、照れてる？ かわいい〜。']]}]},
+  {id:'drop_papers', who:'satoko', min:2, lines:[['N','さとこが抱えていた書類の山が、がしゃんと床に広がった。'],['surprise','あっ…！ やっちゃった〜！']], opts:[
+    {text:'一緒に拾う', t:3, r:[['N','ふたりで拾い集めた。'],['blush','…ありがと。助かった〜。']]},
+    {text:'「大丈夫、順番にね」と声をかける', t:2, r:[['smile','うん！ 落ち着いて、ね！']]},
+    {text:'見なかったことにする', t:0, r:[['pout','…見てたでしょ〜！ もう〜！']]}]},
+  {id:'spill_coffee', who:'satoko', min:3, lines:[['N','さとこがコーヒーを持って歩いてきた。…あ、カップが傾いた！'],['surprise','わっ、こぼれちゃう…！']], opts:[
+    {text:'ティッシュをさっと渡す', t:3, r:[['blush','…ありがと。セーフ！ {nick}、気がつくね。']]},
+    {text:'カップを支える', t:2, r:[['smile','おっとっと…助かった！ ありがと〜！']]},
+    {text:'「気をつけて」と笑う', t:1, r:[['smile','うん、気をつける〜！ あははっ。']]}]},
+  {id:'pro_presentation', who:'satoko', min:8, cond:()=>G.tokimeki>=20, lines:[['N','会議室。さとこがクライアントへのプレゼンをしている。'],['N','数字の根拠も、進め方も、すらすらと説明していく。クライアントがうなずいている。']], opts:[
+    {text:'資料の数字をすかさずフォローする', stat:'kouryaku', need:50,
+      hi:{t:3, r:[['N','フォローした数字に、クライアントが感心した様子でうなずいた。'],['surprise','{nick}、ナイスフォロー！ さすが！']], eff:{kouryaku:2}},
+      lo:{t:1, r:[['N','フォローしようとしたけど、さとこが先に答えてしまった。'],['smile','あははっ、でもありがと！']]}},
+    {text:'終わったあと「すごかった」と伝える', t:3, r:[['blush','…ほんと？ ありがと。{nick}に言われると、うれしいな。']]},
+    {text:'拍手を送る', t:2, r:[['smile','えへへ、ありがと！ みんなのおかげだよ！']]}]},
+  {id:'pro_crisis', who:'satoko', min:10, lines:[['N','オフィスがざわついている。納品直前の資料に、ミスが見つかったらしい。'],['normal','…大丈夫。わたしが直すから、みんなは自分の担当を進めて。']], opts:[
+    {text:'さとこの指示で分担する', stat:'kouryaku', need:55,
+      hi:{t:3, r:[['N','さとこの段取りどおりに動いたら、あっという間に修正が終わった。'],['surprise','みんな、ありがと！ …{nick}、助かったよ。']], eff:{kouryaku:2}},
+      lo:{t:1, r:[['N','手伝ったけど、さとこの段取りの速さについていくのがやっとだった。'],['smile','でも、いてくれて助かった！ ありがと！']]}},
+    {text:'お茶を入れて回る', t:2, r:[['smile','ありがと！ ひと息つけた！']]},
+    {text:'終わるまでそばにいる', t:2, r:[['blush','…ありがと。{nick}がいると、心強いな。']]}]},
+  {id:'pro_mentor', who:'satoko', min:6, lines:[['N','さとこが新入社員に、仕事のやり方を教えている。'],['smile','ここはね、こうすると早いよ。…そうそう、上手！']], opts:[
+    {text:'教え方のうまさをほめる', t:3, r:[['blush','…えへへ、ありがと。教えるの、好きなんだ。']]},
+    {text:'新人にも声をかける', t:2, r:[['smile','{nick}も優しいね！ 新人さん、うれしそうだったよ！']]},
+    {text:'見習ってメモを取る', t:1, r:[['smile','メモ、いいね！ わたしも見習わなきゃ！']], eff:{kouryaku:1}}]},
   {id:'daichan_hint', who:'friend', min:2, repeat:true, run:'daichanHint'},
   {id:'daichan_ramen', who:'friend', min:2, lines:[['@friend','{nick}、駅の裏に新しいラーメン屋できたの知ってるか？'],['@friend','さとこ、ああいう店好きだと思うぜ。']], opts:[
     {text:'くわしく教えて！', r:[['@friend','魚介系のつけ麺だ。昼は行列だから、夜がねらい目な。']], eff:{gourmet:3}},
@@ -1795,6 +1918,14 @@ async function weekend(){
   }
 }
 
+// 遊園地のミニゲーム（タイミング押し流用）。成功でときめき+2、質を返す
+async function playAmusementMini(q){
+  await playLines(q.ask);
+  const won = await timingRound({width:18, speed:2, rand:false});
+  if(won){ addTokimeki(2); await playLines(q.win); return 3; }
+  await playLines(q.lose); return 1;
+}
+
 async function date(key, invited){
   const sp=SPOTS[key];
   hideChara();   // 誘いの場面の仕事服の立ち絵を消してから、スポットへ移動して着替える
@@ -1825,6 +1956,7 @@ async function date(key, invited){
   ps.push(...picks);
   const qs=[sp.happen[hi], ...picks.sort((a,b)=>a-b).map(i=>sp.pool[i])];
   for(const q of qs){
+    if(q.mini){ total += await playAmusementMini(q); continue; }
     await playLines(q.ask);
     const o=q.opts[await chooseOpts(q.opts)];
     const res=resolveOpt(o);
@@ -2164,7 +2296,7 @@ function loadGame(data){
   G=clone(data); delete G.savedAt;
   // 第1段階セーブの移行（不足フィールドを補完）
   if(!G.dates) G.dates={};
-  ['ramen','arcade','izakaya','cafe','aquarium','illumination'].forEach(k=>{ if(typeof G.dates[k]!=='number') G.dates[k]=0; });
+  ['ramen','arcade','izakaya','cafe','aquarium','illumination','amusement'].forEach(k=>{ if(typeof G.dates[k]!=='number') G.dates[k]=0; });
   if(typeof G.lastContactTurn!=='number') G.lastContactTurn=G.lastDateTurn>=0?G.lastDateTurn:0;
   if(typeof G.auraOn!=='boolean') G.auraOn=false;
   if(!G.seasonDone) G.seasonDone={};
