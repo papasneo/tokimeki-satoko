@@ -353,7 +353,7 @@ const BG_INFO = {
   bg_cafe:        {label:'カフェ', grad:'linear-gradient(180deg,#f8efe4 0%,#e6c9a8 55%,#b58a5f 100%)'},
   bg_aquarium:    {label:'水族館', grad:'linear-gradient(180deg,#062a4a 0%,#0b5a8a 55%,#2a9db5 100%)'},
   bg_street_night:{label:'夜の街', outdoor:true, grad:'linear-gradient(180deg,#0e1433 0%,#2b2a63 55%,#6b3f7f 100%)'},
-  bg_room:        {label:'さとこの部屋', grad:'linear-gradient(180deg,#fbeef5 0%,#e8cfe6 55%,#b79ac9 100%)'},
+  bg_room:        {label:'自宅', grad:'linear-gradient(180deg,#fbeef5 0%,#e8cfe6 55%,#b79ac9 100%)'},
   bg_aurora:      {label:'オーロラの夜空', grad:'linear-gradient(170deg,#030a1f 0%,#0b2a4a 35%,#1f9f74 55%,#7b3fa8 72%,#030a1f 100%)'},
 };
 // bg_campus は第1段階の背景。第2段階の職場設定では使わない。
@@ -2188,7 +2188,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=6;
+const APP_VER=7;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
