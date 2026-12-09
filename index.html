@@ -33,18 +33,23 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
   background:linear-gradient(rgba(30,12,48,0),rgba(30,12,48,.28) 35%,rgba(30,12,48,.55))}
 #bgLabel{position:absolute;left:2cqw;top:15cqh;font-size:2.5cqw;color:rgba(255,255,255,.85);background:rgba(0,0,0,.28);padding:.4cqh 1.6cqw;border-radius:2cqw}
 #tint{position:absolute;inset:0;pointer-events:none;transition:background .8s}
-/* 立ち絵：足元＝メッセージウィンドウ上端（bottom:8cqh + height:20cqh = 28cqh）に接地。頭はHUDの下（上端16cqh） */
-#chara{position:absolute;left:0;right:0;bottom:28cqh;height:56cqh;display:flex;justify-content:center;align-items:flex-end;isolation:isolate;
-  opacity:0;transform:translateY(1.5cqh);transition:opacity .3s,transform .3s;pointer-events:none}
+/* 立ち絵（会話シーン）：腰から上の見切れ構図。全身絵を大きく表示し、頭の上端はHUDのすぐ下（13cqh）、
+   腰（絵の高さの約52%）がメッセージウィンドウ上端（下から28cqh＝上から72cqh）に来る高さ（112cqh）にして、
+   下半身はメッセージウィンドウの後ろへ沈める。窓の下の隙間（ツールバー周り）から脚が覗かないよう、窓の裏でフェードアウトさせる。
+   脇役（だいちゃん/ゆういち）も同じ #chara を使うので同じフレーミングになる。 */
+#chara{position:absolute;left:0;right:0;top:calc(13cqh + env(safe-area-inset-top));height:112cqh;display:flex;justify-content:center;align-items:flex-start;isolation:isolate;
+  opacity:0;transform:translateY(1.5cqh);transition:opacity .3s,transform .3s;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 62cqh,transparent 77cqh);mask-image:linear-gradient(#000 62cqh,transparent 77cqh)}
 #chara.show{opacity:1;transform:none}
-/* 足元の柔らかい楕円の影 */
-#chara::before{content:'';position:absolute;left:50%;bottom:0;width:30cqw;height:2.4cqh;z-index:-1;transform:translate(-50%,45%);border-radius:50%;
-  background:radial-gradient(closest-side,rgba(20,6,32,.55),rgba(20,6,32,.25) 60%,rgba(20,6,32,0))}
-#charaImg{height:100%;max-width:100%;object-fit:contain;object-position:bottom;display:block}
-/* タイトル画面中：キャラは右寄せ・画面下部に接地（ロゴ・ボタンと重ならない） */
-#game:has(#screen.title:not([hidden])) #chara{bottom:calc(9cqh + env(safe-area-inset-bottom));height:60cqh;justify-content:flex-end}
+#charaImg{height:100%;max-width:none;object-fit:contain;object-position:top;display:block}
+/* タイトル画面中：全身表示。キャラは右寄せ・画面下部に接地（ロゴ・ボタンと重ならない） */
+#game:has(#screen.title:not([hidden])) #chara{top:auto;bottom:calc(9cqh + env(safe-area-inset-bottom));height:60cqh;justify-content:flex-end;align-items:flex-end;
+  -webkit-mask-image:none;mask-image:none}
+#game:has(#screen.title:not([hidden])) #charaImg{max-width:100%;object-position:bottom}
 #game:has(#screen.title:not([hidden])) #charaImg,#game:has(#screen.title:not([hidden])) #sil{transform:translateX(6cqw)}
-#game:has(#screen.title:not([hidden])) #chara::before{left:auto;right:10cqw;transform:translateY(45%)}
+/* 足元の柔らかい楕円の影（全身表示のタイトル画面だけ。会話シーンの見切れ構図では出さない） */
+#game:has(#screen.title:not([hidden])) #chara::before{content:'';position:absolute;right:10cqw;bottom:0;width:30cqw;height:2.4cqh;z-index:-1;transform:translateY(45%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(20,6,32,.55),rgba(20,6,32,.25) 60%,rgba(20,6,32,0))}
 #emote{position:absolute;left:62%;top:4%;font-size:9cqw;line-height:1;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.6,1);
   filter:drop-shadow(0 0 1cqw rgba(255,255,255,.9))}
 #emote.on{opacity:1;transform:none}
@@ -52,7 +57,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 #sil{position:relative;height:100%;aspect-ratio:1/2}
 #sil svg{width:100%;height:100%;display:block}
 .silFace{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:11cqw;line-height:1}
-.silLabel{position:absolute;left:-15%;right:-15%;top:50%;text-align:center;font-size:3.4cqw;font-weight:bold;line-height:1.5;text-shadow:0 0 1cqw #3b1d57,0 0 2cqw #3b1d57}
+.silLabel{position:absolute;left:-15%;right:-15%;top:42%;text-align:center;font-size:3.4cqw;font-weight:bold;line-height:1.5;text-shadow:0 0 1cqw #3b1d57,0 0 2cqw #3b1d57}
+#game:has(#screen.title:not([hidden])) .silLabel{top:50%}
 .silLabel small{display:block;font-size:2.6cqw;font-weight:normal;opacity:.9}
 #cg{position:absolute;inset:0;display:none;background:#000}
 #cg.show{display:block;animation:fadeIn .7s}
@@ -2156,7 +2162,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=4;
+const APP_VER=5;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
