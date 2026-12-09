@@ -519,7 +519,7 @@ const Sound = (() => {
       const r=++bgmReq; stopAll(); cur=name;
       const url=await findFile('bgm',name);
       if(r!==bgmReq) return;
-      if(url){ fileAudio=new Audio(url); fileAudio.loop=true; fileAudio.volume=.6; fileAudio.play().catch(()=>{}); }
+      if(url){ fileAudio=new Audio(url); fileAudio.loop=true; fileAudio.volume=.3; fileAudio.play().catch(()=>{}); }
       else startSynth(name);
     },
     stopBGM(){ want=null; cur=null; bgmReq++; stopAll(); },
@@ -540,7 +540,8 @@ const Sound = (() => {
 // audio/voice/manifest.json … キー＝セリフの原文テンプレート（{nick}等を置換する前の、ソースに書かれたままの文字列）、値＝mp3の相対パス。
 // say() に渡された raw（＝原文）でそのまま引く。表示用に置換した後のテキストからは引かない。
 // ${…} を含むセリフは S('原文', face, {変数}) の形で書き、原文を vkey として持たせる（vline() 参照）。
-// mp3 はセリフ表示のたびに new Audio で読み込む（プリロードなし・SWの事前キャッシュなし）。マニフェストに無いセリフは無音。
+// mp3 はセリフ表示のたびに new Audio で読み込む。マニフェスト読込後に全mp3をバックグラウンドで事前ダウンロードし（prefetchAll）、
+// SW のキャッシュから即再生できるようにする。マニフェストに無いセリフは無音。
 // Audio や fetch が無い環境（テスト用simなど）では何もしない。
 const Voice = (()=>{
   const ok = typeof Audio==='function';
@@ -549,9 +550,38 @@ const Voice = (()=>{
     if(!ok || typeof fetch!=='function') return;
     try{
       fetch('audio/voice/manifest.json').then(r=>r.ok?r.json():null)
-        .then(j=>{ if(j && typeof j==='object') map=j; }).catch(()=>{});
+        .then(j=>{ if(j && typeof j==='object'){ map=j; prefetchAll(); } }).catch(()=>{});
     }catch(e){}
     try{ document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); }); }catch(e){}
+  }
+  // 全ボイスmp3をバックグラウンドで順次ダウンロード（同時3件・失敗は無視）。SW の fetch ハンドラ経由でキャッシュに載る
+  async function prefetchAll(){
+    try{
+      const urls=[...new Set(Object.values(map).filter(u=>typeof u==='string' && u))];
+      if(!urls.length) return;
+      // SW の制御下に入ってから取る（初回訪問時はSW未制御のままだとキャッシュに載らないため。最大4秒待つ）
+      try{
+        const sw=navigator.serviceWorker;
+        if(sw && !sw.controller && location.protocol!=='file:'){
+          await new Promise(res=>{ const t=setTimeout(res,4000); sw.addEventListener('controllerchange',()=>{ clearTimeout(t); res(); }); });
+        }
+      }catch(e){}
+      let done=0, i=0;
+      const badge=document.createElement('div');
+      badge.id='voiceLoad';
+      badge.style.cssText='position:absolute;left:2cqw;bottom:1.2cqh;z-index:30;pointer-events:none;font-size:2.6cqw;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)';
+      const show=()=>{ badge.textContent=`ボイス読み込み中 ${done}/${urls.length}`; };
+      show(); (el.game||document.body).appendChild(badge);
+      const worker=async()=>{
+        while(i<urls.length){
+          const u=urls[i++];
+          try{ const r=await fetch(u); if(r && r.ok) await r.arrayBuffer(); }catch(e){}
+          done++; show();
+        }
+      };
+      await Promise.all([worker(),worker(),worker()]);
+      badge.remove();
+    }catch(e){}
   }
   function stop(){
     onEnd=null;
@@ -2322,7 +2352,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=8;
+const APP_VER=9;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
