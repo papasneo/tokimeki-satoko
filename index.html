@@ -353,6 +353,7 @@ const BG_INFO = {
   bg_cafe:        {label:'カフェ', grad:'linear-gradient(180deg,#f8efe4 0%,#e6c9a8 55%,#b58a5f 100%)'},
   bg_aquarium:    {label:'水族館', grad:'linear-gradient(180deg,#062a4a 0%,#0b5a8a 55%,#2a9db5 100%)'},
   bg_street_night:{label:'夜の街', outdoor:true, grad:'linear-gradient(180deg,#0e1433 0%,#2b2a63 55%,#6b3f7f 100%)'},
+  bg_room:        {label:'さとこの部屋', grad:'linear-gradient(180deg,#fbeef5 0%,#e8cfe6 55%,#b79ac9 100%)'},
   bg_aurora:      {label:'オーロラの夜空', grad:'linear-gradient(170deg,#030a1f 0%,#0b2a4a 35%,#1f9f74 55%,#7b3fa8 72%,#030a1f 100%)'},
 };
 // bg_campus は第1段階の背景。第2段階の職場設定では使わない。
@@ -582,11 +583,12 @@ function say(name, raw){
 }
 const N = raw => say('', raw);
 function S(raw, face){ if(face) showChara(face); else if(!el.chara.classList.contains('show')) showChara('normal'); return say('さとこ', raw); }
-// lines: [[表情, セリフ]]。表情の代わりに 'N'＝地の文、'@friend'＝だいちゃん、'@senpai'＝ゆういち
+// lines: [[表情, セリフ]]。表情の代わりに 'N'＝地の文、'@friend'＝だいちゃん、'@senpai'＝ゆういち、'@boss'＝課長（立ち絵なし）
 async function playLines(lines){
   for(const [f,t] of lines){
     if(f==='N') await N(t);
     else if(f==='@friend' || f==='@senpai') await subSay(f.slice(1), t);
+    else if(f==='@boss'){ hideChara(); await say('課長', t); }
     else await S(t,f);
   }
 }
@@ -632,8 +634,8 @@ let faceReq=0, bgReq=0;
 // ---------- 衣装・脇役 ----------
 // 衣装の使い分け:
 //   仕事の場面（outfitLock='suit' か null）… 表情立ち絵 satoko_<表情>.png（＝スーツ姿）をそのまま使う
-//   私服の場面（デート・季節イベント・週末に自分から送るLINE）… 衣装立ち絵 satoko_outfit_<衣装>.png を表示し、
-//   デートの私服は、デートスポットへ移動して背景が切り替わった時点で着替える（誘いの会話中は仕事服のまま）。
+//   私服の場面（デート・季節イベント・週末の自宅でのLINE）… 衣装立ち絵 satoko_outfit_<衣装>.png を表示し、
+//   週末の自宅（bg_room）では季節の私服。デートの私服は、デートスポットへ移動して背景が切り替わった時点で着替える。
 //   デートが終わったら仕事服（'suit'）に戻す。
 //   衣装絵は表情が1種類なので、表情は頭の横の「エモート」（♡・！・💧など）で表す。
 //   衣装絵が無いときは表情立ち絵にフォールバック。
@@ -1254,12 +1256,36 @@ const MINI = [
       hi:{t:3, r:[['N','服の色とヘアピンの紫が合っていると伝えた。'],['surprise','そこまで見てくれてたの!? …うれしい。']]},
       lo:{t:1, r:[['N','服の色を言いまちがえてしまった。'],['smile','あははっ、惜しい！ でもありがと！']]}},
     {text:'さっと渡す', t:1, r:[['smile','ありがと！ 助かった〜！']]}]},
-  {id:'overtime', who:'satoko', min:10, lines:[['N','夜のオフィス。さとこがひとりで残業している。'],['normal','あ、{nick}。…この資料、明日までなんだ。']], opts:[
+  {id:'overtime', who:'satoko', min:10, cond:()=>!G.miniSeen.work_overtime2, lines:[['N','夜のオフィス。さとこがひとりで残業している。'],['normal','あ、{nick}。…この資料、明日までなんだ。']], opts:[
     {text:'手伝う', stat:'tairyoku', need:45,
       hi:{t:3, r:[['N','ふたりで一気に仕上げた。終電にも間に合った。'],['smile','{nick}がいてくれて、ほんとによかった！']], eff:{fatigue:6}},
       lo:{t:1, r:[['N','手伝ったけど、途中で眠気に負けそうになった…'],['smile','あははっ、ありがと！ あとはわたしがやるね！']], eff:{fatigue:6}}},
     {text:'あたたかい飲み物を置く', t:2, r:[['blush','…ありがと。これでがんばれる。']]},
     {text:'「無理しないでね」と声をかける', t:1, r:[['smile','うん、ありがと！ もうちょっとで終わるから！']]}]},
+  // ---- 仕事のイベント（who:'work'）。課長は「厳しいけど悪い人ではない」描き方。さとこは課長の悪口・愚痴を言わない ----
+  {id:'work_scolded', who:'work', min:2, lines:[['N','課長の席の前で、さとこが資料を手に立っている。'],
+      ['@boss','さとこさん、この資料、先月の数字のままになってるよ。お客さんに出す前に、もう一度見直してね。'],
+      ['@boss','…いつも丁寧な仕事をしてくれてるから、気づいてもらえると思って。頼んだよ。'],
+      ['N','席にもどってきたさとこは、少ししょんぼりしている。'],['sad','…やっちゃった。確認したつもりだったんだけどな〜。']], opts:[
+    {text:'言葉で励ます', t:2, r:[['N','「課長も、期待してるから言ってくれたんだと思うよ」と伝えた。'],['smile','…うん、そうだよね。課長、ちゃんと見てくれてるんだ。'],['smile','よし、まずはやってみよっか！ 次は完ぺきにする！']]},
+    {text:'甘いものを差し入れる', t:3, r:[['N','チョコレートをそっとデスクに置いた。'],['blush','えっ、わたしに？ …ありがと。甘いもので元気出た！'],['smile','よーし、もうひとがんばり！']]},
+    {text:'一緒に資料の直しを手伝う', t:2, r:[['N','ふたりで数字を一つずつ確認して、資料を直した。'],['surprise','もう終わった!? {nick}、天才じゃん！'],['smile','課長にも「よく直したね」って言ってもらえた！ ありがと！']], eff:{kouryaku:2}}]},
+  {id:'work_myresult', who:'work', min:4, lines:[['N','朝礼で、課長がチームの成績を発表した。'],
+      ['@boss','今週は{name}さんのチームがいちばんの成績だった。お客さんからもお礼のメールが届いてるよ。よくがんばったね。'],
+      ['N','席にもどると、さとこが目をきらきらさせて待っていた。'],['surprise','{nick}、すごいね！ 朝礼で名前呼ばれてたじゃん！']], opts:[
+    {text:'さとこのアドバイスのおかげだよ', t:3, r:[['blush','えっ、わたし？ …そう言ってもらえると、すっごくうれしい。'],['smile','でも、がんばったのは{nick}だからね！']]},
+    {text:'チームみんなのおかげだよ', t:2, r:[['smile','そういうところ、いいなって思う！ チームのみんなも喜んでたよ！']]},
+    {text:'今度お祝いにラーメン行こう', t:2, r:[['smile','行く行く！ お祝いラーメン、大盛りにしちゃお！']]}]},
+  {id:'work_overtime2', who:'work', min:6, cond:()=>!G.miniSeen.overtime, lines:[['N','定時を過ぎたオフィス。さとこが資料の山を前に、画面とにらめっこしている。'],
+      ['surprise','あ、{nick}！ …明日の打ち合わせの資料、思ったより量が多くて。']], opts:[
+    {text:'手分けして一緒にやる', t:3, r:[['N','ふたりで手分けして、資料をまとめきった。'],['smile','終わった〜！ {nick}の作った表、すっごく見やすい！ ほんとにありがと！']], eff:{kouryaku:2, fatigue:8}},
+    {text:'進め方を一緒に考える', t:2, r:[['N','作業の順番を整理して、効率のいい段取りを一緒に組み立てた。'],['smile','この順番なら早く終わりそう！ さすが{nick}！']], eff:{kouryaku:3, fatigue:6}},
+    {text:'最後まで付き合う', t:3, r:[['N','終わるまで隣で作業を手伝った。帰り道、夜風が気持ちよかった。'],['blush','…今日、{nick}がいてくれて心強かった。ありがと。']], eff:{kouryaku:1, fatigue:10}}]},
+  {id:'work_praised', who:'work', min:8, lines:[['N','昼休み、さとこが小走りでやってきた。'],['smile','{nick}、聞いて聞いて！ この前の案件、課長に「よくまとめてくれた」ってほめてもらえたの！'],
+      ['smile','チームのみんなが手伝ってくれたおかげなんだけどね。えへへ。']], opts:[
+    {text:'すごい！ 一緒に喜ぶ', t:3, r:[['blush','ありがと！ {nick}が一緒に喜んでくれるのが、いちばんうれしいかも。']]},
+    {text:'さとこならできると思ってた', t:3, r:[['surprise','ほんと？ …そんなふうに思ってくれてたんだ。'],['blush','うれしいな。']]},
+    {text:'お祝いにコーヒーをおごる', t:2, r:[['smile','やった！ じゃあカフェラテで！ 今日はいい日だな〜！']]}]},
   {id:'daichan_hint', who:'friend', min:2, repeat:true, run:'daichanHint'},
   {id:'daichan_ramen', who:'friend', min:2, lines:[['@friend','{nick}、駅の裏に新しいラーメン屋できたの知ってるか？'],['@friend','さとこ、ああいう店好きだと思うぜ。']], opts:[
     {text:'くわしく教えて！', r:[['@friend','魚介系のつけ麺だ。昼は行列だから、夜がねらい目な。']], eff:{gourmet:3}},
@@ -1540,14 +1566,14 @@ async function doCommand(key){
 
 // text===null のときはセリフを出さず、回復表示だけ（断られた直後など、1行で済ませたい場面）
 async function weekendRest(text){
-  hideChara(); setBg('bg_street_night'); Sound.playBGM('night'); addFatigue(-CFG.WEEKEND_REST);
+  hideChara(); setBg('bg_room'); Sound.playBGM('night'); addFatigue(-CFG.WEEKEND_REST);   // 週末は自宅で過ごす
   if(text===null){ floatText('疲れ少し回復'); await wait(700); return; }
   await N(text || 'ひとりでのんびり過ごした。（疲れが少し回復した）');
 }
 
 async function weekend(){
-  hideChara(); setBg('bg_office'); Sound.playBGM('daily'); updateHUD('週末');
-  outfitLock='suit';   // デートの誘い（LINE経由も含む）の会話中は仕事服。私服への着替えは date() でスポットに移動してから
+  hideChara(); setBg('bg_room'); Sound.playBGM('daily'); updateHUD('週末');
+  outfitLock=seasonOutfit();   // 週末は自宅（bg_room）。誘いのLINEのやりとりは季節の私服。デート服への着替えは date() でスポットに移動してから
   await banner('週末');
   // 季節イベント（そのターンの週末をまるごと使う）
   const skey=Object.keys(SEASON_EVENTS).find(k=>SEASON_EVENTS[k].turn===G.turn && !G.seasonDone[k]);
@@ -1679,7 +1705,7 @@ async function messageEvent(){
 // 週末にさとこへメッセージを送る（さみしいオーラを晴らすのにも使える）
 async function sendMessage(){
   Sound.se('phone');
-  outfitLock=seasonOutfit();   // 休日のLINEのやりとりは季節の私服
+  setBg('bg_room'); outfitLock=seasonOutfit();   // 休日のLINEのやりとりは自宅で、季節の私服
   await N('さとこにメッセージを送った。');
   const opts=[
     {text:'今日の仕事、おつかれさま！', t:2, r:[['smile','ありがと！ {nick}もおつかれさま！']]},
@@ -2162,7 +2188,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=5;
+const APP_VER=6;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
