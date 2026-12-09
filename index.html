@@ -2155,6 +2155,32 @@ ALL_IMAGES.forEach(resolveImg);   // 画像の有無を先読み
 setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+// ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
+const APP_VER=4;
+async function checkUpdate(){
+  try{
+    const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
+    if(!r.ok) return;
+    const j=await r.json();
+    if(j && typeof j.v==='number' && j.v>APP_VER) showUpdateBtn();
+  }catch(e){}
+}
+function showUpdateBtn(){
+  if(document.getElementById('updBtn')) return;
+  const b=document.createElement('button');
+  b.id='updBtn'; b.textContent='✦ 新しいバージョンがあります（更新して再起動）';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:13%;z-index:9999;padding:12px 22px;border-radius:999px;border:2px solid #fff;background:linear-gradient(135deg,#b45fd0,#7b2d8b);color:#fff;font-weight:bold;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap';
+  b.onclick=async()=>{ b.textContent='更新中…'; b.disabled=true;
+    try{
+      if('serviceWorker' in navigator){ const regs=await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r=>r.unregister())); }
+      if(window.caches){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }
+    }catch(e){}
+    location.reload();
+  };
+  document.body.appendChild(b);
+}
+window.addEventListener('load',()=>{ checkUpdate(); setInterval(checkUpdate, 5*60*1000); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpdate(); });
 </script>
 </body>
 </html>
