@@ -42,6 +42,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
   -webkit-mask-image:linear-gradient(#000 62cqh,transparent 77cqh);mask-image:linear-gradient(#000 62cqh,transparent 77cqh)}
 #chara.show{opacity:1;transform:none}
 #charaImg{height:100%;max-width:none;object-fit:contain;object-position:top;display:block}
+/* 会話アニメーション（軽い版）：ボイス再生中だけ、小さな上下動（2px）＋呼吸のような微かなスケール変化。再生が終わると止まる */
+#chara.talking #charaImg{animation:talk .62s ease-in-out infinite;transform-origin:50% 0}
+@keyframes talk{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.006)}}
+@media (prefers-reduced-motion:reduce){#chara.talking #charaImg{animation:none}}
 /* タイトル画面中：全身表示。キャラは右寄せ・画面下部に接地（ロゴ・ボタンと重ならない） */
 /* タイトル画面・スプラッシュ中は立ち絵を出さない（キービジュアル title.png が主役。立ち絵が背景の家具に乗って見えるのを防ぐ） */
 #game:has(#screen.title:not([hidden])) #chara,#game:has(#screen.splash:not([hidden])) #chara{display:none}
@@ -54,11 +58,14 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 #game.phoneOn #phone{display:flex}
 #phone .pNotch{position:absolute;left:50%;top:.6cqh;width:16cqw;height:1.2cqh;transform:translateX(-50%);background:#241830;border-radius:1cqh;z-index:1}
 #phone .pHead{display:flex;align-items:center;gap:2.4cqw;padding:2.6cqh 3.5cqw 1cqh;background:linear-gradient(#3b1d57,#5a2d7e);color:#fff}
-#phone .pIcon{width:9cqw;height:9cqw;border-radius:50%;flex:0 0 auto;border:.4cqw solid #ffd6ec;background:#fff url("images/satoko_normal.png") 50% 15%/340% auto no-repeat}
+#phone .pIcon{width:9cqw;height:9cqw;border-radius:50%;flex:0 0 auto;border:.4cqw solid #ffd6ec;background:#fff url("images/satoko_normal.webp") 50% 15%/340% auto no-repeat}
 #phone .pName{font-size:3.8cqw;font-weight:bold}
 #phone .pChat{flex:1;display:flex;flex-direction:column;gap:1cqh;padding:1.4cqh 2.6cqw;overflow-y:auto;background:#cfd9ec;-webkit-overflow-scrolling:touch}
 #phone .pChat>:first-child{margin-top:auto}
+#phone .pRow{display:flex;align-items:flex-start;gap:1.6cqw;align-self:flex-start;max-width:92%}
+#phone .pIco{flex:0 0 auto;width:7cqw;height:7cqw;border-radius:50%;border:.3cqw solid #ffd6ec;background:#fff url("images/satoko_normal.webp") 50% 15%/340% auto no-repeat}
 #phone .pb{max-width:80%;padding:.9cqh 3cqw;border-radius:3.6cqw;font-size:3.6cqw;line-height:1.55;white-space:pre-wrap;word-break:break-all;color:#2a1838;animation:fadeIn .2s}
+#phone .pRow .pb{max-width:100%}
 #phone .pb.in{align-self:flex-start;background:#fff;border-top-left-radius:1cqw}
 #phone .pb.out{align-self:flex-end;background:#a6e483;border-top-right-radius:1cqw}
 #phone .pNext{position:absolute;right:4cqw;bottom:1cqh;font-size:3.2cqw;color:#5a2d7e;animation:bob 1s infinite}
@@ -126,7 +133,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
   box-shadow:0 .5cqh 0 #9b59b6;animation:pop .25s both}
 .choice:active{transform:translateY(.4cqh);box-shadow:0 .1cqh 0 #9b59b6}
 .choice .tag{font-size:2.7cqw;background:#8e44ad;color:#fff;padding:.3cqh 1.8cqw;border-radius:3cqw;white-space:nowrap;flex:0 0 auto}
-#choices.grid.many{top:38cqh}   /* 週末メニュー（8択・4段） */
+#choices.grid.many{top:38cqh}
+#choices.grid.many2{top:17cqh;overflow-y:auto;align-content:start;-webkit-overflow-scrolling:touch}
+#choices.grid.many2 .choice{min-height:5.2cqh;flex:0 0 auto}
+/* 服装選択（画像カード2×2） */
+#choices.outfit{top:9cqh;bottom:30cqh;left:3cqw;right:3cqw;gap:1cqh 2.4cqw;align-content:stretch}
+#choices.outfit .choice{padding:.6cqh 2cqw;align-items:center;justify-content:flex-start;text-align:center;gap:.3cqh;min-height:0;overflow:hidden}
+#choices.outfit .choice img{width:100%;flex:1 1 0;min-height:0;object-fit:contain;border-radius:2cqw;background:#fff}
+#choices.outfit .choice>span:not(.tag){font-size:3.8cqw}
+#choices.outfit .choice .tag{font-size:2.6cqw;background:none;color:#7a4a99;white-space:normal;font-weight:normal;padding:0}   /* 週末メニュー（8択・4段） */
 #choices.grid .choice{flex-direction:column;align-items:flex-start;justify-content:center;gap:.3cqh;min-height:6cqh;padding:.4cqh 3cqw;font-size:3.6cqw}
 #choices.grid .choice .tag{font-size:2.5cqw;padding:.2cqh 1.6cqw}
 /* ツールバー：メッセージ枠と同じ横幅で4等分（幅・高さ・間隔を均一に） */
@@ -157,7 +172,26 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 /* ミニゲームのタイミングバー */
 #mgbar{position:absolute;left:8cqw;right:8cqw;bottom:40cqh;height:2.6cqh;z-index:7;background:rgba(255,255,255,.25);border-radius:2cqh}
 #mgzone{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#ffd76a,#ffb347);border-radius:2cqh;box-shadow:0 0 2cqw #ffd76a}
-#mgmark{position:absolute;top:-.7cqh;bottom:-.7cqh;width:1.2cqw;background:#fff;border-radius:1cqw;box-shadow:0 0 1.5cqw #fff}
+#mgmark{position:absolute;top:-.7cqh;bottom:-.7cqh;width:1.2cqw;margin-left:-.6cqw;background:#fff;border-radius:1cqw;box-shadow:0 0 1.5cqw #fff;will-change:left}
+/* v12：PERFECT帯（金のゾーンの中央、より濃い色）・判定文字・成功時の発光・失敗時の揺れ */
+#mgperf{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#ff9a2e,#ff6a00);border-radius:2cqh;box-shadow:0 0 1.6cqw #ff8a1a,inset 0 0 .6cqw #fff3}
+#mgbar.good{box-shadow:0 0 3cqw #ffd76a,0 0 6cqw rgba(255,215,106,.6);animation:mgGlow .6s ease-out}
+#mgbar.perfect{box-shadow:0 0 3cqw #fff,0 0 7cqw #ffb347;animation:mgGlow .6s ease-out}
+#mgbar.miss{animation:mgShake .4s}
+#mgjudge{position:absolute;left:0;right:0;bottom:44cqh;z-index:8;text-align:center;font-size:10cqw;font-weight:900;letter-spacing:.05em;pointer-events:none;opacity:0}
+#mgjudge.show{animation:mgJudge .9s both}
+#mgjudge.perfect{color:#fff3b0;text-shadow:0 0 1.5cqw #ff8a1a,0 0 4cqw #ffd76a,0 .4cqh 0 #b0479b}
+#mgjudge.good{color:#ffe38a;text-shadow:0 0 1.5cqw #ffb347,0 .4cqh 0 #8e44ad}
+#mgjudge.miss{color:#c9d3ff;font-size:8cqw;text-shadow:0 0 1.5cqw #4a3a8a,0 .4cqh 0 #2a1838}
+#flash.mg{animation:flash .45s;background:radial-gradient(circle at 50% 55%,rgba(255,236,160,.75),rgba(255,190,90,.25))}
+@keyframes mgGlow{0%{transform:scaleY(1)}30%{transform:scaleY(1.6)}100%{transform:scaleY(1)}}
+@keyframes mgShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-2cqw)}40%{transform:translateX(2cqw)}60%{transform:translateX(-1.2cqw)}80%{transform:translateX(1.2cqw)}}
+@keyframes mgJudge{0%{opacity:0;transform:scale(.5)}25%{opacity:1;transform:scale(1.15)}40%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  #mgbar.good,#mgbar.perfect,#mgbar.miss{animation:none}
+  #flash.mg{animation:none}
+  #mgjudge.show{animation:none;opacity:1}
+}
 /* さみしいオーラ：ハートが紫にもやる */
 #hud.lonely #tokiBar i{background:linear-gradient(90deg,#b57edc,#7a4a9e)}
 #hud.lonely .heartBox{filter:drop-shadow(0 0 1.5cqw #b57edc)}
@@ -221,6 +255,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .result td:last-child{text-align:right}
 .result .total td{font-size:5cqw;font-weight:bold;color:#ffd6ec;border-bottom:none}
 .result .note{font-size:3.2cqw;text-align:center;margin:2cqh 0;line-height:1.7}
+/* v12 思い出ポイントの振り分け画面 */
+.mpLeft{text-align:center;font-size:3.8cqw;margin:1.5cqh 0 1cqh}
+.mpLeft b{font-size:5.4cqw;color:#ffd6ec}
+.mpRow{display:flex;align-items:center;gap:2cqw;margin:1cqh 0;font-size:3.8cqw}
+.mpRow b{width:20cqw}
+.mpRow .mpVal{flex:1}
+.mpRow .mpVal small{font-size:2.9cqw;color:#ffd6ec;margin-left:1cqw}
+.mpBtn{width:11cqw;min-height:5cqh;border-radius:3cqw;font-size:4.6cqw;font-weight:bold;border:.4cqw solid #b57edc;background:rgba(36,16,56,.9)}
+.mpBtn:disabled{opacity:.35;cursor:default}
 #overlay{position:absolute;inset:0;z-index:30;background:rgba(15,5,25,.72);display:flex;flex-direction:column;justify-content:flex-end}
 .panel{margin:0 3cqw calc(2cqh + env(safe-area-inset-bottom));max-height:86cqh;display:flex;flex-direction:column;background:#2b1442;border:.5cqw solid #b57edc;border-radius:4cqw;padding:2.4cqh 4cqw}
 .panel h3{margin:0 0 1.5cqh;font-size:4.6cqw;text-align:center;color:#ffd6ec}
@@ -317,7 +360,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
   <div id="flash"></div>
   <div id="floats"></div>
   <div id="toast"></div>
-  <div id="mgbar" hidden><div id="mgzone"></div><div id="mgmark"></div></div>
+  <div id="mgbar" hidden><div id="mgzone"></div><div id="mgperf"></div><div id="mgmark"></div></div>
+  <div id="mgjudge"></div>
   <div id="screen" hidden></div>
   <div id="overlay" hidden><div class="panel"><h3 id="ovTitle"></h3><div class="pbody" id="ovBody"></div><div class="pfoot" id="ovFoot"></div></div></div>
   <div id="rotate">スマホを縦向きにして遊んでね</div>
@@ -374,22 +418,28 @@ const BG_INFO = {
   bg_aquarium:    {label:'水族館', grad:'linear-gradient(180deg,#062a4a 0%,#0b5a8a 55%,#2a9db5 100%)'},
   bg_street_night:{label:'夜の街', outdoor:true, grad:'linear-gradient(180deg,#0e1433 0%,#2b2a63 55%,#6b3f7f 100%)'},
   bg_amusement:  {label:'遊園地', outdoor:true, grad:'linear-gradient(180deg,#7ec8f7 0%,#f7b733 55%,#e86a92 100%)'},
+  bg_karaoke:    {label:'カラオケ', grad:'linear-gradient(180deg,#2a0a3d 0%,#8a2a8a 50%,#ff5fa8 100%)'},
+  bg_bowling:    {label:'ボーリング場', grad:'linear-gradient(180deg,#0b1a3a 0%,#2c5aa0 50%,#e8b04a 100%)'},
+  bg_zoo:        {label:'動物園', outdoor:true, grad:'linear-gradient(180deg,#9fe0f5 0%,#8fd18a 55%,#5da05a 100%)'},
+  bg_vr:         {label:'VR体験施設', grad:'linear-gradient(180deg,#05061f 0%,#1f3fd0 50%,#16e0d0 100%)'},
+  bg_mall:       {label:'ショッピングモール', grad:'linear-gradient(180deg,#fdf1e6 0%,#f0c8d8 55%,#c9a0d8 100%)'},
   bg_room:        {label:'自宅', grad:'linear-gradient(180deg,#fbeef5 0%,#e8cfe6 55%,#b79ac9 100%)'},
   bg_aurora:      {label:'オーロラの夜空', grad:'linear-gradient(170deg,#030a1f 0%,#0b2a4a 35%,#1f9f74 55%,#7b3fa8 72%,#030a1f 100%)'},
 };
 // bg_campus は第1段階の背景。第2段階の職場設定では使わない。
 // bg_office / bg_aquarium は画像ファイルが無く、フォールバックのグラデーション表示になる。
-const CG_LABEL = {cg_aurora_confession:'オーロラの下の告白', cg_ramen_date:'ラーメンデート', cg_drunk:'ベロベロさとこ', cg_arcade_win:'ゲーセンで勝利'};
+const CG_LABEL = {cg_aurora_confession:'オーロラの下の告白', cg_ramen_date:'ラーメンデート', cg_drunk:'ベロベロさとこ', cg_arcade_win:'ゲーセンで勝利',
+  cg_end_kouryaku:'ふたりの新しい挑戦', cg_end_gamer:'表彰台の上で', cg_end_ramen:'屋台の夢', cg_end_friend:'最高の相棒', cg_end_normal:'またね！', cg_end_true_sweet:'オーロラの下でふたり'};
 // 衣装バリエーション（satoko_outfit_*.png）。suit はまだ画像が無く、追加されれば自動で使われる。
 const OUTFITS = ['suit','jeans','knit','miniskirt','yukata','onepiece','winter','hoodie'];
-const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai'];
+const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...['casual','clean','knit','street'].map(o=>'outfit_'+o), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai'];
 const ENDINGS = [
-  {id:'true',     name:'真エンド「オーロラの下で」', bonus:3000},
-  {id:'kouryaku', name:'案件攻略エンド', bonus:2000},
-  {id:'gamer',    name:'ゲーマーエンド', bonus:2000},
-  {id:'ramen',    name:'ラーメンエンド', bonus:2000},
-  {id:'friend',   name:'親友エンド「最高の相棒」', bonus:1000},
-  {id:'normal',   name:'ノーマルエンド「またね！」', bonus:0},
+  {id:'true',     name:'真エンド「オーロラの下で」', bonus:3000, mp:3},
+  {id:'kouryaku', name:'案件攻略エンド', bonus:2000, mp:2},
+  {id:'gamer',    name:'ゲーマーエンド', bonus:2000, mp:2},
+  {id:'ramen',    name:'ラーメンエンド', bonus:2000, mp:2},
+  {id:'friend',   name:'親友エンド「最高の相棒」', bonus:1000, mp:1},
+  {id:'normal',   name:'ノーマルエンド「またね！」', bonus:0, mp:1},
 ];
 
 // ---------- 小道具 ----------
@@ -411,7 +461,11 @@ const LS = {
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
   del(k){ try{ localStorage.removeItem(k); }catch(e){} },
 };
-const KEY = {auto:'tsm_autosave', slot:i=>'tsm_slot'+i, read:'tsm_read', rec:'tsm_record', set:'tsm_settings'};
+const KEY = {auto:'tsm_autosave', slot:i=>'tsm_slot'+i, read:'tsm_read', rec:'tsm_record', set:'tsm_settings', mp:'tsm_mpoints'};
+// v12 周回要素：思い出ポイント（tsm_mpoints = {pts:振り分けに使えるプール総量, earned:累計獲得}）。累計プール型＝振り分けても減らず、pts は常に earned と同値に保つ。到達済みエンディングは従来どおり tsm_record.seen
+const MP_STAT = 3, MP_MAX_PER_STAT = 10;
+// 旧・消費型で保存されたデータ（pts < earned）は pts = max(pts, earned) へ寄せて救済（過去に使った分も戻る）
+function mpLoad(){ const d=LS.get(KEY.mp,null)||{}; const pool=Math.max(0, d.pts|0, d.earned|0); return {pts:pool, earned:pool}; }
 const settings = Object.assign({bgm:true, se:true, voice:true, speed:'normal'}, LS.get(KEY.set, {}));
 const TEXT_SPEED = {slow:55, normal:30, fast:12, instant:0};
 
@@ -419,7 +473,7 @@ const TEXT_SPEED = {slow:55, normal:30, fast:12, instant:0};
 const imgCache = {};
 function probeImg(url){ return new Promise(res=>{ const im=new Image(); im.onload=()=>res(true); im.onerror=()=>res(false); im.src=url; }); }
 function resolveImg(base){
-  if(!(base in imgCache)) imgCache[base] = (async()=>{ for(const ext of ['png','webp','jpg']){ const u=`images/${base}.${ext}`; if(await probeImg(u)) return u; } return null; })();
+  if(!(base in imgCache)) imgCache[base] = (async()=>{ for(const ext of ['webp','png','jpg']){ const u=`images/${base}.${ext}`; if(await probeImg(u)) return u; } return null; })();
   return imgCache[base];
 }
 
@@ -461,6 +515,12 @@ const Sound = (() => {
     banner:[[79,0,.14,'sine',.18],[84,.1,.35,'sine',.18]],
     stage:[[72,0,.12,'triangle',.2],[76,.1,.12,'triangle',.2],[79,.2,.12,'triangle',.2],[84,.3,.5,'triangle',.22]],
     phone:[[88,0,.08,'sine',.2],[88,.16,.08,'sine',.2]],
+  };
+  // v12 ミニゲーム用SE（WebAudio生成のみ）：成功＝上昇音、PERFECT＝キラキラ、ティック＝移動中の小さな音
+  const MG_SE = {
+    mgGood:[[72,0,.07,'triangle',.2],[76,.06,.07,'triangle',.2],[79,.12,.07,'triangle',.2],[84,.18,.22,'triangle',.22]],
+    mgPerfect:[[84,0,.06,'triangle',.18],[88,.05,.06,'triangle',.18],[91,.1,.06,'triangle',.18],[96,.15,.1,'sine',.2],[100,.22,.08,'sine',.14],[103,.28,.08,'sine',.12],[108,.34,.3,'sine',.12]],
+    mgTick:[[96,0,.025,'sine',.035]],
   };
   const SE_NAMES = [...Object.keys(SE), 'tsukkomi'];
   const freq = m => 440*Math.pow(2,(m-69)/12);
@@ -532,7 +592,10 @@ const Sound = (() => {
       if(name==='tsukkomi'){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine';
         o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(160,t+0.28);
         g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.32); o.connect(g); g.connect(seBus); o.start(t); o.stop(t+0.35); return; }
-      (SE[name]||[]).forEach(([m,dt,d,w,v])=>tone(seBus,m,t+dt,d,w,v));
+      if(name==='mgMiss'){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='triangle';   // 失敗＝下降音
+        o.frequency.setValueAtTime(440,t); o.frequency.exponentialRampToValueAtTime(150,t+0.4);
+        g.gain.setValueAtTime(0.2,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.45); o.connect(g); g.connect(seBus); o.start(t); o.stop(t+0.48); return; }
+      (SE[name]||MG_SE[name]||[]).forEach(([m,dt,d,w,v])=>tone(seBus,m,t+dt,d,w,v));
     },
   };
 })();
@@ -584,8 +647,10 @@ const Voice = (()=>{
       badge.remove();
     }catch(e){}
   }
+  // 会話アニメーション：再生中だけ #chara に talking を付ける（さとこ・脇役どちらのボイスでも共通）
+  function talk(on){ try{ el.chara.classList.toggle('talking', !!on); }catch(e){} }
   function stop(){
-    onEnd=null;
+    onEnd=null; talk(false);
     if(cur){ const a=cur; cur=null; try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} }
   }
   function play(key){
@@ -595,8 +660,8 @@ const Voice = (()=>{
     if(typeof url!=='string' || !url) return false;
     let a; try{ a=new Audio(url); }catch(e){ return false; }
     cur=a;
-    const fin=()=>{ if(cur!==a) return; cur=null; const f=onEnd; onEnd=null; if(f) f(); };
-    a.addEventListener('ended',fin); a.addEventListener('error',fin);
+    const fin=()=>{ if(cur!==a) return; cur=null; talk(false); const f=onEnd; onEnd=null; if(f) f(); };
+    a.addEventListener('ended',fin); a.addEventListener('error',fin); a.addEventListener('playing',()=>{ if(cur===a) talk(true); });
     try{ const p=a.play(); if(p && p.catch) p.catch(fin); }catch(e){ fin(); }
     return true;
   }
@@ -619,7 +684,7 @@ const el = {
   banner:$('#banner'), choices:$('#choices'), msg:$('#msg'), name:$('#msgName'), text:$('#msgText'), next:$('#msgNext'),
   toolbar:$('#toolbar'), flash:$('#flash'), floats:$('#floats'), toast:$('#toast'), screen:$('#screen'), overlay:$('#overlay'),
   ovTitle:$('#ovTitle'), ovBody:$('#ovBody'), ovFoot:$('#ovFoot'),
-  emote:$('#emote'), phoneChat:$('#phoneChat'), phoneNext:$('#phoneNext'), mgbar:$('#mgbar'), mgzone:$('#mgzone'), mgmark:$('#mgmark'),
+  emote:$('#emote'), phoneChat:$('#phoneChat'), phoneNext:$('#phoneNext'), mgbar:$('#mgbar'), mgzone:$('#mgzone'), mgmark:$('#mgmark'), mgperf:$('#mgperf'), mgjudge:$('#mgjudge'),
 };
 
 // ---------- 状態 ----------
@@ -638,8 +703,8 @@ const fmt = s => G ? s.split('{nick}').join(G.nick).split('{name}').join(G.name)
 function newState(name, nick){
   const stats={}; Object.keys(STATS).forEach(k=>stats[k]=CFG.START_STAT);
   return {v:3, name, nick, turn:0, phase:'prologue', stats, tokimeki:CFG.START_TOKIMEKI, fatigue:0,
-          lastCmd:null, cmdStreak:0, dates:{ramen:0, arcade:0, izakaya:0, cafe:0, aquarium:0, illumination:0, amusement:0},
-          lastDateTurn:-9, lastContactTurn:0, auraOn:false, seasonDone:{}, cg:{},
+          lastCmd:null, cmdStreak:0, dates:{ramen:0, arcade:0, izakaya:0, cafe:0, aquarium:0, illumination:0, amusement:0, karaoke:0, bowling:0, zoo:0, vr:0, mall:0},
+          booked:null, lastDateTurn:-9, lastContactTurn:0, auraOn:false, seasonDone:{}, cg:{},
           lastSpot:null, lastSendTurn:-9,
           evLast:{}, hapSeen:{}, poolSeen:{}, miniSeen:{}, lastMiniWho:null, duels:{}, rivalTake:-1, eager:false};
 }
@@ -669,7 +734,7 @@ function say(name, raw){
     if(inPhone){ msgHide(); tgt=phoneBubble('in', ''); nxt=el.phoneNext; nxt.hidden=true; }
     else setMsg(name, '');
     // ボイス：さとこのセリフ（立ち絵・LINE・スマホの吹き出し）だけ、原文テンプレートで引いて再生。スキップ中は鳴らさない
-    if(name.startsWith('さとこ') && !mode.skip) Voice.play(voiceKey(raw)); else Voice.stop();
+    if((name.startsWith('さとこ') || SUB_NAMES.includes(name)) && !mode.skip) Voice.play(voiceKey(raw)); else Voice.stop();
     const chars=Array.from(text); let i=0, typing=false;
     const go=()=>{ clearTimers(); Voice.stop(); advance=null; nxt.hidden=true; resolve(); };
     const waitNext=()=>{
@@ -713,11 +778,11 @@ function choose(opts, grid){
   if(mode.skip) setSkip(false);
   clearTimers(); advance=null; el.next.hidden=true;
   return new Promise(resolve=>{
-    el.choices.innerHTML=''; el.choices.className=grid?(opts.length>6?'grid many':'grid'):'';
+    el.choices.innerHTML=''; el.choices.className=grid==='outfit'?'grid outfit':grid?(opts.length>8?'grid many many2':opts.length>6?'grid many':'grid'):'';
     opts.forEach((o,i)=>{
       if(typeof o==='string') o={text:o};
       const b=document.createElement('button'); b.className='choice';
-      b.innerHTML=`<span>${esc(fmt(o.text))}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}`;
+      b.innerHTML=`${o.img?`<img src="${esc(o.img)}" alt="">`:''}<span>${esc(fmt(o.text))}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}`;
       b.addEventListener('click',e=>{ e.stopPropagation(); Voice.stop(); Sound.se('select'); el.choices.hidden=true; el.choices.innerHTML=''; pushLog('', '▶ '+fmt(o.text), true); if(phone.on) phoneBubble('out', fmt(o.text)); resolve(i); });
       el.choices.appendChild(b);
     });
@@ -773,7 +838,7 @@ async function showChara(face, outfit){
   if(!url && key==='suit'){ url=await resolveImg('satoko_outfit_suit'); if(r!==faceReq) return; }
   if(url){ el.charaImg.src=url; el.charaImg.hidden=false; el.sil.hidden=true; }
   else { el.charaImg.hidden=true; el.sil.hidden=false; el.silFace.textContent=FACES[face][1];
-         el.silLabel.innerHTML=`さとこ（${FACES[face][0]}）<small>仮絵：satoko_${face}.png</small>`; }
+         el.silLabel.innerHTML=`さとこ（${FACES[face][0]}）<small>仮絵：satoko_${face}.webp</small>`; }
 }
 function hideCharaOnly(){ faceReq++; setEmote(null); el.chara.classList.remove('show','drunk'); }
 function hideChara(){ hideCharaOnly(); phoneClose(); }
@@ -793,20 +858,26 @@ function phoneClose(){
 }
 function phoneBubble(side, text){
   const b=document.createElement('div'); b.className='pb '+side; b.textContent=text;
-  el.phoneChat.appendChild(b); phoneScroll(); return b;
+  if(side==='in'){   // さとこの吹き出しには顔アイコン（丸）を横に付ける。自分の送信側には付けない
+    const row=document.createElement('div'); row.className='pRow';
+    const ico=document.createElement('div'); ico.className='pIco';
+    row.appendChild(ico); row.appendChild(b); el.phoneChat.appendChild(row);
+  } else el.phoneChat.appendChild(b);
+  phoneScroll(); return b;
 }
 function phoneScroll(){ el.phoneChat.scrollTop=el.phoneChat.scrollHeight; }
 // 季節の私服（休日のLINEや、スポット衣装が無いときに使う）
 function seasonOutfit(){ return {spring:'jeans', summer:'onepiece', autumn:'knit', winter:'winter'}[season(cal(Math.min(G.turn,CFG.TURNS-1)).month)]; }
 // 脇役：だいちゃん（情報通の友だち）／ゆういち（ライバルの先輩）
 const SUB_INFO = {friend:{file:'sub_friend', name:'だいちゃん'}, senpai:{file:'sub_senpai', name:'ゆういち'}};
+const SUB_NAMES = Object.values(SUB_INFO).map(i=>i.name);
 async function showSub(kind){
   phoneClose();
   const r=++faceReq, info=SUB_INFO[kind]; el.chara.classList.add('show'); el.chara.classList.remove('drunk'); setEmote(null);
   const url=await resolveImg(info.file); if(r!==faceReq) return;
   if(url){ el.charaImg.src=url; el.charaImg.hidden=false; el.sil.hidden=true; }
   else { el.charaImg.hidden=true; el.sil.hidden=false; el.silFace.textContent=kind==='friend'?'🙂':'😎';
-         el.silLabel.innerHTML=`${info.name}<small>仮絵：${info.file}.png</small>`; }
+         el.silLabel.innerHTML=`${info.name}<small>仮絵：${info.file}.webp</small>`; }
 }
 function subSay(kind, raw){ showSub(kind); return say(SUB_INFO[kind].name, raw); }
 async function setBg(name){
@@ -817,7 +888,7 @@ async function setBg(name){
   if(url){ el.bg.style.backgroundImage=`url("${url}")`; el.bgLabel.hidden=true; }
   else {
     el.bg.style.backgroundImage = info.grad;
-    el.bgLabel.hidden=false; el.bgLabel.textContent=`仮背景 ${name}.png（${info.label}${info.outdoor?`・${SEASON_NAME[sea]}`:''}）`;
+    el.bgLabel.hidden=false; el.bgLabel.textContent=`仮背景 ${name}.webp（${info.label}${info.outdoor?`・${SEASON_NAME[sea]}`:''}）`;
   }
 }
 async function showCG(name){
@@ -826,7 +897,7 @@ async function showCG(name){
   const url=await resolveImg(name);
   if(url){ el.cgImg.src=url; el.cgImg.hidden=false; el.cgPh.hidden=true; }
   else { el.cgImg.hidden=true; el.cgPh.hidden=false;
-    el.cgPh.innerHTML=`<div class="big">♡</div><div>スチル（仮）<br>${esc(CG_LABEL[name])}</div><div class="fn">仮絵：${name}.png</div><div class="tap">タップで次へ</div>`; }
+    el.cgPh.innerHTML=`<div class="big">♡</div><div>スチル（仮）<br>${esc(CG_LABEL[name])}</div><div class="fn">仮絵：${name}.webp</div><div class="tap">タップで次へ</div>`; }
 }
 function hideCG(){ el.cg.classList.remove('show'); }
 async function cgScene(name){ msgHide(); hideChara(); await showCG(name); await waitTap(); hideCG(); }
@@ -962,9 +1033,9 @@ const CMDS = {
    pool:   そのスポットだけの会話（ここから2つ）→ デート中の選択は合計3回
    選択肢: {text, t:質(0〜3), r:[[表情, セリフ]]} または能力で反応が変わる {text, stat, need, hi:{t,r,cg?}, lo:{t,r}} */
 const SPOTS = {
-  ramen:{name:'ラーメン屋', bg:'bg_ramen', stat:'gourmet', outfit:'hoodie', unlock:0,
+  ramen:{name:'ラーメン屋', bg:'bg_ramen', stat:'gourmet', outfit:'hoodie', unlock:0, best:'casual', good:['street'],
     intro:[['smile','ここ、ずっと来てみたかったんだ〜！']],
-    accept:['いいね、行く行く！ ちょうどラーメンの口だったんだ〜！','ラーメン!? 行く！ {nick}、わかってるね〜！'],
+    accept:['いいね、行く行く！ ラーメン、ちょうど食べたかったんだ〜！','ラーメン!? 行く！ {nick}、わかってるね〜！'],
     invite:'ねえ{nick}、今度の週末ひま？ 気になるラーメン屋さん見つけたんだけど、一緒に行かない？',
     closeHigh:'{nick}とラーメン行くの、ほんと楽しい！ 最高の食べ歩き仲間だね！',
     happen:[
@@ -1021,7 +1092,7 @@ const SPOTS = {
         {text:'次のお店の話をする', t:2, r:[['surprise','えっ、次も一緒に行ってくれるの？ リスト作っとくね！']]},
         {text:'もうおなかいっぱい', t:1, r:[['smile','だよね〜！ しあわせ〜。']]}]},
     ]},
-  arcade:{name:'ゲーセン', bg:'bg_arcade', stat:'game', outfit:'jeans', unlock:0,
+  arcade:{name:'ゲーセン', bg:'bg_arcade', stat:'game', outfit:'jeans', unlock:0, best:'street', good:['casual'],
     intro:[['smile','ゲーセンひさしぶり！ テンション上がる〜！']],
     accept:['ゲーセン!? 行く！ 久しぶりに対戦しよ！','いいね！ 新しい台、気になってたんだ！'],
     invite:'ねえ{nick}、今度の週末ゲーセン行かない？ 新しい台が入ったんだって！',
@@ -1080,9 +1151,9 @@ const SPOTS = {
           lo:{t:1, r:[['N','覚えきれずに、2面でやられた…'],['smile','ゾンビ多すぎ！ でも笑った〜！']]}},
         {text:'ひたすら撃ちまくる', t:1, r:[['smile','あははっ、弾切れ早っ！ リロードして〜！']]}]},
     ]},
-  izakaya:{name:'居酒屋', bg:'bg_izakaya', stat:'gourmet', outfit:'knit', unlock:20,
+  izakaya:{name:'居酒屋', bg:'bg_izakaya', stat:'gourmet', outfit:'knit', unlock:20, best:'clean', good:['casual','street'],
     intro:[['smile','おつかれさま！ 今日は飲んじゃうよ〜！']],
-    accept:['居酒屋!? 行く行く！ おつかれさま会しよ！','いいね！ 今日はちょっと飲みたい気分だったんだ〜！'],
+    accept:['居酒屋!? 行く行く！ おつかれさま会しよ！','いいね！ ちょっと飲みたい気分だったんだ〜！'],
     invite:'ねえ{nick}、今度おつかれさま会しない？ 気になる居酒屋さんあるんだ！',
     closeHigh:'{nick}と飲むの、ほんと楽しい！ またおつかれさま会しよ！',
     // 居酒屋の出来事はすべて「ベロベロさとこ」
@@ -1138,7 +1209,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','気づいたら揚げ物ばかり頼んでいた…'],['smile','あははっ、茶色い！ でもおいしい！']]}},
         {text:'全部たのむ', t:1, r:[['surprise','全部!? …あははっ、食べきれるかな！']]}]},
     ]},
-  cafe:{name:'カフェ', bg:'bg_cafe', stat:'sense', outfit:'onepiece', unlock:10,
+  cafe:{name:'カフェ', bg:'bg_cafe', stat:'sense', outfit:'onepiece', unlock:10, best:'knit', good:['clean'],
     intro:[['smile','このカフェ、落ち着くんだよね〜！']],
     accept:['カフェ!? 行く！ ゆっくりおしゃべりしよ！','いいね！ 新しいカフェ、気になってたんだ！'],
     invite:'ねえ{nick}、今度の週末カフェ行かない？ ゆっくりおしゃべりしたいな〜。',
@@ -1195,7 +1266,7 @@ const SPOTS = {
         {text:'一緒にぶらぶら見る', t:2, r:[['smile','見て、カエルのマグカップ！ かわいい〜！']]},
         {text:'入り口で待っている', t:0, r:[['normal','えー、一緒に見ようよ！ ほら、入って入って！']]}]},
     ]},
-  aquarium:{name:'水族館', bg:'bg_aquarium', stat:'kouryaku', outfit:'jeans', unlock:40,
+  aquarium:{name:'水族館', bg:'bg_aquarium', stat:'kouryaku', outfit:'jeans', unlock:40, best:'clean', good:['casual'],
     intro:[['smile','水族館、ひさしぶり！ きれいだね〜！']],
     accept:['水族館!? 行く！ ずっと行ってみたかったんだ〜！','いいね！ 癒やされに行こ！'],
     invite:'ねえ{nick}、今度の週末水族館行かない？ イルカのショーがあるんだって！',
@@ -1250,7 +1321,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','ヒトデが思ったより動いて、ふたりでびっくりした。'],['smile','あははっ、生きてる〜！']]}},
         {text:'ハンカチを用意して待つ', t:2, r:[['smile','準備いい〜！ ありがと！']]}]},
     ]},
-  illumination:{name:'イルミネーション', bg:'bg_street_night', stat:'sense', outfit:'winter', unlock:60,
+  illumination:{name:'イルミネーション', bg:'bg_street_night', stat:'sense', outfit:'winter', unlock:60, best:'knit', good:['clean'],
     intro:[['smile','わ〜、きれい！ 冬の夜って、なんだか特別だよね。']],
     accept:['イルミネーション!? 行く！ 楽しみ〜！','いいね！ 冬のキラキラ、見に行こ！'],
     invite:'ねえ{nick}、今度の週末イルミネーション見に行かない？ すっごくきれいな場所があるんだ！',
@@ -1303,7 +1374,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','選んだ星は、ちょっと割れていた…'],['smile','あははっ、交換してもらお！']]}},
         {text:'ソーセージを買う', t:1, r:[['smile','花より団子〜！ わたしも食べる！']]}]},
     ]},
-  amusement:{name:'遊園地', bg:'bg_amusement', stat:'tairyoku', outfit:'jeans', unlock:50,
+  amusement:{name:'遊園地', bg:'bg_amusement', stat:'tairyoku', outfit:'jeans', unlock:25, best:'casual', good:['street'],
     intro:[['smile','遊園地だ〜！ ジェットコースター、乗ろ乗ろ！']],
     accept:['遊園地!? 行く！ 絶叫系、わたし得意だよ！','いいね！ 一日中遊んじゃお！'],
     invite:'ねえ{nick}、今度の週末遊園地行かない？ ジェットコースター、一緒に乗ろ！',
@@ -1355,6 +1426,182 @@ const SPOTS = {
           lo:{t:1, r:[['N','いい場所をさがしたけど、人が多くて見えにくかった…'],['smile','でも、水しぶきが気持ちよかったね！']]}},
         {text:'並んで見上げる', t:3, r:[['blush','…今日はほんとに楽しかった。{nick}と来てよかった。']]},
         {text:'明日の仕事の話をする', t:1, r:[['smile','明日もがんばろね！ …でも今は、ショーに集中しよ！']]}]},
+    ]},
+  // ---- v11 新スポット（能力値で解放）----
+  karaoke:{name:'カラオケ', bg:'bg_karaoke', stat:'sense', outfit:'knit', unlock:0, need:['sense',25], best:'street', good:['casual'],
+    intro:[['smile','カラオケ、ひさしぶり〜！ 今日は歌うぞ〜！']],
+    accept:['カラオケ!? 行く行く！ のど、あっためておくね！','いいね！ 歌いたい曲、いっぱいあるんだ〜！'],
+    invite:'ねえ{nick}、今度の週末カラオケ行かない？ 思いっきり歌いたい気分なんだ〜！',
+    closeHigh:'{nick}と歌うの、ほんと楽しい！ 声がかれるまで歌いたいね！',
+    happen:[
+      {ask:[['smile','まずは一曲目、{nick}からどうぞ！']], opts:[
+        {text:'みんなが知ってる定番曲を歌う', t:2, r:[['smile','わ〜、この曲！ いっしょに歌う！']]},
+        {text:'ノリのいい曲で盛り上げる', stat:'sense', need:40,
+          hi:{t:3, r:[['N','リズムに合わせて手拍子。部屋がいっぺんに盛り上がった！'],['surprise','{nick}、盛り上げ上手！ わたしもタンバリンやる〜！']]},
+          lo:{t:1, r:[['N','出だしのタイミングがずれて、ちょっと空回りしてしまった…'],['smile','あははっ、でも元気は伝わったよ！']]}},
+        {text:'まず先にさとこの歌を聴きたい', t:1, r:[['pout','えっ、わたしから？ …じゃあ、一曲だけだよ？']]}]},
+      {ask:[['N','画面にデュエット曲の予約が出てきた。'],['blush','あ、これ…デュエットだ。{nick}、いっしょに歌う？']], opts:[
+        {text:'もちろん、いっしょに歌う', t:3, r:[['N','マイクをふたつ持って、ハモったりずれたり。'],['blush','…楽しいね。{nick}と歌うと、安心する。']]},
+        {text:'ハモリ担当をやる', stat:'sense', need:45,
+          hi:{t:3, r:[['N','息がぴったり合って、きれいにハモれた。'],['surprise','すごっ！ 今、鳥肌立った！ {nick}、うまい！']]},
+          lo:{t:1, r:[['N','ハモリのつもりが、メロディにつられてしまった…'],['smile','あははっ、つられちゃったね！ もう一回！']]}},
+        {text:'次の曲にまわす', t:0, r:[['normal','えー、歌おうよ〜！ …まあ、あとでね。']]}]},
+    ],
+    pool:[
+      {ask:[['smile','得点が出るやつ、やってみよ！ 勝負だよ〜！']], opts:[
+        {text:'本気で勝負する', stat:'sense', need:40,
+          hi:{t:3, r:[['N','表現力ボーナスで、きれいに高得点！'],['surprise','わ、負けた〜！ でも{nick}、すごい！']]},
+          lo:{t:1, r:[['N','音程がふらついて、思ったより点が伸びなかった…'],['smile','あははっ、いい勝負だったよ！']]}},
+        {text:'点数より楽しさ重視で歌う', t:2, r:[['smile','それが一番！ 楽しんだもの勝ちだよね！']]},
+        {text:'さとこの採点を応援する', t:2, r:[['blush','ありがと！ 応援されると、がんばれちゃう！']]}]},
+      {ask:[['N','ドリンクバーに向かう途中、さとこがメニューを見ている。'],['normal','おなかもすいてきたな〜。何かたのもっか？']], opts:[
+        {text:'ポテトをシェアする', t:2, r:[['smile','いいね！ カラオケのポテト、なぜかおいしいんだよね〜！']]},
+        {text:'ドリンクを持ってくる', t:2, r:[['smile','ありがと！ 気がきく〜！']]},
+        {text:'歌い続けて食べない', t:0, r:[['normal','のど、かわいてない？ ちょっと休憩しよ！']]}]},
+      {ask:[['smile','次、{nick}のおすすめの曲、聴きたいな！']], opts:[
+        {text:'最近ハマってる曲を歌う', t:2, r:[['smile','いい曲！ わたしもこれ、好きになっちゃった！']]},
+        {text:'さとこが好きそうな曲を選ぶ', stat:'sense', need:45,
+          hi:{t:3, r:[['N','さとこが好きそうな曲を選んだら、イントロで目が輝いた。'],['blush','えっ、なんでわかったの!? …うれしい。']]},
+          lo:{t:1, r:[['N','選んだ曲は、さとこの好みとは少し違ったようだ…'],['smile','でもこの曲もいいね！ 新しい発見！']]}},
+        {text:'あえて古い名曲を歌う', t:1, r:[['surprise','わ、渋い！ でもなんか泣けてくる〜！']]}]},
+    ]},
+  bowling:{name:'ボーリング', bg:'bg_bowling', stat:'tairyoku', outfit:'jeans', unlock:0, need:['tairyoku',25], best:'casual', good:['street'],
+    intro:[['smile','ボーリング！ 久しぶりすぎて、投げ方忘れたかも〜！']],
+    accept:['ボーリング!? 行く！ 勝負しよ〜！','いいね！ ストライク、とっちゃうよ！'],
+    invite:'ねえ{nick}、今度の週末ボーリング行かない？ ストライク出したいんだ〜！',
+    closeHigh:'{nick}と投げるボーリング、最高！ 次はもっといいスコア出すからね！',
+    happen:[
+      {ask:[['smile','最初の一投、{nick}からお願いします！']], opts:[
+        {text:'力いっぱい投げる', stat:'tairyoku', need:40,
+          hi:{t:3, r:[['N','ボールがまっすぐ転がって、ピンが勢いよく弾け飛んだ。ストライク！'],['surprise','すごっ！ いきなりストライク!? ハイタッチ！']]},
+          lo:{t:1, r:[['N','力みすぎて、ボールは溝に吸い込まれていった…'],['smile','あははっ、ガーター！ 次、次！']]}},
+        {text:'ていねいに狙って投げる', t:2, r:[['smile','きれいなフォーム！ 7本倒れたよ！']]},
+        {text:'さとこにお手本を見せてもらう', t:1, r:[['normal','えー、プレッシャーだな〜。じゃあ、見ててね！']]}]},
+      {ask:[['N','さとこの番。構えたまま、ふっと息を吐いた。'],['normal','ここで決める…！']], opts:[
+        {text:'「ストライク！」と応援する', t:3, r:[['N','ボールが吸い込まれるようにピンへ向かい…全部倒れた！'],['surprise','やった〜！ {nick}の応援のおかげだよ！']]},
+        {text:'静かに見守る', t:2, r:[['smile','集中できたよ！ ありがと！']]},
+        {text:'そっと話しかけて気をそらす', t:0, r:[['pout','もう！ 今話しかけたら外れちゃうでしょ〜！']]}]},
+    ],
+    pool:[
+      {ask:[['smile','靴のサイズ、合ってる？ ここのレンタルシューズ、かわいいよね！']], opts:[
+        {text:'おそろいの色の靴を選ぶ', t:3, r:[['blush','おそろい!? …ふふっ、うれしい。']]},
+        {text:'さとこのサイズを聞いてあげる', t:2, r:[['smile','ありがと〜！ 気がきくなぁ。']]},
+        {text:'自分の靴を探すのに夢中になる', t:1, r:[['smile','あははっ、いい靴見つかった？']]}]},
+      {ask:[['N','スコアは接戦。最後のフレームを迎えた。'],['surprise','わ、同点!? 最後で決まるよ！']], opts:[
+        {text:'ここは勝負に出る', stat:'tairyoku', need:45,
+          hi:{t:3, r:[['N','気迫の一投。ピンがほとんど弾け飛んだ！'],['surprise','わ〜！ 負けた〜！ でも、いい勝負だった！']]},
+          lo:{t:1, r:[['N','肩に力が入りすぎて、ボールはゆるやかなカーブを描いた…'],['smile','あははっ、おしい！ でも、最後まで楽しかったね！']]}},
+        {text:'「引き分けでもいいね」と笑う', t:2, r:[['smile','それもいいね！ なかよく同点！']]},
+        {text:'飲み物をかけて勝負しよう、と提案', t:2, r:[['pout','ずるい、受けて立つ！ 負けないよ〜！']]}]},
+      {ask:[['smile','ボールの重さ、迷っちゃうよね。{nick}はどれにする？']], opts:[
+        {text:'少し重めのを選ぶ', stat:'tairyoku', need:40,
+          hi:{t:3, r:[['N','重めのボールで、安定したいい球が出た。'],['surprise','かっこいい…！ 安定感がすごい！']]},
+          lo:{t:1, r:[['N','重すぎて、投げた拍子に腕がぷるぷるしてしまった…'],['smile','あははっ、むりしないで〜！']]}},
+        {text:'さとこと同じ重さにする', t:2, r:[['smile','おそろいの重さ！ 競争だね！']]},
+        {text:'指の穴の大きさで選ぶ', t:1, r:[['normal','それも大事だよね！ ぴったりのが一番！']]}]},
+    ]},
+  zoo:{name:'動物園', bg:'bg_zoo', stat:'kouryaku', outfit:'hoodie', unlock:15, best:'casual', good:['knit'],
+    intro:[['smile','動物園だ〜！ 動物に会えるの、ずっと楽しみにしてたんだ！']],
+    accept:['動物園!? 行く！ 動物、大好きなんだ〜！','いいね！ ゆっくり歩いて、癒やされに行こ！'],
+    invite:'ねえ{nick}、今度の週末動物園行かない？ ふれあいコーナーがあるんだって！',
+    closeHigh:'{nick}と回る動物園、すっごく楽しい！ また別の動物にも会いに行こうね！',
+    happen:[
+      {ask:[['smile','見て見て、レッサーパンダ！ かわいい〜！']], opts:[
+        {text:'写真を撮ってあげる', stat:'sense', need:35,
+          hi:{t:3, r:[['N','レッサーパンダと一緒の、ベストショットが撮れた。'],['blush','この写真、待ち受けにする！']]},
+          lo:{t:1, r:[['N','動いてしまって、レッサーパンダはブレブレに写った…'],['smile','あははっ、残像みたい！ でもかわいい！']]}},
+        {text:'いっしょにしばらく見つめる', t:2, r:[['smile','かわいいよね〜。ずっと見てられる！']]},
+        {text:'エサの時間を調べる', t:2, r:[['surprise','えっ、エサの時間!? 見に行こ見に行こ！']]}]},
+      {ask:[['N','ふれあいコーナーで、ウサギが膝に乗ってきた。'],['surprise','わっ、乗ってきた！ ふわふわ…！']], opts:[
+        {text:'やさしくなでてあげる', t:3, r:[['blush','やさしいね。…{nick}の手つき、安心するのかな。']]},
+        {text:'さとこに抱っこをゆずる', t:2, r:[['smile','いいの？ ありがと！ …あったかい〜！']]},
+        {text:'ウサギに話しかけてみる', t:1, r:[['smile','あははっ、話してる！ なんて言ってた？']]}]},
+    ],
+    pool:[
+      {ask:[['smile','ゾウ、大きいね〜！ 近くで見るとほんとに迫力ある！']], opts:[
+        {text:'ゾウの豆知識を話す', stat:'kouryaku', need:35,
+          hi:{t:3, r:[['N','ゾウの耳の秘密を、わかりやすく説明した。'],['surprise','へぇ〜！ そうなんだ！ {nick}、物知り！']]},
+          lo:{t:1, r:[['N','説明の途中で、うろ覚えなのに気づいてしまった…'],['smile','あははっ、でも面白い話だった！']]}},
+        {text:'ゾウの鼻のまねをする', t:1, r:[['smile','あははっ、似てない！ でも元気いっぱい！']]},
+        {text:'ゾウの前でのんびり並んで見る', t:2, r:[['smile','ゆっくりした時間、いいなあ。']]}]},
+      {ask:[['smile','お昼はここのベンチで食べよっか！ お弁当、持ってきたんだ〜']], opts:[
+        {text:'おかずを交換する', t:3, r:[['blush','わ、これおいしい！ ふふ、交換して正解だったね！']]},
+        {text:'売店のソフトクリームを買ってくる', t:2, r:[['smile','わ、ありがと〜！ 気がきくなあ！']]},
+        {text:'お弁当を忘れたことを白状する', t:0, r:[['surprise','えっ、忘れたの!? …しょうがないなぁ、半分こしよ！']]}]},
+      {ask:[['N','帰り道のお土産屋さんに、動物のぬいぐるみがずらりと並んでいる。'],['smile','あ、これかわいい！ 見ていこ見ていこ！']], opts:[
+        {text:'さとこに似合いそうなものを選ぶ', stat:'sense', need:35,
+          hi:{t:3, r:[['N','さとこに似合いそうなキーホルダーを、ぴったり選べた。'],['blush','…これ、大事にするね。ありがと！']]},
+          lo:{t:1, r:[['N','選んだものは、さとこが持っているものとかぶってしまった…'],['smile','あははっ、かぶっちゃった！ ふたつ目もかわいい！']]}},
+        {text:'ふたりでおそろいを探す', t:2, r:[['smile','おそろい、いいね！ どれにしよっかな〜。']]},
+        {text:'ぬいぐるみに話しかける', t:1, r:[['smile','あははっ、かわいい！ 連れて帰りたくなっちゃう！']]}]},
+    ]},
+  vr:{name:'VR体験', bg:'bg_vr', stat:'game', outfit:'jeans', unlock:0, need:['game',30], best:'street', good:['casual'],
+    intro:[['surprise','VR体験！ 未来みたい〜！ ワクワクしてきた！']],
+    accept:['VR!? 行く！ ずっと体験してみたかったんだ〜！','いいね！ 未来の世界、いっしょに冒険しよ！'],
+    invite:'ねえ{nick}、今度の週末VR行かない？ 話題のアトラクションがあるんだって！',
+    closeHigh:'{nick}とのVR、すっごく楽しい！ もう一回、別のステージもやりたいね！',
+    happen:[
+      {ask:[['N','ゴーグルをつけると、目の前に広大なファンタジーの世界が広がった。'],['surprise','わ〜、すごい！ 空まで飛べそう！']], opts:[
+        {text:'いっしょに冒険を進める', t:2, r:[['smile','よし、いっしょにいこう！ 頼りにしてるよ！']]},
+        {text:'敵の動きを読んで倒す', stat:'game', need:50,
+          hi:{t:3, r:[['N','敵の動きを読み切って、鮮やかに倒した。'],['surprise','すごっ！ プロみたい！ {nick}、かっこいい！']]},
+          lo:{t:1, r:[['N','動きに慣れず、思わずしりもちをついてしまった…'],['smile','あははっ、だいじょうぶ？ 大きく転んだね！']]}},
+        {text:'まず世界をぐるっと眺める', t:1, r:[['smile','ゆっくり見るのもいいね！ 景色きれい！']]}]},
+      {ask:[['N','高いところから落ちるステージ。足元がすーっと消えていく。'],['surprise','きゃー！ 落ちる落ちる〜！']], opts:[
+        {text:'手をぎゅっと握る', t:3, r:[['blush','あ…ありがと。ちょっと安心した。']]},
+        {text:'「だいじょうぶ、ただのCGだよ」と励ます', t:2, r:[['smile','あははっ、わかってるんだけど、体は正直だね！']]},
+        {text:'いっしょに叫ぶ', t:2, r:[['surprise','わ〜！ ふたりで叫ぶと、怖さも半分！']]}]},
+    ],
+    pool:[
+      {ask:[['smile','リズムゲーム、やってみたい！ 勝負しよっか？']], opts:[
+        {text:'本気で高得点をねらう', stat:'game', need:50,
+          hi:{t:3, r:[['N','リズムに乗って、ノーミスでクリア！'],['surprise','わ〜！ 負けた〜！ でも楽しかった！']]},
+          lo:{t:1, r:[['N','リズムが速くて、後半でミスが続いてしまった…'],['smile','あははっ、むずかしいね！ でも楽しい！']]}},
+        {text:'さとこの動きを真似て踊る', t:2, r:[['smile','あははっ、そっくり！ ふたりで踊ろ！']]},
+        {text:'音楽に身をまかせる', t:1, r:[['smile','それもいいね！ なんか気持ちいい〜。']]}]},
+      {ask:[['N','VRの中で、さとこがふわっと浮かび上がった。'],['surprise','わ、飛んでる！ {nick}も来て〜！']], opts:[
+        {text:'あとを追いかけて飛ぶ', t:3, r:[['blush','追いかけてきてくれた！ …ふふっ、うれしい。']]},
+        {text:'下から手を振る', t:2, r:[['smile','あははっ、ありがと！ 見えてるよ〜！']]},
+        {text:'壁にぶつかってしまう', t:0, r:[['surprise','あっ、ぶつかった！ だいじょうぶ!? …ふふっ、ごめん笑っちゃった。']]}]},
+      {ask:[['smile','VRって、ほんとに別世界に来たみたいだね〜。']], opts:[
+        {text:'VRのしくみを説明する', stat:'game', need:45,
+          hi:{t:3, r:[['N','VRの仕組みを、さとこにわかりやすく話した。'],['surprise','へぇ〜！ そうなんだ！ {nick}、ほんとに詳しいね！']]},
+          lo:{t:1, r:[['N','説明の途中で、わからない部分があることに気づいた…'],['smile','あははっ、でもそれも面白い！']]}},
+        {text:'次のステージを選ぶ', t:2, r:[['smile','いいね！ 次はどんな世界かな〜！']]},
+        {text:'お弁当の話をする', t:1, r:[['smile','あははっ、おなかすいたね！ あとで食べよ！']]}]},
+    ]},
+  mall:{name:'ショッピングモール', bg:'bg_mall', stat:'sense', outfit:'onepiece', unlock:0, need:['sense',15], best:'clean', good:['knit','casual'],
+    intro:[['smile','モールだ〜！ 見たいお店、いっぱいあるんだ！']],
+    accept:['ショッピング!? 行く行く！ お店、まわりたいところあるんだ！','いいね！ ウィンドウショッピング、大好き！'],
+    invite:'ねえ{nick}、今度の週末モール行かない？ 気になるお店がいっぱいあるんだ！',
+    closeHigh:'{nick}と買い物すると、時間があっという間だね！ また行こうね！',
+    happen:[
+      {ask:[['smile','あ、あのお店、前から気になってたんだ！ ちょっと見ていい？']], opts:[
+        {text:'いっしょに服を選ぶ', stat:'sense', need:35,
+          hi:{t:3, r:[['N','さとこに似合う一着を、ぴったり選べた。'],['blush','これ、すっごくいい！ …{nick}、センスいいね。']]},
+          lo:{t:1, r:[['N','選んだ服は、サイズが合わなかったようだ…'],['smile','あははっ、でも選んでくれてうれしい！']]}},
+        {text:'試着を待っている', t:2, r:[['smile','お待たせ〜！ どう？ …うん、いい感じ！']]},
+        {text:'ほかのお店を見てくる', t:1, r:[['normal','えー、一人にしないでよ〜！ …まあ、すぐ戻ってきてね。']]}]},
+      {ask:[['N','雑貨屋さんの前で、さとこが足を止めた。'],['smile','これ、かわいい！ …ちょっと迷うな〜。']], opts:[
+        {text:'「プレゼントするよ」と言ってみる', t:3, r:[['blush','えっ、いいの!? …ありがと。ずっと大事にするね。']]},
+        {text:'いっしょに悩んであげる', t:2, r:[['smile','ありがと！ 2つで迷ってたんだ〜。どっちがいいかな？']]},
+        {text:'「買えばいいのに」と背中を押す', t:1, r:[['smile','だよね！ よし、買っちゃう！']]}]},
+    ],
+    pool:[
+      {ask:[['N','フードコートでお昼休憩。目の前に、おいしそうなクレープ屋さんがある。'],['smile','クレープ、食べたい！ {nick}もどう？']], opts:[
+        {text:'ふたりで違う味を頼んで分け合う', t:3, r:[['blush','わ、これもおいしい！ 半分こ、さいこう！']]},
+        {text:'自分は食べず、さとこの分だけ買う', t:2, r:[['smile','え、食べないの？ …じゃあひと口あげる！']]},
+        {text:'クレープより定食がいい', t:1, r:[['smile','あははっ、がっつり派だね！']]}]},
+      {ask:[['smile','ねえ、これとこれ、どっちが似合うかな？']], opts:[
+        {text:'真剣に選ぶ', stat:'sense', need:40,
+          hi:{t:3, r:[['N','さとこの雰囲気にぴったりの方を選べた。'],['blush','やっぱりそっちか！ {nick}の目、信頼してる！']]},
+          lo:{t:1, r:[['N','選んだ方は、ちょっと違ったようだ…'],['smile','あははっ、でも選んでくれてありがと！']]}},
+        {text:'「どっちも似合うよ」と答える', t:2, r:[['smile','それ、ずるい答え〜！ でも、うれしい！']]},
+        {text:'「さとこが好きな方で」と任せる', t:1, r:[['normal','もう、決めてよ〜！ …ふふっ、わかった、こっちにする！']]}]},
+      {ask:[['N','エスカレーターに乗ると、ふたりの距離が自然と近くなった。'],['blush','…あ、近いね。']], opts:[
+        {text:'さりげなく半歩下がる', t:2, r:[['smile','ありがと。…ふふっ、気をつかわせちゃった？']]},
+        {text:'そのまま話を続ける', t:2, r:[['smile','ふふっ、気づいてないみたいに話すんだから。']]},
+        {text:'バランスをくずしてよろける', t:0, r:[['surprise','あっ、だいじょうぶ!? …ふふっ、びっくりした！']]}]},
     ]},
 };
 const DECLINES = [
@@ -1835,15 +2082,17 @@ async function weekend(){
   outfitLock=seasonOutfit();   // 週末は自宅（bg_room）。誘いのLINEのやりとりは季節の私服。デート服への着替えは date() でスポットに移動してから
   await banner('週末');
   // 季節イベント（そのターンの週末をまるごと使う）
+  // v11：予約デートがある週は、季節イベント（あれば）を先に、その後に予約デートを実行する（両方やる）
   const skey=Object.keys(SEASON_EVENTS).find(k=>SEASON_EVENTS[k].turn===G.turn && !G.seasonDone[k]);
-  if(skey) return seasonalEvent(skey);
-  // ゆういちに先を越された週末
+  if(skey){ await seasonalEvent(skey); if(SPOTS[G.booked]) await bookedDate(); return; }
+  if(SPOTS[G.booked]) return bookedDate();
+  // ゆういちに先を越された週末（予約がある週は上の bookedDate で予約が優先される）
   if(G.rivalTake===G.turn){
     await N('今週末、さとこはゆういちとゲーセン大会に出かけていった。');
     return weekendRest('…先を越されちゃった。次こそは、こっちから誘おう。（疲れが少し回復した）');
   }
   const datedLast = G.lastDateTurn===G.turn-1;
-  const unlockedKeys=Object.keys(SPOTS).filter(k=>G.tokimeki>=SPOTS[k].unlock);
+  const unlockedKeys=Object.keys(SPOTS).filter(k=>!spotLock(SPOTS[k]));
   if(G.tokimeki>=CFG.INVITE_MIN_TOKI && !datedLast && Math.random() < CFG.INVITE_BASE + G.tokimeki*CFG.INVITE_PER_TOKI){
     // さとこからの誘い。半分の確率でLINE誘いメッセージを使う。
     const invMsgs=MSGS.filter(x=>x.invite && unlockedKeys.includes(x.invite));
@@ -1876,19 +2125,22 @@ async function weekend(){
     for(;;){
       showPrompt('週末だ。さとこをどこに誘おう？');
       const keys=Object.keys(SPOTS);
-      const j=await choose([...keys.map(k=>{ const sp=SPOTS[k]; const locked=G.tokimeki<sp.unlock;
-        return locked ? {text:sp.name, tag:`🔒 ときめき${sp.unlock}〜`} : {text:sp.name, tag:STATS[sp.stat]}; }),
+      const j=await choose([...keys.map(k=>{ const sp=SPOTS[k]; const lock=spotLock(sp);
+        return lock ? {text:sp.name, tag:`🔒 ${lock}`} : {text:sp.name, tag:STATS[sp.stat]}; }),
         {text:'やっぱりやめておく', tag:'前の画面に戻る'}], true);
       if(j===keys.length) break;
       const key=keys[j], sp=SPOTS[key];
       // 誘いはLINEで送る（スマホUI）。まず自分から空きを聞くメッセージを送り、さとこの返信を吹き出しで出す
+      const lastTurn = G.turn>=CFG.TURNS-1;   // 最終ターンは「来週」が無いので、予約にせずその週末に行く
       phoneOpen();
-      const ask=`来週の週末、空いてる？ ${sp.name}に行ってみたいんやけど、どう？`;
+      const ask=`${lastTurn?'今週末':'来週の週末'}、空いてる？ ${sp.name}に行ってみたいんやけど、どう？`;
       pushLog('', '▶ '+ask, true); phoneBubble('out', ask);
       Sound.se('phone'); await wait(500);
-      if(G.tokimeki<sp.unlock){
-        await S('{nick}、${sp.name}はね、もっと仲良くなったら一緒に行こ！ あとちょっとだよ！','smile',{sp});
+      const lock=spotLock(sp);
+      if(lock){
+        await S('{nick}、${sp.name}はね、もっと仲良くなったら一緒に行こ！ あとちょっとだよ！','smile',{sp});   // ボイスあり。原文は変えない
         phoneClose();
+        await N(`（${sp.name}の解放条件：${lock}）`);
         continue;
       }
       let p=CFG.ACCEPT_BASE + G.tokimeki*CFG.ACCEPT_PER_TOKI;
@@ -1901,8 +2153,18 @@ async function weekend(){
       if(totalDates===0) p=1;   // はじめてのお誘いは必ずOK
       if(Math.random()<p){
         await S(pick(sp.accept),'smile');
-        phoneClose();
-        await date(key,false);   // デートは対面なので立ち絵あり
+        if(lastTurn){
+          await S('じゃあ今週末、楽しみにしてるね！','smile');
+          phoneClose();
+          await date(key,false);   // 最終ターンは予約にせず、その週末にデート
+        } else {
+          // v11：その場でデートには行かず「予約」にする。次の週末に bookedDate() で実行
+          await S(pick(['じゃあ来週の週末、楽しみにしてるね！','それじゃ、来週の週末ね！ 楽しみにしてる〜！']),'smile');
+          phoneClose();
+          G.booked=key; touchContact();
+          await N(`さとことの来週末の約束ができた。（予約：${sp.name}）`);
+          await weekendRest('今週末は、来週に備えて家でのんびり過ごした。（疲れが少し回復した）');
+        }
       } else if(G.fatigue>=CFG.FATIGUE_EXHAUSTED){
         await S('{nick}、最近がんばりすぎてない？ 今回はしっかり休んで、元気になったら行こ！ 約束ね！','surprise');
         addTokimeki(1);
@@ -1918,23 +2180,86 @@ async function weekend(){
   }
 }
 
-// 遊園地のミニゲーム（タイミング押し流用）。成功でときめき+2、質を返す
+// 遊園地のミニゲーム（タイミング押し流用）。成功でときめき+2（PERFECTは+3）、質を返す
 async function playAmusementMini(q){
   await playLines(q.ask);
-  const won = await timingRound({width:18, speed:2, rand:false});
-  if(won){ addTokimeki(2); await playLines(q.win); return 3; }
+  const res = await timingRound({width:18, speed:2, rand:false});
+  if(res!=='miss'){ addTokimeki(res==='perfect' ? 3 : 2); await playLines(q.win); return 3; }   // PERFECTはときめき+1のおまけ
   await playLines(q.lose); return 1;
+}
+
+// スポットの解放条件。解放済みなら null、未解放なら条件の文字列（unlock＝ときめき度、need＝[能力値キー, 値]）
+function spotLock(sp){
+  if(G.tokimeki<(sp.unlock||0)) return `ときめき${sp.unlock}〜`;
+  if(sp.need && G.stats[sp.need[0]]<sp.need[1]) return `${STATS[sp.need[0]]}${sp.need[1]}〜`;
+  return null;
+}
+
+// 予約デート当日（v11）：前の週末にLINEで取った約束を実行する
+async function bookedDate(){
+  const key=G.booked, sp=SPOTS[key];
+  if(G.rivalTake===G.turn){
+    await N('ゆういちからも誘いがあったようだが、さとこは先約のこちらを優先してくれたらしい。');
+    G.rivalTake=-1;
+  }
+  hideChara(); setBg('bg_room'); outfitLock=seasonOutfit();
+  await N('今日はさとことのデートの日だ。');
+  await date(key,false);
+  G.booked=null;
+}
+
+// 服装選択（デート当日）。4種の画像カードから選ぶ。選ぶまで進まない
+const STYLES = {
+  casual:{name:'カジュアル', desc:'気取らない定番スタイル'},
+  clean: {name:'きれいめ',   desc:'きちんと感のある大人コーデ'},
+  knit:  {name:'爽やかニット', desc:'やわらかい色で清潔感たっぷり'},
+  street:{name:'ストリート', desc:'ちょっと遊び心のある今どき服'},
+};
+async function chooseStyle(sp){
+  showPrompt(`今日のデートは「${sp.name}」。何を着ていこう？`);
+  const ks=Object.keys(STYLES);
+  const i=await choose(ks.map(k=>({text:STYLES[k].name, tag:STYLES[k].desc, img:`images/outfit_${k}.webp`})), 'outfit');
+  return ks[i];
+}
+// 服装の評価：2＝best ／ 1＝good ／ 0＝外れ。冬（12〜2月）はニット+1段、夏（6〜8月）はニット-1段
+function rateStyle(sp, style){
+  let r = sp.best===style ? 2 : (sp.good||[]).includes(style) ? 1 : 0;
+  const m=cal(Math.min(G.turn,CFG.TURNS-1)).month;
+  if(style==='knit'){ if([12,1,2].includes(m)) r++; else if([6,7,8].includes(m)) r--; }
+  return clamp(r,0,2);
+}
+const STYLE_REACT = {
+  best:[['blush','わ…今日の{nick}、すっごく素敵！ ここにぴったりだね！'],
+        ['smile','その服、似合ってる〜！ なんだか、わたしまで照れちゃうな…。'],
+        ['blush','えっ、{nick}、今日ほんとに素敵なんだけど！ …ちょっとドキッとしちゃった。']],
+  good:[['smile','今日の服、いい感じだね！ 似合ってるよ〜。'],
+        ['smile','あ、その服いいね！ 今日、楽しみだなあ！']],
+  miss:[['normal','今日の服、ちょっと意外だったかも…？ でも{nick}らしくていいよ！'],
+        ['pout','もう、その服で来ちゃったの？ …ふふっ、まあいっか！'],
+        ['smile','あははっ、{nick}、気合いの入れどころが違うよ〜！ でも楽しも！']],
+};
+// 到着後のさとこの反応。best＝ときめき+3／good＝+1／外れ＝+0（軽いツッコミ）。戻り値は評価（0〜2）
+async function styleReaction(sp, style){
+  const r=rateStyle(sp,style);
+  let l;
+  if(r===0 && style==='knit' && [6,7,8].includes(cal(Math.min(G.turn,CFG.TURNS-1)).month)) l=['surprise','ニット!? この季節に？ …{nick}、暑くない？ 汗かいちゃうよ〜！'];
+  else l=pick(r===2?STYLE_REACT.best:r===1?STYLE_REACT.good:STYLE_REACT.miss);
+  await S(l[1], l[0]);
+  if(r===2) addTokimeki(3); else if(r===1) addTokimeki(1);
+  return r;
 }
 
 async function date(key, invited){
   const sp=SPOTS[key];
   hideChara();   // 誘いの場面の仕事服の立ち絵を消してから、スポットへ移動して着替える
+  const style=await chooseStyle(sp);   // 出かける前に服装を選ぶ（選ぶまで進まない）
   setBg(sp.bg); Sound.playBGM(key==='izakaya'||key==='illumination'?'night':'date'); updateHUD('デート');
   // レア衣装：ミニスカ＋黒タイツ（滅多に履かない。仲良し以上でたまに）
   outfitLock = (G.tokimeki>=40 && Math.random()<0.15) ? 'miniskirt' : sp.outfit;
   await banner(`デート：${sp.name}`);
   if(outfitLock==='miniskirt') await N('今日のさとこは、珍しくミニスカート＋黒タイツだ。なんだか新鮮だ。');
   await playLines(sp.intro);
+  await styleReaction(sp, style);   // 服装への反応（best +3／good +1／外れ +0）
   // 反応の「質」（選択肢の t：3=大成功 2=良い 1=いまいち 0=空振り）を TOKI_TABLE でときめき度に換算する。
   // 疲れすぎ・同じスポットの連続は質が1段下がる。
   let pen=0, total=0;
@@ -2023,10 +2348,10 @@ async function miniEvent(ev){
 // だいちゃん（情報通の友だち）のヒント
 async function daichanHint(){
   await subSay('friend','よお、{nick}！ さとこのこと、ちょっと教えてやるよ。');
-  const locked=Object.keys(SPOTS).filter(k=>G.tokimeki<SPOTS[k].unlock).sort((a,b)=>SPOTS[a].unlock-SPOTS[b].unlock);
+  const locked=Object.keys(SPOTS).filter(k=>spotLock(SPOTS[k])).sort((a,b)=>(SPOTS[a].unlock||0)-(SPOTS[b].unlock||0));
   const lowStat=Object.keys(STATS).reduce((a,b)=>G.stats[a]<=G.stats[b]?a:b);
   const hints=[`いま一番伸ばしたほうがいいのは「${STATS[lowStat]}」だな。年度末までに全部60を超えてたら…いいことあるかもな。`];
-  if(locked.length) hints.push(`あとときめき${SPOTS[locked[0]].unlock - G.tokimeki}で「${SPOTS[locked[0]].name}」に誘えるようになるらしいぜ。`);
+  if(locked.length) hints.push(`「${SPOTS[locked[0]].name}」は、${spotLock(SPOTS[locked[0]])}（条件）をクリアすれば誘えるようになるらしいぜ。`);
   if(auraActive()) hints.push('さとこ、最近ちょっとさみしそうだぞ。メッセージ1通でも送ってやれよ。');
   if(G.tokimeki>=80) hints.push('さとこ、最近{nick}のことよく話してるぜ。いい感じなんじゃないか？');
   else if(G.tokimeki<20) hints.push('さとこはデートに誘われると喜ぶらしいぜ。週末、誘ってみなよ。');
@@ -2102,35 +2427,71 @@ async function rivalDuel(level){
 }
 
 // タイミングゲーム：動くマーカーが金のゾーンに入ったときに止める
+// v12：PERFECT（ゾーン中央の濃い帯）／GOOD（ゾーン内）／MISS。PERFECTのラウンドはときめき+1のおまけ
 async function minigameYuichi(level){
   const rounds = level===2 ? 3 : 1, need = level===2 ? 2 : 1;
   let wins=0, losses=0;
   for(let r=1; r<=rounds && wins<need && losses<=rounds-need; r++){
     if(rounds>1) await banner(`${r}本目`);
-    const won=await timingRound(level===2 ? {width:11, speed:3, rand:true} : {width:18, speed:2, rand:false});
-    if(won){ wins++; await N(rounds>1 ? `${r}本目、勝利！` : '金のゾーンで止めた！ コンボが決まった！'); }
+    const res=await timingRound(level===2 ? {width:11, speed:3, rand:true} : {width:18, speed:2, rand:false});
+    if(res!=='miss'){ wins++; if(res==='perfect') addTokimeki(1); await N(rounds>1 ? `${r}本目、勝利！` : '金のゾーンで止めた！ コンボが決まった！'); }
     else { losses++; await N(rounds>1 ? `${r}本目、ゆういちの勝ち…` : 'タイミングがずれた…！'); }
   }
   return wins>=need;
 }
+const MG_PERFECT_RATIO = 0.3;   // PERFECT帯の幅（金のゾーンに対する割合。最低2%）
+const nowMs = () => (typeof performance!=='undefined' && performance.now) ? performance.now() : Date.now();
+const reducedMotion = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+function mgVibrate(pat){ try{ if(typeof navigator!=='undefined' && typeof navigator.vibrate==='function') navigator.vibrate(pat); }catch(e){} }
+// 戻り値：'perfect' | 'good' | 'miss'
 async function timingRound({width, speed, rand}){
   const id=RUN.id;
   const zoneStart = rand ? randInt(15, 85-width) : 50-width/2, zoneEnd = zoneStart+width;
-  window.MG_STATE={pos:0, zoneStart, zoneEnd, active:true};
+  const pw = Math.max(2, width*MG_PERFECT_RATIO), perfStart = zoneStart+(width-pw)/2, perfEnd = perfStart+pw;
+  window.MG_STATE={pos:0, zoneStart, zoneEnd, perfStart, perfEnd, active:true};
   el.mgzone.style.left=zoneStart+'%'; el.mgzone.style.width=width+'%';
+  el.mgperf.style.left=perfStart+'%'; el.mgperf.style.width=pw+'%';
   el.mgmark.style.left='0%';
+  el.mgbar.className=''; el.mgjudge.className=''; el.mgjudge.textContent='';
   el.mgbar.hidden=false;
-  showPrompt('金のゾーンに入ったタイミングで「止める！」を押して！');
-  let pos=0, dir=1;
-  const iv=setInterval(()=>{
-    pos+=dir*speed; if(pos>=98){pos=98;dir=-1;} if(pos<=0){pos=0;dir=1;}
-    window.MG_STATE.pos=pos;
-    el.mgmark.style.left=pos+'%';
-  },50);
-  try { await choose([{text:'止める！'}]); }
-  finally { clearInterval(iv); el.mgbar.hidden=true; window.MG_STATE.active=false; }
+  showChara('surprise');   // ラウンド中のさとこは真剣に見守る
+  showPrompt('金のゾーンに入ったタイミングで「止める！」を押して！（中央の濃い帯でPERFECT）');
+  // 旧版（50msごとに speed% 移動）と同じ平均速度で往復。端でゆっくり・中央で速い緩急をつける
+  const period = 2*100/(speed*20)*1000;   // 往復1回のミリ秒
+  const ease = u => 0.6*u + 0.4*(1-Math.cos(Math.PI*u))/2;
+  const t0=nowMs(); let raf=0, live=true, lastTick=-1;
+  const step=()=>{
+    if(!live) return;
+    const ph=((nowMs()-t0)%period)/period, u=ph<0.5?ph*2:2-ph*2, pos=100*ease(u);
+    window.MG_STATE.pos=pos; el.mgmark.style.left=pos+'%';
+    const seg=Math.floor(pos/10); if(seg!==lastTick){ lastTick=seg; if(seg%2===0) Sound.se('mgTick'); }
+    raf=requestAnimationFrame(step);
+  };
+  raf=requestAnimationFrame(step);
+  let result='miss';
+  try {
+    await choose([{text:'止める！'}]);
+    live=false; if(typeof cancelAnimationFrame==='function') cancelAnimationFrame(raf);
+    const p=window.MG_STATE.pos; window.MG_STATE.active=false;
+    result = p>=perfStart && p<=perfEnd ? 'perfect' : p>=zoneStart && p<=zoneEnd ? 'good' : 'miss';
+    await mgFeedback(result);
+  } finally { live=false; el.mgbar.hidden=true; el.mgbar.className=''; el.mgjudge.className=''; window.MG_STATE.active=false; }
   guard(id);
-  return window.MG_STATE.pos>=zoneStart && window.MG_STATE.pos<=zoneEnd;
+  return result;
+}
+// 判定の演出：判定文字・バーの発光/揺れ・軽いフラッシュ・振動・効果音・さとこの表情
+async function mgFeedback(result){
+  const calm=reducedMotion();
+  el.mgjudge.textContent = result==='perfect' ? 'PERFECT!' : result==='good' ? 'GOOD' : 'MISS';
+  el.mgbar.className=''; el.mgjudge.className=''; void el.mgjudge.offsetWidth;
+  el.mgbar.className=result; el.mgjudge.className='show '+result;
+  if(result==='miss'){ Sound.se('mgMiss'); showChara(pick(['sad','pout'])); }
+  else {
+    Sound.se(result==='perfect'?'mgPerfect':'mgGood'); showChara('smile');
+    if(!calm){ el.flash.className=''; void el.flash.offsetWidth; el.flash.className='mg'; }
+    mgVibrate(result==='perfect' ? [40,60,40] : 40);
+  }
+  await wait(900);
 }
 
 // ---------- 年度末・エンディング ----------
@@ -2193,6 +2554,29 @@ async function endingTrue(){
   await S('よし！ じゃあ次は、ふたりで何しよっか！');
   hideCG(); showChara('smile');
   await N('オーロラの光の下で、さとこはとびきりの笑顔で笑った。');
+  await trueSweetScene();
+}
+// v12：真エンドのご褒美シーン（寄り添う→照れ→スチル→手をつなぐ・肩に寄りかかる→ハグ→キス）。新規セリフ7件
+async function trueSweetScene(){
+  await N('ふたりで並んで、空いっぱいにゆれる光を見上げる。');
+  await N('夜風が少し冷たくて、どちらからともなく、そっと寄り添った。');
+  await S('……えへへ。なんだか、照れちゃうね。','blush');
+  hideChara(); await showCG('cg_end_true_sweet');
+  await N('オーロラの光が、となりのさとこの横顔をやさしく照らしている。');
+  hideCG(); showChara('blush');
+  await N('手袋ごしに、さとこの手がそっと重なった。そのまま、きゅっと指をからめる。');
+  await S('手、あったかいね。…このまま、はなさないでね？','blush');
+  await N('さとこが、こてんと肩に頭をあずけてくる。');
+  await S('ふふっ。オーロラもきれいだけど…{nick}のとなりが、いちばん落ち着くな。','smile');
+  await S('…ねえ、{nick}。ぎゅって、してもいい？','blush');
+  await N('返事のかわりに、そっとさとこを抱きしめた。');
+  await N('腕の中で、さとこが小さく笑う。ふたりの白い息が、夜空にとけていく。');
+  await S('…{nick}の心臓の音、すっごく速いよ。…わたしも、だけど。','blush');
+  await N('さとこがそっと顔を上げて、目をとじた。');
+  await N('ゆれる光の下で、ほんの一瞬、唇がふれた。');
+  await S('……えへへ。いまの、ずっと忘れないからね。','blush');
+  await S('{nick}、だいすき。これからも、よろしくね！','smile');
+  await N('光のカーテンがゆれる夜空の下、ふたりは手をつないだまま、いつまでも空を見上げていた。');
 }
 async function endingKouryaku(){
   await S('ねえ、{nick}。…ちょっと、いいかな？','blush');
@@ -2202,10 +2586,11 @@ async function endingKouryaku(){
   await choose(['一緒にやろう！','よろしくお願いします！']);
   await S('やった！ よし、まずはやってみよっか！','smile');
   await S('ねえ…その前に、ひとつだけ言わせて。','blush');
+  hideChara(); await showCG('cg_end_kouryaku');
   await S('{nick}のことが、好きです。これからも、となりにいてね。');
   await choose(['はい、よろこんで','ずっと一緒にいよう']);
   await S('……ありがと。えへへ、がんばろね！');
-  hideChara();
+  hideCG(); hideChara();
   await N('こうして、ふたりの新しい挑戦がはじまった。となりには、いつもさとこの笑顔がある。');
 }
 async function endingGamer(){
@@ -2215,12 +2600,13 @@ async function endingGamer(){
   await S('よし、まずはやってみよっか！','smile');
   hideChara(); setBg('bg_arcade'); outfitLock='jeans';
   await N('大会当日。ふたりの息はぴったりで、決勝まで勝ち進んだ。');
+  hideChara(); await showCG('cg_end_gamer');
   await S('……ねえ、{nick}。','blush');
   await S('表彰台の上で言うのもなんだけど…わたし、{nick}のことが好きです。','blush');
   await S('これからも、となりで一緒にゲームしてくれる？');
   await choose(['はい、よろこんで','ずっと一緒にいよう']);
   await S('……ありがと！ えへへ、最高のパートナーだね！');
-  hideChara();
+  hideCG(); hideChara();
   await N('表彰台の上で、さとこはとびきりの笑顔で笑った。優勝カップより、ずっとキラキラしていた。');
 }
 async function endingRamen(){
@@ -2228,6 +2614,7 @@ async function endingRamen(){
   await S('この1年、{nick}とラーメンを食べ歩いてきて、わたし決めたんだ。','normal');
   hideChara(); setBg('bg_ramen'); outfitLock='hoodie';
   await N('仕事帰り、いつものラーメン屋のカウンターで。');
+  hideChara(); await showCG('cg_end_ramen');
   await S('いつか、ふたりでラーメン屋台を開きたいなって。','smile');
   await S('ねえ、{nick}も一緒にやってくれる？','smile');
   await choose(['もちろん！','一緒に開こう！']);
@@ -2236,7 +2623,7 @@ async function endingRamen(){
   await S('{nick}のことが、好きです。これからも、となりで一緒にラーメン食べよ？');
   await choose(['はい、よろこんで','ずっと一緒にいよう']);
   await S('……ありがと。えへへ、しあわせ〜！');
-  hideChara();
+  hideCG(); hideChara();
   await N('湯気の向こうで、さとこはとびきりの笑顔で笑った。ふたりのラーメン屋台の夢が、ここからはじまる。');
 }
 async function endingFriend(){
@@ -2247,16 +2634,19 @@ async function endingFriend(){
   await S('よし、じゃあ年度末の締めに、ラーメン行こ！ もちろん全部のせで！','smile');
   hideChara(); setBg('bg_ramen'); outfitLock='hoodie';
   await S('いただきまーす！ 来年度も、よろしくね！','smile');
-  hideChara();
+  hideChara(); await showCG('cg_end_friend');
   await N('さとこと並んで、春の街を歩きだした。これからも、きっと楽しい日が続いていく。');
+  hideCG();
 }
 async function endingNormal(){
   await S('同じ部署で1年間、ありがとね！','smile');
   await S('お互い、新しい年度もがんばろうね。','smile');
+  hideChara(); await showCG('cg_end_normal');
   await S('またどこかで会えたら、ラーメンでも行こ！ じゃあね、元気で！','smile');
   hideChara();
   await N('さとこは笑顔で手をふって、春の街を歩いていった。');
   await N('なんだか、こっちまで元気をもらった気がする。');
+  hideCG();
 }
 
 function showResult(endId){
@@ -2264,6 +2654,9 @@ function showResult(endId){
   const rec=LS.get(KEY.rec,{seen:{},best:0}); rec.seen=rec.seen||{};
   const isBest=sc.total>(rec.best||0);
   rec.seen[endId]=1; rec.best=Math.max(rec.best||0, sc.total); LS.set(KEY.rec,rec);
+  // v12 思い出ポイント：スコア÷1000（切り捨て）＋エンディングボーナス
+  const gain=Math.floor(sc.total/1000)+(end.mp||0), mp=mpLoad();
+  mp.pts+=gain; mp.earned+=gain; LS.set(KEY.mp, mp);   // 累計プールへ加算（pts と earned は同値維持）
   LS.del(KEY.auto);
   el.hud.hidden=true; el.toolbar.hidden=true; setAuto(false); setSkip(false);
   el.screen.hidden=false; el.screen.className='result';
@@ -2275,7 +2668,8 @@ function showResult(endId){
       <tr class="total"><td>ときめきスコア</td><td>${sc.total}</td></tr>
     </table>
     <div class="note">${isBest?'★ ベストスコア更新！<br>':''}${Object.entries(STATS).map(([k,n])=>`${n} ${G.stats[k]}`).join('　')}<br>
-    見たエンディング ${Object.keys(rec.seen).length} / 6</div>
+    エンディング到達 ${Object.keys(rec.seen).length}/${ENDINGS.length}<br>
+    <span style="color:#ffd6ec">✦ 思い出ポイント +${gain}</span>（累計 ${mp.pts}）<br><small style="opacity:.8">次の「はじめから」で累計分を能力値に振り分けられます（使っても減りません）</small></div>
     <div class="formBtns"><button class="bigBtn" id="rToTitle">タイトルへ</button></div>`;
   $('#rToTitle').onclick=()=>{ Sound.se('select'); showTitle(); };
 }
@@ -2296,7 +2690,8 @@ function loadGame(data){
   G=clone(data); delete G.savedAt;
   // 第1段階セーブの移行（不足フィールドを補完）
   if(!G.dates) G.dates={};
-  ['ramen','arcade','izakaya','cafe','aquarium','illumination','amusement'].forEach(k=>{ if(typeof G.dates[k]!=='number') G.dates[k]=0; });
+  if(!SPOTS[G.booked]) G.booked=null;   // v11：デート予約（旧セーブには無い）
+  Object.keys(SPOTS).forEach(k=>{ if(typeof G.dates[k]!=='number') G.dates[k]=0; });
   if(typeof G.lastContactTurn!=='number') G.lastContactTurn=G.lastDateTurn>=0?G.lastDateTurn:0;
   if(typeof G.auraOn!=='boolean') G.auraOn=false;
   if(!G.seasonDone) G.seasonDone={};
@@ -2320,7 +2715,7 @@ function loadGame(data){
 
 function showSplash(){
   el.screen.hidden=false; el.screen.className='splash';
-  el.screen.innerHTML=`<img class="splashImg" src="images/title.png" alt="ときめきさとこメモリアル">
+  el.screen.innerHTML=`<img class="splashImg" src="images/title.webp" alt="ときめきさとこメモリアル">
     <div class="splashFoot"><div class="tSub">さとこゲーム第三弾</div><div class="splashTxt">タップしてはじめる</div><div class="splashSub">音が出ます<br>（設定でOFFにできます）</div></div>`;
   el.screen.onclick=()=>{ el.screen.onclick=null; Sound.init(); showTitle(); };
 }
@@ -2345,7 +2740,7 @@ function showTitle(){
       <button id="tLoad">ロード</button>
       <button id="tSet">設定</button>
     </div>
-    <button class="tRec" id="tRec">エンディング ${seenN}/6　ベストスコア ${rec.best||0}</button>`;
+    <button class="tRec" id="tRec">エンディング ${seenN}/${ENDINGS.length}　ベストスコア ${rec.best||0}${mpLoad().pts?`　思い出ポイント 累計${mpLoad().pts}`:''}</button>`;
   const on=(id,fn)=>$(id).onclick=e=>{ e.stopPropagation(); Sound.init(); Sound.se('select'); fn(); };
   on('#tNew', showNameInput);
   on('#tCont', ()=>{ const d=LS.get(KEY.auto,null); if(d) loadGame(d); });
@@ -2364,9 +2759,41 @@ function showNameInput(){
   $('#nOk').onclick=()=>{
     Sound.se('select');
     const name=$('#inName').value.trim()||'あなた', nick=$('#inNick').value.trim()||name;
-    G=newState(name,nick); startRun(mainFlow);
+    if(mpLoad().pts>=1) showMemoryAlloc(name, nick);
+    else { G=newState(name,nick); startRun(mainFlow); }
   };
   $('#nBack').onclick=()=>{ Sound.se('select'); showTitle(); };
+}
+
+// v12 思い出ポイントの振り分け（1ポイント＝能力値+3、1能力あたり10ポイントまで。全部使わなくてもはじめられる）
+// 累計プール型：累計ポイントを上限にこの周の割り当てを決めるだけで、確定してもプールは減らない
+function showMemoryAlloc(name, nick){
+  const alloc={}; Object.keys(STATS).forEach(k=>alloc[k]=0);
+  const have=mpLoad().pts, used=()=>Object.values(alloc).reduce((a,b)=>a+b,0);
+  el.screen.className='form';
+  const render=()=>{
+    const left=have-used();
+    el.screen.innerHTML=`<h2>思い出ポイントの振り分け</h2>
+      <p class="hint">前の1年の思い出が、あなたの力になります。<br>1ポイントで能力値+${MP_STAT}（1つの能力に${MP_MAX_PER_STAT}ポイントまで）。</p>
+      <div class="mpLeft">あと <b>${left}</b> ポイント振り分け可能（この周の割り当て／累計 ${have}）<br><small style="opacity:.8">振り分けても思い出ポイントは減りません</small></div>
+      ${Object.entries(STATS).map(([k,n])=>`<div class="mpRow"><b>${n}</b><span class="mpVal">${CFG.START_STAT+alloc[k]*MP_STAT}${alloc[k]?`<small>（+${alloc[k]*MP_STAT}）</small>`:''}</span>
+        <button class="mpBtn" data-k="${k}" data-d="-1" ${alloc[k]<=0?'disabled':''}>－</button><button class="mpBtn" data-k="${k}" data-d="1" ${left<=0||alloc[k]>=MP_MAX_PER_STAT?'disabled':''}>＋</button></div>`).join('')}
+      <div class="formBtns"><button class="bigBtn" id="mOk">これではじめる</button><button class="subBtn" id="mBack">もどる</button></div>`;
+    el.screen.querySelectorAll('.mpBtn').forEach(b=>b.onclick=e=>{ e.stopPropagation();
+      const k=b.dataset.k, d=+b.dataset.d;
+      if(d>0 && (have-used()<=0 || alloc[k]>=MP_MAX_PER_STAT)) return;
+      if(d<0 && alloc[k]<=0) return;
+      alloc[k]+=d; Sound.se('select'); render(); });
+    $('#mOk').onclick=()=>{
+      Sound.se('select');
+      G=newState(name,nick);
+      G.mpAlloc={...alloc};   // この周の開始時点の割り当てとして記録（プールからは差し引かない）
+      Object.keys(alloc).forEach(k=>{ G.stats[k]=clamp(G.stats[k]+alloc[k]*MP_STAT, 0, CFG.STAT_MAX); });
+      startRun(mainFlow);
+    };
+    $('#mBack').onclick=()=>{ Sound.se('select'); showNameInput(); };
+  };
+  render();
 }
 
 // ---------- オーバーレイ ----------
@@ -2397,6 +2824,7 @@ function openStatus(){
       <div>${G.turn>=CFG.TURNS?'年度末':calLabel(G.turn)}／年度末まであと${Math.max(0,CFG.TURNS-G.turn)}ターン</div>
       <div style="margin:1cqh 0">♥ ときめき度 ${G.tokimeki}（${STAGES[stageIdx(G.tokimeki)][1]}）　疲れ ${G.fatigue}${auraActive()?'　<span style="color:#d9b8ff">さみしいオーラ中</span>':''}</div>
       ${Object.entries(STATS).map(([k,n])=>`<div class="srow"><b>${n}</b><div class="bar"><i style="width:${G.stats[k]}%"></i><div class="goal"></div></div><span>${G.stats[k]}</span></div>`).join('')}
+      ${SPOTS[G.booked]?`<div style="margin-top:1cqh">デート予約：来週末に「${esc(SPOTS[G.booked].name)}」</div>`:''}
       <div style="margin-top:1cqh">デート回数：${Object.keys(SPOTS).map(k=>`${SPOTS[k].name} ${G.dates[k]||0}回`).join('／')}</div>`;
   }, openMenu);
 }
@@ -2452,7 +2880,7 @@ function openEndList(){
     const rec=LS.get(KEY.rec,{seen:{},best:0}); const seen=rec.seen||{};
     const l=document.createElement('div'); l.className='endList';
     l.innerHTML=ENDINGS.map((e,i)=>`<div>${i+1}. ${seen[e.id]?esc(e.name):'？？？'}</div>`).join('')
-      + `<div style="border:none">ベストスコア：${rec.best||0}</div><div style="border:none;font-size:2.9cqw;opacity:.8">※ エンディングは全部で6種類。見たものだけ表示されます。</div>`;
+      + `<div style="border:none">ベストスコア：${rec.best||0}</div><div style="border:none">思い出ポイント（累計）：${mpLoad().pts}　※振り分けても減りません</div><div style="border:none;font-size:2.9cqw;opacity:.8">※ エンディングは全部で6種類。見たものだけ表示されます。</div>`;
     body.appendChild(l);
   });
 }
@@ -2484,7 +2912,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=9;
+const APP_VER=10;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -2509,6 +2937,43 @@ function showUpdateBtn(){
 }
 window.addEventListener('load',()=>{ checkUpdate(); setInterval(checkUpdate, 5*60*1000); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpdate(); });
+</script>
+
+<!-- ロード画面（画像プリロード） -->
+<div id="bootLoad" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#1a0f1e,#2b1530);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#ffd6ec;font-family:sans-serif;transition:opacity .5s">
+  <div style="font-size:15px;letter-spacing:.35em;opacity:.85">ときめきさとこメモリアル</div>
+  <div id="bootHeart" style="font-size:44px;line-height:1;transition:transform .4s">♡</div>
+  <div style="width:min(70vw,320px);height:8px;border-radius:99px;background:rgba(255,214,236,.18);overflow:hidden">
+    <div id="bootBar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ff8fc7,#ffd6ec);transition:width .25s"></div>
+  </div>
+  <div id="bootPct" style="font-size:13px;opacity:.85">読み込み中… 0%</div>
+</div>
+<script>
+(function(){
+  try{
+    if(typeof Image==='undefined' || !document.body) return;
+    var files = ["bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_clean.webp", "outfit_knit.webp", "outfit_street.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
+    var total = files.length, done = 0, finished = false;
+    var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
+        heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
+    var pulse = setInterval(function(){ if(heart) heart.style.transform = heart.style.transform==='scale(1.18)' ? 'scale(1)' : 'scale(1.18)'; }, 450);
+    function finish(){
+      if(finished) return; finished = true; clearInterval(pulse);
+      if(bar) bar.style.width = '100%';
+      if(pct) pct.textContent = '読み込み完了！';
+      setTimeout(function(){ if(box){ box.style.opacity = '0'; setTimeout(function(){ box.remove(); }, 550); } }, 250);
+    }
+    function tick(){
+      done++;
+      var p = Math.round(done/total*100);
+      if(bar) bar.style.width = p + '%';
+      if(pct) pct.textContent = '読み込み中… ' + p + '%';
+      if(done >= total) finish();
+    }
+    files.forEach(function(f){ var im = new Image(); im.onload = tick; im.onerror = tick; im.src = 'images/' + f; });
+    setTimeout(finish, 20000);
+  }catch(e){}
+})();
 </script>
 </body>
 </html>

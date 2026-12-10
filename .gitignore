@@ -3,3 +3,6 @@ docs/
 tests/
 SPEC.md
 audio/CREDITS.md
+
+audio/voice-iro-staging/
+audio/voice-gemini-backup/
