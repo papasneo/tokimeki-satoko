@@ -465,7 +465,7 @@ const CG_LABEL = {cg_aurora_confession:'オーロラの下の告白', cg_ramen_d
   cg_end_kouryaku:'ふたりの新しい挑戦', cg_end_gamer:'表彰台の上で', cg_end_ramen:'屋台の夢', cg_end_friend:'最高の相棒', cg_end_normal:'またね！', cg_end_true_sweet:'オーロラの下でふたり'};
 // 衣装バリエーション（satoko_outfit_*.png）。suit はまだ画像が無く、追加されれば自動で使われる。
 const OUTFITS = ['suit','jeans','knit','miniskirt','yukata','onepiece','winter','hoodie','spring','summer','autumn','onepiece_summer','onepiece_winter','hoodie_summer','hoodie_winter'];
-const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...['casual','clean','knit','street','shirt','sporty'].map(o=>'outfit_'+o), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai'];
+const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...['casual','clean','knit','street','shirt','sporty'].flatMap(o=>['outfit_'+o,'outfit_'+o+'_summer','outfit_'+o+'_winter']), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai'];
 const ENDINGS = [
   {id:'true',     name:'真エンド「オーロラの下で」', bonus:3000, mp:3},
   {id:'kouryaku', name:'案件攻略エンド', bonus:2000, mp:2},
@@ -2375,8 +2375,8 @@ const STYLES = {
 // 主人公の服装も季節で変わる（画像 outfit_<style>_<season>.webp、無ければ従来画像）。
 // 春・秋は既存の長袖画像がそのまま合うので、季節画像が要るのは夏（半袖）と冬（コート・マフラー）
 const STYLE_SEASON_DESC = {
-  summer:{casual:'半袖Tシャツで涼しく', clean:'半袖シャツのきれいめ夏コーデ', knit:'薄手のサマーニット', street:'半袖＋ショーツの夏ストリート'},
-  winter:{casual:'厚手パーカー＋ダウン', clean:'コート＋マフラーのきれいめ冬コーデ', knit:'厚手ニット＋コート', street:'マフラー＋ボアジャケット'},
+  summer:{casual:'半袖Tシャツで涼しく', clean:'半袖シャツのきれいめ夏コーデ', knit:'薄手のサマーニット', street:'半袖＋ショーツの夏ストリート', shirt:'半袖シャツで爽やかに', sporty:'半袖＋ショーツでアクティブに'},
+  winter:{casual:'厚手パーカー＋ダウン', clean:'コート＋マフラーのきれいめ冬コーデ', knit:'厚手ニット＋コート', street:'マフラー＋ボアジャケット', shirt:'シャツ＋ロングコート', sporty:'ダウンジャケットで防寒'},
 };
 const SPOT_MOOD = {'ラーメン屋':'気取らず行けるお店だ','ゲーセン':'若い子でにぎわってる場所だ','居酒屋':'ちょっといい雰囲気のお店だ',
   'カフェ':'ゆったり落ち着いたカフェだ','水族館':'きれいな水槽が並ぶ、落ち着いた場所だ','イルミネーション':'ロマンチックな夜景スポットだ',
@@ -2441,7 +2441,7 @@ async function date(key, invited){
   if(invited){ addTokimeki(CFG.INVITED_TOKI); total+=1; }
   if(bored) pen++;
   if(G.fatigue>=CFG.FATIGUE_EXHAUSTED){
-    pen=1;
+    pen++;   // 連続スポットの減点と重なる（上書きしない）
     await S('{nick}、ちょっと眠そう？ 無理しないでね！','surprise');
   }
   // 1回目：そのスポットだけの出来事（一巡するまで同じものは出ない）
@@ -3196,7 +3196,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=12;
+const APP_VER=13;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -3236,7 +3236,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 (function(){
   try{
     if(typeof Image==='undefined' || !document.body) return;
-    var files = ["bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_hiking.webp", "bg_campus.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_clean.webp", "outfit_knit.webp", "outfit_shirt.webp", "outfit_sporty.webp", "outfit_street.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
+    var files = ["bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
         heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
