@@ -137,10 +137,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 #choices.grid.many2{top:17cqh;overflow-y:auto;align-content:start;-webkit-overflow-scrolling:touch}
 #choices.grid.many2 .choice{min-height:5.2cqh;flex:0 0 auto}
 /* 服装選択（画像カード2×2） */
-#choices.outfit{top:9cqh;bottom:30cqh;left:3cqw;right:3cqw;gap:1cqh 2.4cqw;align-content:stretch}
+#choices.outfit{top:9cqh;bottom:30cqh;left:3cqw;right:3cqw;gap:1cqh 2.4cqw;align-content:stretch;grid-template-columns:1fr 1fr 1fr}
 #choices.outfit .choice{padding:.6cqh 2cqw;align-items:center;justify-content:flex-start;text-align:center;gap:.3cqh;min-height:0;overflow:hidden}
 #choices.outfit .choice img{width:100%;flex:1 1 0;min-height:0;object-fit:contain;border-radius:2cqw;background:#fff}
-#choices.outfit .choice>span:not(.tag){font-size:3.8cqw}
+#choices.outfit .choice>span:not(.tag){font-size:3.4cqw}
 #choices.outfit .choice .tag{font-size:2.6cqw;background:none;color:#7a4a99;white-space:normal;font-weight:normal;padding:0}   /* 週末メニュー（8択・4段） */
 #choices.grid .choice{flex-direction:column;align-items:flex-start;justify-content:center;gap:.3cqh;min-height:6cqh;padding:.4cqh 3cqw;font-size:3.6cqw}
 #choices.grid .choice .tag{font-size:2.5cqw;padding:.2cqh 1.6cqw}
@@ -464,8 +464,8 @@ const BG_INFO = {
 const CG_LABEL = {cg_aurora_confession:'オーロラの下の告白', cg_ramen_date:'ラーメンデート', cg_drunk:'ベロベロさとこ', cg_arcade_win:'ゲーセンで勝利',
   cg_end_kouryaku:'ふたりの新しい挑戦', cg_end_gamer:'表彰台の上で', cg_end_ramen:'屋台の夢', cg_end_friend:'最高の相棒', cg_end_normal:'またね！', cg_end_true_sweet:'オーロラの下でふたり'};
 // 衣装バリエーション（satoko_outfit_*.png）。suit はまだ画像が無く、追加されれば自動で使われる。
-const OUTFITS = ['suit','jeans','knit','miniskirt','yukata','onepiece','winter','hoodie'];
-const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...['casual','clean','knit','street'].map(o=>'outfit_'+o), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai'];
+const OUTFITS = ['suit','jeans','knit','miniskirt','yukata','onepiece','winter','hoodie','spring','summer','autumn','onepiece_summer','onepiece_winter','hoodie_summer','hoodie_winter'];
+const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...['casual','clean','knit','street','shirt','sporty'].map(o=>'outfit_'+o), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai'];
 const ENDINGS = [
   {id:'true',     name:'真エンド「オーロラの下で」', bonus:3000, mp:3},
   {id:'kouryaku', name:'案件攻略エンド', bonus:2000, mp:2},
@@ -865,8 +865,12 @@ async function showChara(face, outfit){
   const key = outfit || outfitLock;
   el.chara.classList.toggle('drunk', face==='drunk');
   if(key && key!=='suit'){
-    const ourl=await imgReady('satoko_outfit_'+key); if(r!==faceReq) return;
-    if(ourl){ el.charaImg.src=ourl; el.charaImg.hidden=false; el.sil.hidden=true; el.chara.classList.add('show'); setEmote(face); return; }
+    // 季節衣装（spring/summer/autumn 等）が未生成の間は従来衣装へフォールバックする
+    for(const k of [key, OUTFIT_FALLBACK[key]]){
+      if(!k) continue;
+      const ourl=await imgReady('satoko_outfit_'+k); if(r!==faceReq) return;
+      if(ourl){ el.charaImg.src=ourl; el.charaImg.hidden=false; el.sil.hidden=true; el.chara.classList.add('show'); setEmote(face); return; }
+    }
   }
   setEmote(null);
   let url=await imgReady('satoko_'+face); if(r!==faceReq) return;
@@ -902,8 +906,20 @@ function phoneBubble(side, text){
   phoneScroll(); return b;
 }
 function phoneScroll(){ el.phoneChat.scrollTop=el.phoneChat.scrollHeight; }
+// 季節衣装が未生成のときの代替（画像が揃えば自動で季節版が使われる）
+const OUTFIT_FALLBACK = {spring:'jeans', summer:'onepiece', autumn:'knit',
+  onepiece_summer:'onepiece', onepiece_winter:'onepiece', hoodie_summer:'hoodie', hoodie_winter:'winter'};
 // 季節の私服（休日のLINEや、スポット衣装が無いときに使う）
-function seasonOutfit(){ return {spring:'jeans', summer:'onepiece', autumn:'knit', winter:'winter'}[season(cal(Math.min(G.turn,CFG.TURNS-1)).month)]; }
+// 春＝長袖で春色／夏＝半袖で涼しく／秋＝長袖で秋色／冬＝コート＋マフラー＋ニット（winter は既存絵がそのまま該当）
+function seasonOutfit(){ return season(cal(Math.min(G.turn,CFG.TURNS-1)).month); }
+// デート衣装も季節で着替える。スポットの性格（ワンピース系／パーカー系）は残し、それ以外は季節の私服になる
+function dateOutfit(sp){
+  const sea = season(cal(Math.min(G.turn,CFG.TURNS-1)).month);
+  if(sp.outfit==='onepiece') return sea==='summer' ? 'onepiece_summer' : sea==='winter' ? 'onepiece_winter' : 'onepiece';
+  if(sp.outfit==='hoodie')   return sea==='summer' ? 'hoodie_summer'   : sea==='winter' ? 'hoodie_winter'   : 'hoodie';
+  if(sp.outfit==='winter' || sp.outfit==='yukata' || sp.outfit==='miniskirt') return sp.outfit;
+  return sea;   // jeans / knit 系スポットは季節の私服（spring/summer/autumn/winter）
+}
 // 脇役：だいちゃん（情報通の友だち）／ゆういち（ライバルの先輩）
 const SUB_INFO = {friend:{file:'sub_friend', name:'だいちゃん'}, senpai:{file:'sub_senpai', name:'ゆういち'}};
 const SUB_NAMES = Object.values(SUB_INFO).map(i=>i.name);
@@ -1190,7 +1206,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','覚えきれずに、2面でやられた…'],['smile','ゾンビ多すぎ！ でも笑った〜！']]}},
         {text:'ひたすら撃ちまくる', t:1, r:[['smile','あははっ、弾切れ早っ！ リロードして〜！']]}]},
     ]},
-  izakaya:{name:'居酒屋', bg:'bg_izakaya', stat:'gourmet', outfit:'knit', unlock:20, best:'casual', good:['street','knit'],
+  izakaya:{name:'居酒屋', bg:'bg_izakaya', stat:'gourmet', outfit:'knit', unlock:20, best:'casual', good:['street','knit','shirt'],
     intro:[['smile','おつかれさま！ 今日は飲んじゃうよ〜！']],
     accept:['居酒屋!? 行く行く！ おつかれさま会しよ！','いいね！ ちょっと飲みたい気分だったんだ〜！'],
     invite:'ねえ{nick}、今度おつかれさま会しない？ 気になる居酒屋さんあるんだ！',
@@ -1248,7 +1264,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','気づいたら揚げ物ばかり頼んでいた…'],['smile','あははっ、茶色い！ でもおいしい！']]}},
         {text:'全部たのむ', t:1, r:[['surprise','全部!? …あははっ、食べきれるかな！']]}]},
     ]},
-  cafe:{name:'カフェ', bg:'bg_cafe', stat:'sense', outfit:'onepiece', unlock:10, best:'knit', good:['clean'],
+  cafe:{name:'カフェ', bg:'bg_cafe', stat:'sense', outfit:'onepiece', unlock:10, best:'shirt', good:['knit','clean'],
     intro:[['smile','このカフェ、落ち着くんだよね〜！']],
     accept:['カフェ!? 行く！ ゆっくりおしゃべりしよ！','いいね！ 新しいカフェ、気になってたんだ！'],
     invite:'ねえ{nick}、今度の週末カフェ行かない？ ゆっくりおしゃべりしたいな〜。',
@@ -1305,7 +1321,7 @@ const SPOTS = {
         {text:'一緒にぶらぶら見る', t:2, r:[['smile','見て、カエルのマグカップ！ かわいい〜！']]},
         {text:'入り口で待っている', t:0, r:[['normal','えー、一緒に見ようよ！ ほら、入って入って！']]}]},
     ]},
-  aquarium:{name:'水族館', bg:'bg_aquarium', stat:'kouryaku', outfit:'jeans', unlock:40, best:'clean', good:['knit','casual'],
+  aquarium:{name:'水族館', bg:'bg_aquarium', stat:'kouryaku', outfit:'jeans', unlock:40, best:'clean', good:['knit','casual','shirt'],
     intro:[['smile','水族館、ひさしぶり！ きれいだね〜！']],
     accept:['水族館!? 行く！ ずっと行ってみたかったんだ〜！','いいね！ 癒やされに行こ！'],
     invite:'ねえ{nick}、今度の週末水族館行かない？ イルカのショーがあるんだって！',
@@ -1413,7 +1429,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','選んだ星は、ちょっと割れていた…'],['smile','あははっ、交換してもらお！']]}},
         {text:'ソーセージを買う', t:1, r:[['smile','花より団子〜！ わたしも食べる！']]}]},
     ]},
-  amusement:{name:'遊園地', bg:'bg_amusement', stat:'tairyoku', outfit:'jeans', unlock:25, best:'casual', good:['street'],
+  amusement:{name:'遊園地', bg:'bg_amusement', stat:'tairyoku', outfit:'jeans', unlock:25, best:'casual', good:['street','sporty'],
     intro:[['smile','遊園地だ〜！ ジェットコースター、乗ろ乗ろ！']],
     accept:['遊園地!? 行く！ 絶叫系、わたし得意だよ！','いいね！ 一日中遊んじゃお！'],
     invite:'ねえ{nick}、今度の週末遊園地行かない？ ジェットコースター、一緒に乗ろ！',
@@ -1504,7 +1520,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','選んだ曲は、さとこの好みとは少し違ったようだ…'],['smile','でもこの曲もいいね！ 新しい発見！']]}},
         {text:'あえて古い名曲を歌う', t:1, r:[['surprise','わ、渋い！ でもなんか泣けてくる〜！']]}]},
     ]},
-  bowling:{name:'ボーリング', bg:'bg_bowling', stat:'tairyoku', outfit:'jeans', unlock:0, need:['tairyoku',25], best:'casual', good:['street'],
+  bowling:{name:'ボーリング', bg:'bg_bowling', stat:'tairyoku', outfit:'jeans', unlock:0, need:['tairyoku',25], best:'sporty', good:['casual','street'],
     intro:[['smile','ボーリング！ 久しぶりすぎて、投げ方忘れたかも〜！']],
     accept:['ボーリング!? 行く！ 勝負しよ〜！','いいね！ ストライク、とっちゃうよ！'],
     invite:'ねえ{nick}、今度の週末ボーリング行かない？ ストライク出したいんだ〜！',
@@ -1539,7 +1555,7 @@ const SPOTS = {
         {text:'さとこと同じ重さにする', t:2, r:[['smile','おそろいの重さ！ 競争だね！']]},
         {text:'指の穴の大きさで選ぶ', t:1, r:[['normal','それも大事だよね！ ぴったりのが一番！']]}]},
     ]},
-  zoo:{name:'動物園', bg:'bg_zoo', stat:'kouryaku', outfit:'hoodie', unlock:15, best:'casual', good:['knit'],
+  zoo:{name:'動物園', bg:'bg_zoo', stat:'kouryaku', outfit:'hoodie', unlock:15, best:'casual', good:['knit','sporty'],
     intro:[['smile','動物園だ〜！ 動物に会えるの、ずっと楽しみにしてたんだ！']],
     accept:['動物園!? 行く！ 動物、大好きなんだ〜！','いいね！ ゆっくり歩いて、癒やされに行こ！'],
     invite:'ねえ{nick}、今度の週末動物園行かない？ ふれあいコーナーがあるんだって！',
@@ -1609,7 +1625,7 @@ const SPOTS = {
         {text:'次のステージを選ぶ', t:2, r:[['smile','いいね！ 次はどんな世界かな〜！']]},
         {text:'お弁当の話をする', t:1, r:[['smile','あははっ、おなかすいたね！ あとで食べよ！']]}]},
     ]},
-  mall:{name:'ショッピングモール', bg:'bg_mall', stat:'sense', outfit:'onepiece', unlock:0, need:['sense',15], best:'clean', good:['street','casual'],
+  mall:{name:'ショッピングモール', bg:'bg_mall', stat:'sense', outfit:'onepiece', unlock:0, need:['sense',15], best:'clean', good:['street','casual','shirt'],
     intro:[['smile','モールだ〜！ 見たいお店、いっぱいあるんだ！']],
     accept:['ショッピング!? 行く行く！ お店、まわりたいところあるんだ！','いいね！ ウィンドウショッピング、大好き！'],
     invite:'ねえ{nick}、今度の週末モール行かない？ 気になるお店がいっぱいあるんだ！',
@@ -1642,7 +1658,7 @@ const SPOTS = {
         {text:'そのまま話を続ける', t:2, r:[['smile','ふふっ、気づいてないみたいに話すんだから。']]},
         {text:'バランスをくずしてよろける', t:0, r:[['surprise','あっ、だいじょうぶ!? …ふふっ、びっくりした！']]}]},
     ]},
-  italian:{name:'イタリアンレストラン', bg:'bg_italian', stat:'sense', outfit:'onepiece', unlock:50, best:'clean', good:['knit'],
+  italian:{name:'イタリアンレストラン', bg:'bg_italian', stat:'sense', outfit:'onepiece', unlock:50, best:'clean', good:['knit','shirt'],
     intro:[['blush','わ…すてきなお店。今日はちょっと、特別な日みたいだね。']],
     accept:['イタリアン!? 行く！ ちょっとおしゃれして行くね！','いいね！ あのお店、ずっと気になってたんだ！'],
     invite:'ねえ{nick}、今度の週末、気になってたイタリアンのお店に行かない？ ちょっと特別な感じのところなんだ。',
@@ -1691,7 +1707,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','プランが壮大すぎて、笑われてしまった。'],['smile','あははっ、夢は大きく、だね！']]} },
         {text:'うなずく', t:1, r:[['smile','ふふ、楽しみだなあ。']]}]},
     ]},
-  hiking:{name:'ハイキング', bg:'bg_hiking', stat:'tairyoku', outfit:'hoodie', unlock:15, best:'casual', good:['street'],
+  hiking:{name:'ハイキング', bg:'bg_hiking', stat:'tairyoku', outfit:'hoodie', unlock:15, best:'sporty', good:['casual','street'],
     intro:[['smile','空気がおいしい〜！ 今日は山登りだよ！']],
     accept:['ハイキング!? 行く！ 運動靴、準備しとくね！','いいね！ 自然の中を歩くの、大好き！'],
     invite:'ねえ{nick}、今度の週末ハイキング行かない？ 景色のいい山道があるんだって！',
@@ -2353,6 +2369,14 @@ const STYLES = {
   clean: {name:'きれいめ',   desc:'きちんと感のある大人コーデ'},
   knit:  {name:'爽やかニット', desc:'やわらかい色で清潔感たっぷり'},
   street:{name:'ストリート', desc:'ちょっと遊び心のある今どき服'},
+  shirt: {name:'シャツスタイル', desc:'白シャツで爽やかにきめる'},
+  sporty:{name:'スポーティ', desc:'動きやすさ重視のアクティブ服'},
+};
+// 主人公の服装も季節で変わる（画像 outfit_<style>_<season>.webp、無ければ従来画像）。
+// 春・秋は既存の長袖画像がそのまま合うので、季節画像が要るのは夏（半袖）と冬（コート・マフラー）
+const STYLE_SEASON_DESC = {
+  summer:{casual:'半袖Tシャツで涼しく', clean:'半袖シャツのきれいめ夏コーデ', knit:'薄手のサマーニット', street:'半袖＋ショーツの夏ストリート'},
+  winter:{casual:'厚手パーカー＋ダウン', clean:'コート＋マフラーのきれいめ冬コーデ', knit:'厚手ニット＋コート', street:'マフラー＋ボアジャケット'},
 };
 const SPOT_MOOD = {'ラーメン屋':'気取らず行けるお店だ','ゲーセン':'若い子でにぎわってる場所だ','居酒屋':'ちょっといい雰囲気のお店だ',
   'カフェ':'ゆったり落ち着いたカフェだ','水族館':'きれいな水槽が並ぶ、落ち着いた場所だ','イルミネーション':'ロマンチックな夜景スポットだ',
@@ -2361,14 +2385,21 @@ const SPOT_MOOD = {'ラーメン屋':'気取らず行けるお店だ','ゲーセ
 async function chooseStyle(sp){
   showPrompt(`今日のデートは「${sp.name}」。${SPOT_MOOD[sp.name]||''}。何を着ていこう？`);
   const ks=Object.keys(STYLES);
-  const i=await choose(ks.map(k=>({text:STYLES[k].name, tag:STYLES[k].desc, img:`images/outfit_${k}.webp`})), 'outfit');
+  const sea=season(cal(Math.min(G.turn,CFG.TURNS-1)).month);
+  const opts=[];
+  for(const k of ks){
+    const seasonal=(sea==='summer'||sea==='winter') ? await imgReady(`outfit_${k}_${sea}`) : null;
+    opts.push({text:STYLES[k].name, tag:(STYLE_SEASON_DESC[sea]||{})[k]||STYLES[k].desc,
+               img:seasonal||`images/outfit_${k}.webp`});
+  }
+  const i=await choose(opts, 'outfit');
   return ks[i];
 }
-// 服装の評価：2＝best ／ 1＝good ／ 0＝外れ。冬（12〜2月）はニット+1段、夏（6〜8月）はニット-1段
+// 服装の評価：2＝best ／ 1＝good ／ 0＝外れ。冬（12〜2月）はニット+1段。夏のニットは薄手のサマーニット扱いなので減点しない
 function rateStyle(sp, style){
   let r = sp.best===style ? 2 : (sp.good||[]).includes(style) ? 1 : 0;
   const m=cal(Math.min(G.turn,CFG.TURNS-1)).month;
-  if(style==='knit'){ if([12,1,2].includes(m)) r++; else if([6,7,8].includes(m)) r--; }
+  if(style==='knit' && [12,1,2].includes(m)) r++;
   return clamp(r,0,2);
 }
 const STYLE_REACT = {
@@ -2385,7 +2416,7 @@ const STYLE_REACT = {
 async function styleReaction(sp, style){
   const r=rateStyle(sp,style);
   let l;
-  if(r===0 && style==='knit' && [6,7,8].includes(cal(Math.min(G.turn,CFG.TURNS-1)).month)) l=['surprise','ニット!? この季節に？ …{nick}、暑くない？ 汗かいちゃうよ〜！'];
+  if(r===0 && style==='knit' && [6,7,8].includes(cal(Math.min(G.turn,CFG.TURNS-1)).month)) l=['smile','サマーニットかぁ、涼しげでいいね！ …でも今日の場所には、ちょっと違ったかも？'];
   else l=pick(r===2?STYLE_REACT.best:r===1?STYLE_REACT.good:STYLE_REACT.miss);
   await S(l[1], l[0]);
   if(r===2) addTokimeki(2); else if(r===1) addTokimeki(1);
@@ -2398,7 +2429,7 @@ async function date(key, invited){
   const style=await chooseStyle(sp);   // 出かける前に服装を選ぶ（選ぶまで進まない）
   setBg(sp.bg); Sound.playBGM(key==='izakaya'||key==='illumination'?'night':'date'); updateHUD('デート');
   // レア衣装：ミニスカ＋黒タイツ（滅多に履かない。仲良し以上でたまに）
-  outfitLock = (G.tokimeki>=40 && Math.random()<0.15) ? 'miniskirt' : sp.outfit;
+  outfitLock = (G.tokimeki>=40 && Math.random()<0.15) ? 'miniskirt' : dateOutfit(sp);
   await banner(`デート：${sp.name}`);
   if(outfitLock==='miniskirt') await N('今日のさとこは、珍しくミニスカート＋黒タイツだ。なんだか新鮮だ。');
   await playLines(sp.intro);
@@ -3165,7 +3196,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=11;
+const APP_VER=12;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -3205,7 +3236,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 (function(){
   try{
     if(typeof Image==='undefined' || !document.body) return;
-    var files = ["bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_hiking.webp", "bg_campus.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_clean.webp", "outfit_knit.webp", "outfit_street.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
+    var files = ["bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_hiking.webp", "bg_campus.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_clean.webp", "outfit_knit.webp", "outfit_shirt.webp", "outfit_sporty.webp", "outfit_street.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
         heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
