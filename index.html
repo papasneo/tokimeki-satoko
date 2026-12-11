@@ -210,6 +210,17 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 #mgame .mgScore b{color:#ffe38a;font-size:5.5cqw}
 #mgame .mgTap{margin-top:1.6cqh;font-size:4.4cqw;font-weight:bold;color:#7ff6ff;animation:mgBlink 1.1s infinite}
 @keyframes mgBlink{0%,100%{opacity:1}50%{opacity:.35}}
+#mgame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#160a2e}
+#mgame .mgLoad{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;background:radial-gradient(120% 90% at 50% 30%,#3b1163,#0a0418 75%);text-align:center;padding:0 8cqw}
+#mgame .mgLoad .heart{font-size:14cqw;color:#ff5fa2;animation:mgHeart .9s ease-in-out infinite;text-shadow:0 0 4cqw rgba(255,95,162,.8)}
+@keyframes mgHeart{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}45%{transform:scale(1.05)}60%{transform:scale(1.14)}}
+#mgame .mgLoadBar{width:70cqw;height:1.6cqh;background:rgba(255,255,255,.15);border-radius:1cqh;overflow:hidden}
+#mgame .mgLoadBar i{display:block;height:100%;width:30%;border-radius:1cqh;background:linear-gradient(90deg,#ff5fa2,#ffd6ec);animation:mgLoadSlide 1.2s ease-in-out infinite alternate}
+@keyframes mgLoadSlide{from{margin-left:0}to{margin-left:70%}}
+#mgame .mgLoadNote{font-size:3.6cqw;color:#d9b8ff;line-height:1.6}
+#mgame .mgTimeBar{position:absolute;left:0;top:0;height:1.1cqh;z-index:4;background:linear-gradient(90deg,#7ff6ff,#ff5fa2);width:100%;pointer-events:none}
+#mgame .mgResult{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(10,4,24,.55)}
+
 /* さみしいオーラ：ハートが紫にもやる */
 #hud.lonely #tokiBar i{background:linear-gradient(90deg,#b57edc,#7a4a9e)}
 #hud.lonely .heartBox{filter:drop-shadow(0 0 1.5cqw #b57edc)}
@@ -3088,30 +3099,100 @@ async function mgPlay(kind, opt){
     raf = requestAnimationFrame(step);
   });
 }
-// ゆういちとの対決。level1：ワンボタン1本勝負／level2：リズム3本勝負（2本先取）
+
+// 本物ゲームのiframe埋め込み対戦（同一オリジン）。30秒で強制終了してスコア判定。
+// 読み込めない・開始できない場合は内蔵ミニゲーム mgPlay にフォールバックする。
+const MG_EMBED_URL = { flap:'https://papasneo.github.io/patapata-satoko/',
+                       rhythm:'https://papasneo.github.io/satoko-neon-live/game.html' };
+async function mgEmbed(kind, opt){
+  if(typeof window !== 'undefined' && window.__SIM) return mgPlay(kind, { ...opt, target: opt.simTarget || opt.target });
+  const id = RUN.id, box = $('#mgame'), mult = mgMult();
+  hideChara(); msgHide();
+  box.innerHTML = `<iframe id="mgFrame" src="${MG_EMBED_URL[kind]}" allow="autoplay"></iframe>
+    <div class="mgTimeBar" id="mgTimeBar" hidden></div>
+    <div class="mgLoad" id="mgLoad"><div class="mgTitle">${esc(opt.title)}</div>
+      <div class="heart">♥</div>
+      <div class="mgLoadBar"><i></i></div>
+      <div class="mgLoadNote" id="mgLoadNote">本物ゲームを読み込み中…<br>初回は読み込みに時間がかかります</div>
+      <div class="mgTap" id="mgStartTap" hidden>タップでスタート</div></div>`;
+  box.hidden = false;
+  const frame = $('#mgFrame'), loadEl = $('#mgLoad'), noteEl = $('#mgLoadNote'),
+        tapEl = $('#mgStartTap'), barEl = $('#mgTimeBar');
+  const ev = expr => { try{ return frame.contentWindow.eval(expr); }catch(e){ return undefined; } };
+  const clickIn = sel => { try{ const el = frame.contentDocument.querySelector(sel);
+    if(el && el.offsetParent !== null){ el.click(); return true; } }catch(e){} return false; };
+  const tryStart = () => {
+    if(kind === 'flap'){ clickIn('#firstSkip'); if(clickIn('#warpList button')) return;
+      clickIn('#bFree'); }
+    else clickIn('#startBtn');
+  };
+  const readScore = () => {
+    if(kind === 'flap'){ const d = ev('G?G.dist:0') || 0, c = ev('G?G.coins:0') || 0;
+      return Math.round(d + c * 2); }
+    return Math.round(ev('G?G.dispScore:0') || ev('typeof total==="function"?total():0') || 0);
+  };
+  const result = await new Promise(resolve => {
+    let phase = 'loading', playAt = 0, loadedAt = 0, lastClick = 0, done = false;
+    const t0 = Date.now();
+    const finish = (base, survived) => { if(done) return; done = true; clearInterval(timer);
+      resolve({ base, survived }); };
+    const fallback = () => { if(done) return; done = true; clearInterval(timer); resolve(null); };
+    loadEl.addEventListener('pointerdown', () => { if(phase !== 'playing') tryStart(); });
+    const timer = setInterval(() => {
+      if(RUN.id !== id){ fallback(); return; }
+      const now = Date.now(), st = ev('typeof state!=="undefined"?state:undefined');
+      if(phase === 'loading'){
+        if(st !== undefined && !loadedAt) loadedAt = now;
+        if(loadedAt && now - lastClick > 1000){ lastClick = now; tryStart(); }
+        if(loadedAt && now - loadedAt > 3000) tapEl.hidden = false;
+        if(loadedAt && now - loadedAt > 9000){ loadEl.style.pointerEvents = 'none';
+          loadEl.style.background = 'linear-gradient(rgba(10,4,24,.75),transparent 40%)';
+          loadEl.style.justifyContent = 'flex-start'; loadEl.style.paddingTop = '6cqh';
+          noteEl.innerHTML = '画面をタップしてスタートしてね'; }
+        if(st === 'play'){ phase = 'playing'; playAt = now;
+          loadEl.hidden = true; barEl.hidden = false; }
+        else if(now - t0 > 30000) fallback();
+      } else if(phase === 'playing'){
+        const left = 30000 - (now - playAt);
+        barEl.style.width = Math.max(0, left / 300) + '%';
+        if(left <= 0) finish(readScore(), true);
+        else if(st === 'result' || st === 'dying' || st === 'goal')
+          finish(readScore(), false);
+      }
+    }, 200);
+  });
+  guard(id);
+  if(!result){ box.hidden = true; box.innerHTML = ''; return mgPlay(kind, { ...opt, target: opt.simTarget || opt.target }); }
+  const score = Math.round(result.base * mult), won = score >= opt.target;
+  Sound.se(won ? 'mgPerfect' : 'mgMiss'); mgVibrate(won ? [40, 60, 40] : 60);
+  box.innerHTML = `<div class="mgResult"><div class="mgCenter" style="position:static">
+    <div class="mgTitle">${won ? 'WIN!' : 'LOSE…'}</div>
+    <div class="mgScore">素点 ${result.base.toLocaleString()} × ゲーム力倍率 ${mult.toFixed(2)}<br>
+    = <b>${score.toLocaleString()}</b> 点（目標 ${opt.target.toLocaleString()}）</div>
+    <div class="mgTap">タップで進む</div></div></div>`;
+  await new Promise(res => { const t = setTimeout(res, 4000);
+    box.addEventListener('pointerdown', () => { clearTimeout(t); res(); }, { once:true }); });
+  box.hidden = true; box.innerHTML = '';
+  return { won, score, base: result.base, mult, target: opt.target,
+           hearts: 0, hits: result.survived ? 0 : 1 };
+}
+
+// ゆういちとの対決。level1：ぱたぱた30秒／level2：フィーバー30秒（本物iframe埋め込み）
 async function minigameYuichi(level){
   const id = RUN.id;
   if(level === 1){
-    const r = await mgPlay('flap', { opponent: 'senpai', target: 1000,
-      title: 'ぱたぱた対決！',
-      howto: '長押しで上昇、離すと下降。ゆういちの攻撃をよけてハートを集めよう！（20秒・3回当たると負け）' });
+    const r = await mgEmbed('flap', { opponent: 'senpai', target: 1400, simTarget: 1000,
+      title: 'ゆういちとの対戦',
+      howto: '長押しで上昇、離すと下降。30秒でどこまで飛べるか勝負！' });
     guard(id);
-    if(r.won && r.hits === 0) addTokimeki(1);   // ノーダメージ圧勝ボーナス
+    if(r.won && r.hits === 0) addTokimeki(1);   // 30秒生き残って圧勝ボーナス
     return r.won;
   }
-  let wins = 0, losses = 0;
-  const songs = [{ bpm: 132, notes: 22 }, { bpm: 144, notes: 24 }, { bpm: 156, notes: 26 }];
-  for(let r = 1; r <= 3 && wins < 2 && losses < 2; r++){
-    await banner(`${r}本目`);
-    const res = await mgPlay('rhythm', { opponent: 'senpai', target: 1300, label: `${r}本目　${wins}勝 ${losses}敗`,
-      bpm: songs[r - 1].bpm, notes: songs[r - 1].notes,
-      title: `ペンライト対決 ${r}本目`,
-      howto: 'ノーツが判定ラインに重なった瞬間に、左右どちらかタップ！' });
-    guard(id);
-    if(res.won) wins++; else losses++;
-    if(wins < 2 && losses < 2) await N(res.won ? `${r}本目、勝利！` : `${r}本目、ゆういちの勝ち…`);
-  }
-  return wins >= 2;
+  const res = await mgEmbed('rhythm', { opponent: 'senpai', target: 150000, simTarget: 1300,
+    title: 'ゆういちとの対戦',
+    howto: 'SATOKO FEVERで30秒勝負！' });
+  guard(id);
+  return res.won;
 }
 // さとことの対戦（ゲーセン＝リズム／VR＝ワンボタン）。勝ちでときめき多め、負けても少し上がる
 async function satokoDuel(key){
@@ -3119,14 +3200,14 @@ async function satokoDuel(key){
   let r;
   if(key === 'arcade'){
     await S('ねえ{nick}、音ゲー対戦しよ！ 負けないからね！', 'smile');
-    r = await mgPlay('rhythm', { opponent: 'satoko', target: 1150, bpm: 138, notes: 24,
+    r = await mgEmbed('rhythm', { opponent: 'satoko', target: 120000, simTarget: 1150,
       title: 'さとこと音ゲー対戦',
-      howto: 'ノーツが判定ラインに重なった瞬間に、左右どちらかタップ！' });
+      howto: 'SATOKO FEVERで30秒勝負！' });
   } else {
     await S('VRフライト対戦、やろ！ {nick}に負けないよ！', 'smile');
-    r = await mgPlay('flap', { opponent: 'satoko', target: 850,
+    r = await mgEmbed('flap', { opponent: 'satoko', target: 1100, simTarget: 850,
       title: 'さとことVRフライト対戦',
-      howto: '長押しで上昇、離すと下降。障害物をよけてハートを集めよう！（20秒・3回当たると負け）' });
+      howto: '長押しで上昇、離すと下降。30秒でどこまで飛べるか勝負！' });
   }
   guard(id);
   outfitLock = prevOutfit;
@@ -3605,7 +3686,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=23;
+const APP_VER=24;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
