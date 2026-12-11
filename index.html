@@ -2047,9 +2047,9 @@ const SEASON_EVENTS = {
         {text:'さとこと乾杯の音頭をとる', t:3, r:[['smile','せーの、かんぱーい！ …ふふ、息ぴったり！']]}]},
       {ask:[['drunk','ふふふ〜。{nick}〜、今年いちばん楽しかったこと、なに〜？']], opts:[
         {text:'さとことの思い出を話す', t:3, r:[['drunk','えへへ〜、わたしも〜。…{nick}といると、ぜんぶ楽しいんだもん〜']]},
-        {text:'お水と一緒にしじみ汁を頼む', stat:'sense', need:55,
-          hi:{t:3, r:[['N','さりげなくお水としじみ汁を頼んだ。'],['smile','…あ、なんか生き返った。{nick}、よく気がつくね。']]},
-          lo:{t:1, r:[['N','頼んだのは、なぜか追加の生ビールだった。'],['drunk','わ〜い、かんぱ〜い！']]}},
+        {text:'「さとこと過ごした時間、全部」って答える', stat:'sense', need:55,
+          hi:{t:3, r:[['N','少し照れながら、正直に答えた。'],['drunk','えへへ〜、全部って…。{nick}、ずるい〜。わたしも全部だよ〜']]},
+          lo:{t:1, r:[['N','言いかけて、照れてごまかしてしまった。'],['drunk','なに〜？ もう一回言って〜？']]}},
         {text:'仕事が楽しかった', t:1, r:[['drunk','わかる〜！ 来年もいっぱい攻略しよ〜！']]}]},
       {bg:'bg_street_night', outfit:'winter', ask:[['N','帰り道。街はクリスマスのイルミネーションでいっぱいだ。'],['smile','…酔い、さめてきた。きれいだね。']], opts:[
         {text:'用意していたプレゼントを渡す', t:3, r:[['surprise','えっ、わたしに!? …あ、紫のマフラー。'],['blush','ありがと…。すっごく、うれしい。']]},
@@ -3309,7 +3309,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=16;
+const APP_VER=17;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
