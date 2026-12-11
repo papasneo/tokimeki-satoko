@@ -197,10 +197,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 }
 
 /* ゆういちとの格闘ゲーム */
-#mgame{position:absolute;inset:0;z-index:6;background:rgba(16,6,32,.45);touch-action:none;user-select:none;-webkit-user-select:none}
-#mgame canvas{position:absolute;left:50%;top:11cqh;transform:translateX(-50%);height:62cqh;aspect-ratio:360/560;border-radius:3cqw;box-shadow:0 1cqh 3cqw rgba(0,0,0,.55)}
-#mgame .mgHud{position:absolute;left:3cqw;right:3cqw;top:7.5cqh;text-align:center;font-size:3.8cqw;font-weight:bold;color:#fff;text-shadow:0 0 1.2cqw #000;pointer-events:none}
-#mgame .mgCenter{position:absolute;left:6cqw;right:6cqw;top:34cqh;text-align:center;background:rgba(36,16,56,.9);border:.5cqw solid #b57edc;border-radius:4cqw;padding:2.4cqh 5cqw;pointer-events:none}
+#mgame{position:absolute;inset:0;z-index:6;background:radial-gradient(120% 90% at 50% 30%,rgba(59,17,99,.72),rgba(10,4,24,.88));touch-action:none;user-select:none;-webkit-user-select:none}
+#mgame canvas{position:absolute;left:50%;top:6.5cqh;transform:translateX(-50%);height:86cqh;aspect-ratio:360/560;border-radius:3cqw;box-shadow:0 1cqh 3.5cqw rgba(0,0,0,.65),0 0 4cqw rgba(255,95,162,.35)}
+#mgame .mgHud{position:absolute;left:3cqw;right:3cqw;top:2.4cqh;text-align:center;font-size:3.8cqw;font-weight:bold;color:#fff;text-shadow:0 0 1.2cqw #000;pointer-events:none}
+#mgame .mgCenter{position:absolute;left:6cqw;right:6cqw;top:37cqh;text-align:center;background:rgba(36,16,56,.9);border:.5cqw solid #b57edc;border-radius:4cqw;padding:2.4cqh 5cqw;pointer-events:none}
 #mgame .mgTitle{font-size:6.5cqw;font-weight:900;color:#ffd6ec;text-shadow:0 0 2cqw #c2187a}
 #mgame .mgHow{margin-top:1.2cqh;font-size:3.9cqw;line-height:1.55;color:#fff}
 #mgame .mgScore{margin-top:1.2cqh;font-size:4.2cqw;line-height:1.6;color:#fff}
@@ -2612,6 +2612,11 @@ async function mgPlay(kind, opt){
   const faceUrl = await imgReady('satoko_smile');
   const oppUrl = await imgReady(opt.opponent === 'satoko' ? 'satoko_surprise' : 'sub_senpai');
   const penUrl = kind === 'rhythm' ? await imgReady('ico_penlight') : null;
+  const skyUrl = kind === 'flap' ? await imgReady('mg_bg_sky') : null;
+  const cityUrl = kind === 'flap' ? await imgReady('mg_bg_city') : null;
+  const stageUrl = kind === 'rhythm' ? await imgReady('mg_bg_stage') : null;
+  const spriteUrl = kind === 'flap' ? await imgReady('satoko_outfit_hoodie') : null;
+  const stageSatokoUrl = kind === 'rhythm' ? await imgReady('satoko_outfit_onepiece') : null;
   guard(id);
   hideChara(); msgHide();
   box.innerHTML = `<div class="mgHud" id="mgHud"></div><canvas id="mgCanvas" width="${MG_W}" height="${MG_H}"></canvas>
@@ -2624,6 +2629,8 @@ async function mgPlay(kind, opt){
   if(ctx && cv.clientWidth){ const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = MG_W * dpr; cv.height = MG_H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   const faceImg = mgImg(faceUrl), oppImg = mgImg(oppUrl), penImg = mgImg(penUrl);
+  const skyImg = mgImg(skyUrl), cityImg = mgImg(cityUrl), stageImg = mgImg(stageUrl);
+  const spriteImg = mgImg(spriteUrl), stageSatokoImg = mgImg(stageSatokoUrl);
   const timeScale = (typeof window !== 'undefined' && window.__SIM) ? 8 : 1;
   return await new Promise((resolve, reject) => {
     let phase = 'ready', hold = false, raf = 0, last = nowMs(), done = false, resultAt = 0;
@@ -2651,6 +2658,7 @@ async function mgPlay(kind, opt){
                                : R.base + R.maxCombo * 5;
       S.score = Math.round(S.base * mult); S.won = S.score >= opt.target && won !== false;
       Sound.se(S.won ? 'mgPerfect' : 'mgMiss'); mgVibrate(S.won ? [40, 60, 40] : 60);
+      if(S.won){ burst(90, 200, '#ff5fa2', 34, 220); burst(270, 200, '#ffe38a', 34, 220); burst(180, 150, '#7ff6ff', 30, 200); }
       center.innerHTML = `<div class="mgTitle">${S.won ? 'WIN!' : 'LOSE…'}</div>
         <div class="mgScore">素点 ${S.base} × ゲーム力倍率 ${mult.toFixed(2)}<br>= <b>${S.score}</b> 点（目標 ${opt.target}）</div>
         <div class="mgTap">タップで進む</div>`;
@@ -2676,7 +2684,10 @@ async function mgPlay(kind, opt){
       const k = bd <= WIN[0] ? 0 : bd <= WIN[1] ? 1 : 2;
       best.judged = k + 1; R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo);
       R.base += [100, 85, 50][k] + (R.fever ? 10 : 0);
-      if(R.combo >= 12 && !R.fever){ R.fever = true; Sound.se('mgPerfect'); }
+      FX.laneFlash[lane] = S.t; FX.comboPopT = S.t;
+      burst(lane === 0 ? 101 : 259, 452, ['#fff27a', '#7ff6ff', '#d4b0ff'][k], k === 0 ? 20 : 12, 150);
+      if(R.combo >= 12 && !R.fever){ R.fever = true; FX.feverT = S.t; FX.flash = 0.3; FX.flashCol = '255,95,162';
+        burst(180, 300, '#ff5fa2', 42, 230); burst(180, 300, '#ffe38a', 26, 180); Sound.se('mgPerfect'); }
       R.judge = ['PERFECT', 'GREAT', 'GOOD'][k]; R.judgeCol = ['#fff27a', '#7ff6ff', '#d4b0ff'][k]; R.judgeT = S.t;
       Sound.se(k === 0 ? 'mgPerfect' : 'mgGood'); mgVibrate(15);
     };
@@ -2689,77 +2700,276 @@ async function mgPlay(kind, opt){
     window.MG_STATE = { active: true, kind, phase, press, tap: lane => press(true, lane),
       get t(){ return S.t; }, get y(){ return F.y; }, get vy(){ return F.vy; },
       get items(){ return F.items; }, get notes(){ return R.notes; }, get hold(){ return hold; } };
+    // --- 演出（パーティクル／ポップ／シェイク／フラッシュ） ---
+    const FX = { parts: [], pops: [], trail: [], shake: 0, flash: 0, flashCol: '255,60,80',
+                 laneFlash: [-9, -9], comboPopT: -9, missT: -9, feverT: -9 };
+    const burst = (x, y, col, n, spd) => { for(let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, v = (0.3 + Math.random() * 0.7) * (spd || 130);
+      FX.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0, ttl: 0.45 + Math.random() * 0.45, col, r: 2 + Math.random() * 3.4 }); } };
+    const pop = (x, y, txt, col) => FX.pops.push({ x, y, txt, col, t: S.t });
+    const drawFX = () => {
+      for(const p of FX.parts){ const k = 1 - p.life / p.ttl;
+        ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.fillStyle = p.col;
+        ctx.shadowColor = p.col; ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.5 + k * 0.7), 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      for(const p of FX.pops){ const age = S.t - p.t; if(age > 0.8) continue;
+        ctx.save(); ctx.globalAlpha = 1 - age / 0.8; ctx.font = '900 19px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = p.col; ctx.shadowColor = p.col; ctx.shadowBlur = 10;
+        ctx.fillText(p.txt, p.x, p.y - age * 46); ctx.restore(); }
+      if(FX.flash > 0){ ctx.fillStyle = `rgba(${FX.flashCol},${Math.min(0.42, FX.flash)})`; ctx.fillRect(0, 0, MG_W, MG_H); }
+    };
+    const imgOk = im => im && im.complete && im.naturalWidth;
+    // 画像を高さhで横スクロール（パララックス）。yは上端
+    const scrollImg = (im, h, y, speed, alpha) => {
+      if(!imgOk(im)) return false;
+      const w = h * im.naturalWidth / im.naturalHeight;
+      let x = -((S.t * speed) % w); if(x > 0) x -= w;
+      ctx.save(); if(alpha != null) ctx.globalAlpha = alpha;
+      for(; x < MG_W; x += w) ctx.drawImage(im, x, y, w, h);
+      ctx.restore(); return true;
+    };
+    const drawSprite = (im, cx, cy, h, rot, squash) => {
+      if(!imgOk(im)) return false;
+      const w = h * im.naturalWidth / im.naturalHeight;
+      ctx.save(); ctx.translate(cx, cy); if(rot) ctx.rotate(rot);
+      if(squash) ctx.scale(1, squash);
+      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+      ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); return true;
+    };
     const drawFlap = () => {
-      const g = ctx.createLinearGradient(0, 0, 0, MG_H);
-      g.addColorStop(0, '#2b1055'); g.addColorStop(0.6, '#7597de'); g.addColorStop(1, '#ffd6ec');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, MG_W, MG_H);
-      ctx.fillStyle = 'rgba(255,255,255,.7)';
-      for(let i = 0; i < 26; i++){ const x = ((i * 67 - S.t * 40) % (MG_W + 20) + MG_W + 20) % (MG_W + 20) - 10;
-        ctx.fillRect(x, (i * 89) % MG_H, 2.4, 2.4); }
-      for(const it of F.items){
-        if(it.type === 'heart') mgDrawHeart(ctx, it.x, it.y, 26, '#ff5fa2');
-        else { ctx.save(); ctx.beginPath(); ctx.arc(it.x, it.y, 19, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(229,72,77,.35)'; ctx.shadowColor = '#e5484d'; ctx.shadowBlur = 14; ctx.fill(); ctx.restore();
-          mgDrawFace(ctx, oppImg, it.x, it.y, 16, '😎'); }
+      ctx.save();
+      if(FX.shake > 0) ctx.translate((Math.random() - 0.5) * FX.shake, (Math.random() - 0.5) * FX.shake);
+      // 背景パララックス：雲空（遅）→梅田の街（速・下層）
+      if(!scrollImg(skyImg, MG_H, 0, 26)){
+        const g = ctx.createLinearGradient(0, 0, 0, MG_H);
+        g.addColorStop(0, '#2b1055'); g.addColorStop(0.6, '#7597de'); g.addColorStop(1, '#ffd6ec');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, MG_W, MG_H);
       }
-      ctx.save(); ctx.translate(76, F.y); ctx.rotate(Math.max(-0.3, Math.min(0.35, F.vy / 700)));
-      if(hold){ ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🪽', -22, -8); }
-      mgDrawFace(ctx, faceImg, 0, 0, 19, '💗');
-      ctx.strokeStyle = '#ff8fc7'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.stroke();
+      scrollImg(cityImg, 300, MG_H - 300, 95, 0.96);
+      // 速度感：雲・星の流れ
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for(let i = 0; i < 22; i++){ const sp = 190 + (i % 5) * 55;
+        const x = MG_W - ((i * 173 + S.t * sp) % (MG_W + 90)) + 45, y = (i * 97) % (MG_H - 60) + 24;
+        ctx.globalAlpha = 0.25 + (i % 4) * 0.16;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 16 + (i % 3) * 9, y); ctx.stroke(); }
       ctx.restore();
-      if(F.inv > 0 && Math.floor(S.t * 10) % 2 === 0){ ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, MG_W, MG_H); }
+      // 軌跡（ハートの残像）
+      for(const tr of FX.trail){ const age = S.t - tr.t; if(age > 0.5) continue;
+        ctx.save(); ctx.globalAlpha = (1 - age / 0.5) * 0.5;
+        mgDrawHeart(ctx, tr.x - age * 60, tr.y, 15 - age * 14, '#ff8fc7'); ctx.restore(); }
+      // アイテム
+      for(const it of F.items){
+        const bob = Math.sin(S.t * 5 + it.x * 0.05) * 4;
+        if(it.type === 'heart'){
+          const pulse = 1 + Math.sin(S.t * 7 + it.x * 0.08) * 0.14;
+          ctx.save(); ctx.beginPath(); ctx.arc(it.x, it.y + bob, 21 * pulse, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,95,162,.22)'; ctx.shadowColor = '#ff5fa2'; ctx.shadowBlur = 18; ctx.fill(); ctx.restore();
+          mgDrawHeart(ctx, it.x, it.y + bob, 30 * pulse, '#ff5fa2');
+          mgDrawHeart(ctx, it.x - 3, it.y + bob - 4, 13 * pulse, 'rgba(255,255,255,.85)');
+        } else {
+          ctx.save(); ctx.beginPath(); ctx.arc(it.x, it.y + bob, 27, 0, Math.PI * 2);
+          const og = ctx.createRadialGradient(it.x, it.y + bob, 2, it.x, it.y + bob, 27);
+          og.addColorStop(0, 'rgba(255,120,120,.75)'); og.addColorStop(1, 'rgba(180,20,40,.15)');
+          ctx.fillStyle = og; ctx.shadowColor = '#e5484d'; ctx.shadowBlur = 20; ctx.fill();
+          ctx.strokeStyle = 'rgba(255,90,90,.9)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+          if(!drawSprite(oppImg, it.x, it.y + bob, 74, Math.sin(S.t * 4 + it.x * 0.04) * 0.08))
+            mgDrawFace(ctx, oppImg, it.x, it.y + bob, 17, '😎');
+        }
+      }
+      // 主人公スプライト（傾き＋羽ばたき風の伸縮）
+      const rot = Math.max(-0.34, Math.min(0.4, F.vy / 640));
+      const squash = 1 + Math.sin(S.t * (hold ? 17 : 7)) * (hold ? 0.05 : 0.02);
+      if(hold){ ctx.save(); ctx.translate(76, F.y); ctx.rotate(rot);
+        for(let i = 0; i < 3; i++){ ctx.save(); ctx.globalAlpha = 0.5 - i * 0.15;
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          const wy = -16 + Math.sin(S.t * 17 - i * 0.7) * 13;
+          ctx.beginPath(); ctx.moveTo(-20 - i * 7, wy + 8); ctx.quadraticCurveTo(-42 - i * 7, wy - 12, -58 - i * 7, wy + 2); ctx.stroke(); ctx.restore(); }
+        ctx.restore(); }
+      ctx.save();
+      if(F.inv > 0 && Math.floor(S.t * 12) % 2 === 0) ctx.globalAlpha = 0.45;
+      if(!drawSprite(spriteImg, 76, F.y, 118, rot, squash)){
+        ctx.save(); ctx.translate(76, F.y); ctx.rotate(rot);
+        mgDrawFace(ctx, faceImg, 0, 0, 21, '💗');
+        ctx.strokeStyle = '#ff8fc7'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      ctx.restore();
+      drawFX();
+      ctx.restore();
+      // HUD：残り時間バー＋ハート／ライフ／スコア
+      const remain = Math.max(0, 1 - S.t / F.dur);
+      ctx.save();
+      ctx.fillStyle = 'rgba(10,4,24,.45)'; ctx.fillRect(0, 0, MG_W, 52);
+      ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.roundRect(14, 36, MG_W - 28, 8, 4); ctx.fill();
+      const tg = ctx.createLinearGradient(14, 0, MG_W - 14, 0);
+      tg.addColorStop(0, '#7ff6ff'); tg.addColorStop(1, '#ff5fa2');
+      ctx.fillStyle = tg; ctx.shadowColor = '#ff5fa2'; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.roundRect(14, 36, Math.max(8, (MG_W - 28) * remain), 8, 4); ctx.fill();
+      ctx.shadowBlur = 0; ctx.textBaseline = 'middle';
+      mgDrawHeart(ctx, 28, 18, 24, '#ff5fa2');
+      ctx.font = '900 21px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 5;
+      ctx.fillText('×' + F.hearts, 44, 19);
+      ctx.textAlign = 'center'; ctx.font = '900 19px sans-serif';
+      const base = F.hearts * 100 + Math.floor(Math.min(S.t, F.dur)) * 15;
+      ctx.fillText(Math.round(base * mult) + ' / ' + opt.target, MG_W / 2, 19);
+      ctx.textAlign = 'right'; ctx.font = '19px sans-serif';
+      ctx.fillText('❤️'.repeat(Math.max(0, 3 - F.hits)) + '🖤'.repeat(F.hits), MG_W - 14, 19);
+      ctx.restore();
     };
     const drawRhythm = () => {
-      const g = ctx.createLinearGradient(0, 0, 0, MG_H);
-      g.addColorStop(0, '#160a2e'); g.addColorStop(0.55, '#3b1163'); g.addColorStop(1, '#12081f');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, MG_W, MG_H);
-      const horizonY = 110, judgeY = 448, cx = MG_W / 2;
-      const laneX = (lane, y) => { const p = Math.max(0, Math.min(1, (y - horizonY) / (judgeY - horizonY)));
-        return cx + (lane - 0.5) * (46 + p * 150); };
-      ctx.strokeStyle = R.fever ? 'rgba(255,95,162,.85)' : 'rgba(183,126,220,.55)'; ctx.lineWidth = 2;
-      for(const lane of [0, 1]) for(const off of [-52, 52]){
-        ctx.beginPath(); ctx.moveTo(laneX(lane, horizonY) + off * 0.24, horizonY);
-        ctx.lineTo(laneX(lane, judgeY) + off, judgeY + 46); ctx.stroke(); }
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(18, judgeY); ctx.lineTo(MG_W - 18, judgeY); ctx.stroke();
-      for(const lane of [0, 1]){
-        const x = laneX(lane, judgeY);
-        ctx.save(); ctx.beginPath(); ctx.arc(x, judgeY, 30, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,95,162,.18)'; ctx.fill();
-        ctx.strokeStyle = '#ff8fc7'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
-        if(penImg && penImg.complete && penImg.naturalWidth) ctx.drawImage(penImg, x - 21, judgeY - 21, 42, 42);
-        else mgDrawHeart(ctx, x, judgeY, 30, '#ff5fa2');
+      ctx.save();
+      if(FX.shake > 0) ctx.translate((Math.random() - 0.5) * FX.shake, (Math.random() - 0.5) * FX.shake);
+      // ステージ背景（オーロラ）＋暗転
+      if(imgOk(stageImg)){
+        const h = MG_H, w = h * stageImg.naturalWidth / stageImg.naturalHeight;
+        ctx.drawImage(stageImg, (MG_W - w) / 2, 0, w, h);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, MG_H);
+        g.addColorStop(0, '#160a2e'); g.addColorStop(0.55, '#3b1163'); g.addColorStop(1, '#12081f');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, MG_W, MG_H);
       }
+      ctx.fillStyle = R.fever ? 'rgba(80,8,50,.34)' : 'rgba(10,4,28,.52)'; ctx.fillRect(0, 0, MG_W, MG_H);
+      const horizonY = 128, judgeY = 452, cx = MG_W / 2;
+      // スポットライト（左右から揺れる光の柱）
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for(const side of [0, 1]){
+        const sx = side ? MG_W - 26 : 26, sway = Math.sin(S.t * 1.7 + side * 2.4) * 66;
+        const lg = ctx.createLinearGradient(sx, 0, cx + sway, judgeY);
+        lg.addColorStop(0, R.fever ? 'rgba(255,95,162,.4)' : 'rgba(150,200,255,.3)');
+        lg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = lg; ctx.beginPath();
+        ctx.moveTo(sx - 9, 0); ctx.lineTo(sx + 9, 0);
+        ctx.lineTo(cx + sway + 74, judgeY + 30); ctx.lineTo(cx + sway - 74, judgeY + 30);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      // さとこ（ステージ中央奥、コンボで跳ねる）
+      const bounce = Math.abs(Math.sin(S.t * (R.fever ? 7.5 : 4.2))) * (R.fever ? 15 : 8);
+      const comboScale = 1 + Math.max(0, 0.1 - (S.t - FX.comboPopT) * 0.35);
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(cx, horizonY + 118, 74, 15, 0, 0, Math.PI * 2);
+      ctx.fillStyle = R.fever ? 'rgba(255,95,162,.4)' : 'rgba(183,126,220,.3)';
+      ctx.shadowColor = '#ff5fa2'; ctx.shadowBlur = 22; ctx.fill(); ctx.restore();
+      drawSprite(stageSatokoImg, cx, horizonY + 34 - bounce, 196 * comboScale, Math.sin(S.t * 2.1) * 0.03, 1);
+      // 透視レーン
+      const laneX = (lane, y) => { const p = Math.max(0, Math.min(1, (y - horizonY) / (judgeY - horizonY)));
+        return cx + (lane - 0.5) * (44 + p * 158); };
+      for(const lane of [0, 1]){
+        const flashAge = S.t - FX.laneFlash[lane];
+        ctx.save(); ctx.beginPath();
+        ctx.moveTo(laneX(lane, horizonY) - 13, horizonY); ctx.lineTo(laneX(lane, horizonY) + 13, horizonY);
+        ctx.lineTo(laneX(lane, judgeY) + 56, judgeY + 52); ctx.lineTo(laneX(lane, judgeY) - 56, judgeY + 52);
+        ctx.closePath();
+        const lg2 = ctx.createLinearGradient(0, horizonY, 0, judgeY + 52);
+        lg2.addColorStop(0, 'rgba(120,70,200,.05)');
+        lg2.addColorStop(1, flashAge < 0.22 ? 'rgba(255,95,162,.5)' : (R.fever ? 'rgba(255,95,162,.3)' : 'rgba(150,90,220,.26)'));
+        ctx.fillStyle = lg2; ctx.fill();
+        ctx.strokeStyle = R.fever ? 'rgba(255,140,195,.95)' : 'rgba(200,160,255,.6)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+      }
+      // 判定ライン＋マーカー（ペンライト）
+      ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+      ctx.shadowColor = '#ff8fc7'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.moveTo(14, judgeY); ctx.lineTo(MG_W - 14, judgeY); ctx.stroke(); ctx.restore();
+      for(const lane of [0, 1]){
+        const x = laneX(lane, judgeY), flashAge = S.t - FX.laneFlash[lane];
+        const rr = 32 + (flashAge < 0.22 ? (0.22 - flashAge) * 42 : 0);
+        ctx.save(); ctx.beginPath(); ctx.arc(x, judgeY, rr, 0, Math.PI * 2);
+        ctx.fillStyle = flashAge < 0.22 ? 'rgba(255,95,162,.45)' : 'rgba(255,95,162,.16)'; ctx.fill();
+        ctx.strokeStyle = '#ff8fc7'; ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#ff5fa2'; ctx.shadowBlur = 14; ctx.stroke(); ctx.restore();
+        if(imgOk(penImg)) ctx.drawImage(penImg, x - 24, judgeY - 24, 48, 48);
+        else mgDrawHeart(ctx, x, judgeY, 32, '#ff5fa2');
+      }
+      // ノーツ（光るペンライト型、判定ラインへ吸い込まれる）
       for(const n of R.notes){
         if(n.judged) continue;
         const p = 1 - (n.tHit - S.t) / approach;
-        if(p < 0 || p > 1.12) continue;
-        const y = horizonY + p * (judgeY - horizonY), x = laneX(n.lane, y), r = 9 + p * 17;
-        ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-        const ng = ctx.createRadialGradient(x, y, 1, x, y, r);
-        ng.addColorStop(0, '#fff'); ng.addColorStop(0.55, '#ff8fc7'); ng.addColorStop(1, '#c2187a');
-        ctx.fillStyle = ng; ctx.shadowColor = '#ff5fa2'; ctx.shadowBlur = 16; ctx.fill(); ctx.restore();
-        mgDrawHeart(ctx, x, y, r * 1.05, 'rgba(255,255,255,.92)');
+        if(p < 0 || p > 1.14) continue;
+        const e = Math.pow(Math.min(p, 1.14), 1.35);
+        const y = horizonY + e * (judgeY - horizonY), x = laneX(n.lane, y), r = 8 + e * 21;
+        ctx.save(); ctx.globalAlpha = Math.min(1, p * 5);
+        ctx.strokeStyle = 'rgba(255,140,195,.55)'; ctx.lineWidth = r * 0.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x, y - r * 2.6); ctx.lineTo(x, y); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+        const ng = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
+        ng.addColorStop(0, '#fff'); ng.addColorStop(0.5, '#ff8fc7'); ng.addColorStop(1, '#c2187a');
+        ctx.fillStyle = ng; ctx.shadowColor = '#ff5fa2'; ctx.shadowBlur = 20; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+        mgDrawHeart(ctx, x, y, r * 1.05, 'rgba(255,255,255,.95)');
       }
+      // 観客ペンライト（下部の光の粒が揺れる）
+      ctx.save();
+      for(let i = 0; i < 44; i++){
+        const x = 8 + (i * 83) % (MG_W - 16), row = i % 3;
+        const y = MG_H - 12 - row * 17 + Math.sin(S.t * 5.2 + i * 1.7) * 4.5;
+        ctx.globalAlpha = 0.5 + 0.5 * Math.sin(S.t * 6 + i * 2.3) ** 2;
+        ctx.fillStyle = ['#ff8fc7', '#7ff6ff', '#ffe38a', '#d4b0ff'][i % 4];
+        ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 9;
+        ctx.beginPath(); ctx.arc(x, y, 3.1, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      // FEVER発光／ミスグレーアウト
+      if(R.fever){
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const fg = ctx.createRadialGradient(cx, 300, 40, cx, 300, 380);
+        fg.addColorStop(0, 'rgba(255,95,162,.2)'); fg.addColorStop(1, 'rgba(255,95,162,0)');
+        ctx.fillStyle = fg; ctx.fillRect(0, 0, MG_W, MG_H); ctx.restore();
+        if(Math.random() < 0.5) burst(30 + Math.random() * (MG_W - 60), 120 + Math.random() * 300,
+          ['#ff5fa2', '#ffe38a', '#7ff6ff'][Math.floor(Math.random() * 3)], 2, 60);
+      }
+      const missAge = S.t - FX.missT;
+      if(missAge < 0.32){ ctx.fillStyle = `rgba(70,70,90,${0.34 * (1 - missAge / 0.32)})`; ctx.fillRect(0, 0, MG_W, MG_H); }
+      drawFX();
+      // 判定ポップ＋コンボ
       if(R.judge && S.t - R.judgeT < 0.55){
-        ctx.save(); ctx.font = '900 34px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillStyle = R.judgeCol; ctx.shadowColor = R.judgeCol; ctx.shadowBlur = 16;
-        ctx.fillText(R.judge, cx, 300); ctx.restore();
+        const age = S.t - R.judgeT, sc = 1 + Math.max(0, 0.55 - age * 2.2);
+        ctx.save(); ctx.translate(cx, 316); ctx.scale(sc, sc);
+        ctx.globalAlpha = Math.min(1, (0.55 - age) * 4);
+        ctx.font = '900 37px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(40,8,60,.85)'; ctx.strokeText(R.judge, 0, 0);
+        ctx.fillStyle = R.judgeCol; ctx.shadowColor = R.judgeCol; ctx.shadowBlur = 18;
+        ctx.fillText(R.judge, 0, 0); ctx.restore();
       }
-      if(R.combo >= 2){ ctx.save(); ctx.font = '900 26px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillStyle = R.fever ? '#ff5fa2' : '#fff'; ctx.fillText(R.combo + ' COMBO' + (R.fever ? ' FEVER!' : ''), cx, 338); ctx.restore(); }
+      if(R.combo >= 2){
+        const age = S.t - FX.comboPopT, sc = 1 + Math.max(0, 0.3 - age * 1.4);
+        ctx.save(); ctx.translate(cx, 356); ctx.scale(sc, sc);
+        ctx.font = '900 27px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(40,8,60,.85)';
+        const txt = R.combo + ' COMBO' + (R.fever ? ' FEVER!' : '');
+        ctx.strokeText(txt, 0, 0);
+        ctx.fillStyle = R.fever ? '#ff8fc7' : '#fff';
+        ctx.shadowColor = R.fever ? '#ff5fa2' : '#b57edc'; ctx.shadowBlur = 14;
+        ctx.fillText(txt, 0, 0); ctx.restore();
+      }
+      ctx.restore();
+      // HUD帯
+      ctx.save(); ctx.fillStyle = 'rgba(10,4,24,.45)'; ctx.fillRect(0, 0, MG_W, 46);
+      ctx.font = '900 19px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff'; ctx.shadowColor = '#000'; ctx.shadowBlur = 5;
+      const base = R.base + R.maxCombo * 5;
+      ctx.fillText(`${opt.label ? opt.label + '　' : ''}${Math.round(base * mult)} / ${opt.target}`, cx, 24);
+      ctx.restore();
     };
     const step = () => {
       if(dismissed) return;
       if(id !== RUN.id){ cleanup(); reject(ABORT); return; }
       const now = nowMs();
       let dt = Math.min(0.05, (now - last) / 1000) * timeScale; last = now;
+      if(phase === 'play' || phase === 'result'){
+        for(const p of FX.parts){ p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; }
+        FX.parts = FX.parts.filter(p => p.life < p.ttl);
+        FX.pops = FX.pops.filter(p => S.t - p.t < 0.85);
+        FX.trail = FX.trail.filter(p => S.t - p.t < 0.55);
+        if(FX.shake > 0) FX.shake = Math.max(0, FX.shake - dt * 34);
+        if(FX.flash > 0) FX.flash = Math.max(0, FX.flash - dt * 1.5);
+      }
       if(phase === 'play'){
         S.t += dt;
         if(kind === 'flap'){
           const acc = hold ? -780 : 590;   // ぱたぱた式：長押し上昇／離して下降
           F.vy = Math.max(-240, Math.min(260, F.vy + acc * dt));
           F.y += F.vy * dt;
+          if(FX.trail.length === 0 || S.t - FX.trail[FX.trail.length - 1].t > 0.045) FX.trail.push({ x: 52, y: F.y + 16, t: S.t });
           if(F.y < 30){ F.y = 30; if(F.vy < 0) F.vy = 0; }
           if(F.y > MG_H - 30){ F.y = MG_H - 30; if(F.vy > 0) F.vy = 0; }
           if(F.inv > 0) F.inv -= dt;
@@ -2771,9 +2981,9 @@ async function mgPlay(kind, opt){
           F.items = F.items.filter(it => {
             if(it.x < -40) return false;
             const d = Math.hypot(it.x - 76, it.y - F.y);
-            if(it.type === 'heart' && d < 34){ F.hearts++; Sound.se('mgGood'); return false; }
+            if(it.type === 'heart' && d < 34){ F.hearts++; burst(it.x, it.y, '#ff5fa2', 18, 150); burst(it.x, it.y, '#ffd6ec', 8, 100); pop(it.x, it.y - 26, '+100', '#ff8fc7'); Sound.se('mgGood'); return false; }
             if(it.type === 'orb' && d < 33 && F.inv <= 0){
-              F.hits++; F.inv = 1.2; Sound.se('mgMiss'); mgVibrate(70); return false; }
+              F.hits++; F.inv = 1.2; FX.shake = 13; FX.flash = 0.42; FX.flashCol = '255,60,80'; burst(76, F.y, '#ff4d6d', 24, 190); pop(76, F.y - 44, 'HIT!', '#ff4d6d'); Sound.se('mgMiss'); mgVibrate(70); return false; }
             return true;
           });
           const base = F.hearts * 100 + Math.floor(Math.min(S.t, F.dur)) * 15;
@@ -2783,7 +2993,7 @@ async function mgPlay(kind, opt){
         } else {
           for(const n of R.notes) if(!n.judged && S.t - n.tHit > WIN[2]){
             n.judged = 4; R.combo = 0; R.fever = false;
-            R.judge = 'MISS'; R.judgeCol = '#ff4d6d'; R.judgeT = S.t; Sound.se('mgMiss'); }
+            R.judge = 'MISS'; R.judgeCol = '#ff4d6d'; R.judgeT = S.t; FX.missT = S.t; FX.shake = Math.max(FX.shake, 5); Sound.se('mgMiss'); }
           const base = R.base + R.maxCombo * 5;
           hud.textContent = `${opt.label || ''}　${Math.round(base * mult)}点 / 目標${opt.target}`;
           if(S.t >= S.dur) finish(true);
@@ -3312,7 +3522,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=19;
+const APP_VER=20;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -3352,7 +3562,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 (function(){
   try{
     if(typeof Image==='undefined' || !document.body) return;
-    var files = ["ico_penlight.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
+    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
         heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
