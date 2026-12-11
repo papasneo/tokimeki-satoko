@@ -45,10 +45,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
   -webkit-mask-image:linear-gradient(#000 66cqh,transparent 74cqh);mask-image:linear-gradient(#000 66cqh,transparent 74cqh)}
 #chara.show{opacity:1;transform:none}
 #charaImg{height:100%;max-width:none;object-fit:contain;object-position:top;display:block}
-/* 会話アニメーション（軽い版）：ボイス再生中だけ、小さな上下動（2px）＋呼吸のような微かなスケール変化。再生が終わると止まる */
-#chara.talking #charaImg{animation:talk .62s ease-in-out infinite;transform-origin:50% 0}
+/* 会話アニメーション：ボイス再生中だけ動く。音量連動（--talk 0〜1 をJSが更新）が使えるときは
+   声の大きさで弾み、無音部分では止まる。使えない環境では固定の上下動にフォールバック */
+#chara.talking #charaImg{transform-origin:50% 0}
+#chara.talking:not(.talkVol) #charaImg{animation:talk .62s ease-in-out infinite}
+#chara.talking.talkVol #charaImg{transform:translateY(calc(var(--talk,0) * -7px)) scale(calc(1 + var(--talk,0) * .014));transition:transform .06s linear}
 @keyframes talk{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.006)}}
-@media (prefers-reduced-motion:reduce){#chara.talking #charaImg{animation:none}}
+@media (prefers-reduced-motion:reduce){#chara.talking #charaImg{animation:none;transform:none;transition:none}}
 /* タイトル画面中：全身表示。キャラは右寄せ・画面下部に接地（ロゴ・ボタンと重ならない） */
 /* タイトル画面・スプラッシュ中は立ち絵を出さない（キービジュアル title.png が主役。立ち絵が背景の家具に乗って見えるのを防ぐ） */
 #game:has(#screen.title:not([hidden])) #chara,#game:has(#screen.splash:not([hidden])) #chara{display:none}
@@ -677,8 +680,47 @@ const Voice = (()=>{
       badge.remove();
     }catch(e){}
   }
-  // 会話アニメーション：再生中だけ #chara に talking を付ける（さとこ・脇役どちらのボイスでも共通）
-  function talk(on){ try{ el.chara.classList.toggle('talking', !!on); }catch(e){} }
+  // 会話アニメーション：再生中だけ #chara に talking を付ける（さとこ・脇役どちらのボイスでも共通）。
+  // WebAudio の AnalyserNode で音量を取り、--talk（0〜1）で弾みの大きさを変える（口パク風）。
+  // Analyser が使えない／失敗したら従来の固定アニメーションにフォールバックし、再生自体は壊さない。
+  let actx=null, analyser=null, talkRaf=0, talkLevel=0;
+  const reducedMotion=()=>{ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+  function talk(on){
+    try{
+      el.chara.classList.toggle('talking', !!on);
+      if(!on){ el.chara.classList.remove('talkVol'); el.chara.style.removeProperty('--talk');
+        if(talkRaf) cancelAnimationFrame(talkRaf); talkRaf=0; talkLevel=0; }
+    }catch(e){}
+  }
+  // AudioContext を用意する。running にならない間は音声をグラフに通さない（無音化防止）。
+  function ensureCtx(){
+    try{
+      if(reducedMotion()) return false;
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return false;
+      if(!actx){ actx=new AC(); analyser=actx.createAnalyser(); analyser.fftSize=512; analyser.connect(actx.destination); }
+      if(actx.state==='suspended'){ const p=actx.resume(); if(p && p.catch) p.catch(()=>{}); }
+      return actx.state==='running';
+    }catch(e){ actx=null; analyser=null; return false; }
+  }
+  function talkLoop(a){
+    const buf=new Uint8Array(analyser.fftSize);
+    const step=()=>{
+      if(cur!==a) return;
+      try{
+        analyser.getByteTimeDomainData(buf);
+        let sum=0; for(let i=0;i<buf.length;i++){ const v=(buf[i]-128)/128; sum+=v*v; }
+        const rms=Math.sqrt(sum/buf.length);
+        const target=Math.min(1, rms*3.2);
+        // 立ち上がりは速く、収まりは少しゆっくりにして口パクらしくする
+        talkLevel += (target-talkLevel) * (target>talkLevel ? .65 : .3);
+        if(talkLevel<.02) talkLevel=0;
+        el.chara.style.setProperty('--talk', talkLevel.toFixed(3));
+      }catch(e){}
+      talkRaf=requestAnimationFrame(step);
+    };
+    step();
+  }
   function stop(){
     onEnd=null; talk(false);
     if(cur){ const a=cur; cur=null; try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} }
@@ -690,8 +732,16 @@ const Voice = (()=>{
     if(typeof url!=='string' || !url) return false;
     let a; try{ a=new Audio(url); }catch(e){ return false; }
     cur=a;
+    // 音量連動：Context が running のときだけグラフに通す。失敗したら通常再生＋固定アニメーション
+    let vol=false;
+    if(ensureCtx()){
+      try{ const src=actx.createMediaElementSource(a); src.connect(analyser); vol=true; }
+      catch(e){ vol=false; }
+    }
     const fin=()=>{ if(cur!==a) return; cur=null; talk(false); const f=onEnd; onEnd=null; if(f) f(); };
-    a.addEventListener('ended',fin); a.addEventListener('error',fin); a.addEventListener('playing',()=>{ if(cur===a) talk(true); });
+    a.addEventListener('ended',fin); a.addEventListener('error',fin);
+    a.addEventListener('playing',()=>{ if(cur!==a) return; talk(true);
+      if(vol && !reducedMotion()){ try{ el.chara.classList.add('talkVol'); talkLoop(a); }catch(e){} } });
     try{ const p=a.play(); if(p && p.catch) p.catch(fin); }catch(e){ fin(); }
     return true;
   }
@@ -854,10 +904,31 @@ function setEmote(face){
   el.emote.textContent=m; el.emote.classList.remove('on');
   if(m){ void el.emote.offsetWidth; el.emote.classList.add('on'); }
 }
+// 現在表示中の立ち絵キー。話者・衣装が変わるときは前の絵を同期的に（フェードなしで）消してから
+// 次の絵をデコードして表示する（前のシーンの絵が一瞬残るフラッシュ防止）
+let shownKey=null;
+function hideCharaInstant(){
+  const c=el.chara, prev=c.style.transition;
+  c.style.transition='none'; c.classList.remove('show'); void c.offsetWidth; c.style.transition=prev;
+  shownKey=null;
+}
+async function applyCharaImg(key, url, r){
+  // デコード完了まで表示しない（src 差し替え直後に旧画像が残るのを防ぐ）
+  try{ const im=new Image(); im.src=url; if(im.decode) await im.decode(); }catch(e){}
+  if(r!==faceReq) return false;
+  el.charaImg.src=url; el.charaImg.hidden=false; el.sil.hidden=true;
+  shownKey=key; el.chara.classList.add('show');
+  return true;
+}
 async function showChara(face, outfit){
   phoneClose();
   const r=++faceReq;
   const key = outfit || outfitLock;
+  // 表示先候補と違う絵が出ていたら、読み込みを待たずに即消す
+  const targets=(key && key!=='suit')
+    ? ['satoko_outfit_'+key, OUTFIT_FALLBACK[key]&&'satoko_outfit_'+OUTFIT_FALLBACK[key], 'satoko_'+face]
+    : ['satoko_'+face, 'satoko_outfit_suit'];
+  if(shownKey && !targets.includes(shownKey)) hideCharaInstant();
   el.chara.classList.toggle('miniskirt', key==='miniskirt');
   el.chara.classList.toggle('drunk', face==='drunk');
   if(key && key!=='suit'){
@@ -865,18 +936,19 @@ async function showChara(face, outfit){
     for(const k of [key, OUTFIT_FALLBACK[key]]){
       if(!k) continue;
       const ourl=await imgReady('satoko_outfit_'+k); if(r!==faceReq) return;
-      if(ourl){ el.charaImg.src=ourl; el.charaImg.hidden=false; el.sil.hidden=true; el.chara.classList.add('show'); setEmote(face); return; }
+      if(ourl){ if(await applyCharaImg('satoko_outfit_'+k, ourl, r)) setEmote(face); return; }
     }
   }
   setEmote(null);
   let url=await imgReady('satoko_'+face); if(r!==faceReq) return;
-  if(!url && key==='suit'){ url=await imgReady('satoko_outfit_suit'); if(r!==faceReq) return; }
-  if(url){ el.charaImg.src=url; el.charaImg.hidden=false; el.sil.hidden=true; }
+  let usedKey='satoko_'+face;
+  if(!url && key==='suit'){ url=await imgReady('satoko_outfit_suit'); if(r!==faceReq) return; usedKey='satoko_outfit_suit'; }
+  if(url){ await applyCharaImg(usedKey, url, r); }
   else { el.charaImg.hidden=true; el.sil.hidden=false; el.silFace.textContent=FACES[face][1];
-         el.silLabel.innerHTML=`さとこ（${FACES[face][0]}）<small>仮絵：satoko_${face}.webp</small>`; }
-  el.chara.classList.add('show');
+         el.silLabel.innerHTML=`さとこ（${FACES[face][0]}）<small>仮絵：satoko_${face}.webp</small>`;
+         shownKey=usedKey; el.chara.classList.add('show'); }
 }
-function hideCharaOnly(){ faceReq++; setEmote(null); el.chara.classList.remove('show','drunk'); }
+function hideCharaOnly(){ faceReq++; setEmote(null); shownKey=null; el.chara.classList.remove('show','drunk'); }
 function hideChara(){ hideCharaOnly(); phoneClose(); }
 // ---------- スマホUI（LINE風メッセージの場面） ----------
 // 立ち絵の代わりに、スマホの枠（さとこの丸アイコン＋名前＋チャット欄）を出す。
@@ -921,18 +993,22 @@ const SUB_INFO = {friend:{file:'sub_friend', name:'だいちゃん'}, senpai:{fi
 const SUB_NAMES = Object.values(SUB_INFO).map(i=>i.name);
 async function showSub(kind){
   phoneClose();
-  const r=++faceReq, info=SUB_INFO[kind]; el.chara.classList.remove('drunk','miniskirt'); setEmote(null);
+  const r=++faceReq, info=SUB_INFO[kind];
+  // さとこ（や別の脇役）の絵が残っていたら、読み込みを待たず同期的に消す
+  if(shownKey && shownKey!==info.file) hideCharaInstant();
+  el.chara.classList.remove('drunk','miniskirt'); setEmote(null);
   const url=await imgReady(info.file); if(r!==faceReq) return;
-  if(url){ el.charaImg.src=url; el.charaImg.hidden=false; el.sil.hidden=true; }
+  if(url){ await applyCharaImg(info.file, url, r); }
   else { el.charaImg.hidden=true; el.sil.hidden=false; el.silFace.textContent=kind==='friend'?'🙂':'😎';
-         el.silLabel.innerHTML=`${info.name}<small>仮絵：${info.file}.webp</small>`; }
-  el.chara.classList.add('show');
+         el.silLabel.innerHTML=`${info.name}<small>仮絵：${info.file}.webp</small>`;
+         shownKey=info.file; el.chara.classList.add('show'); }
 }
 function subSay(kind, raw){ showSub(kind); return say(SUB_INFO[kind].name, raw); }
 async function setBg(name){
   Voice.stop();   // 場面が変わったらボイスを止める
   const r=++bgReq, info=BG_INFO[name], sea=season(G?cal(G.turn).month:4);
   const url=await imgReady(name); if(r!==bgReq) return;
+  if(url){ try{ const im=new Image(); im.src=url; if(im.decode) await im.decode(); }catch(e){} if(r!==bgReq) return; }
   el.tint.style.background = info.outdoor ? SEASON_TINT[sea] : 'transparent';
   if(url){ el.bg.style.backgroundImage=`url("${url}")`; el.bgLabel.hidden=true; }
   else {
@@ -943,6 +1019,7 @@ async function setBg(name){
 async function showCG(name){
   Voice.stop();
   const url=await imgReady(name);
+  if(url){ try{ const im=new Image(); im.src=url; if(im.decode) await im.decode(); }catch(e){} }
   if(url){ el.cgImg.src=url; el.cgImg.hidden=false; el.cgPh.hidden=true; }
   else { el.cgImg.hidden=true; el.cgPh.hidden=false;
     el.cgPh.innerHTML=`<div class="big">♡</div><div>スチル（仮）<br>${esc(CG_LABEL[name])}</div><div class="fn">仮絵：${name}.webp</div><div class="tap">タップで次へ</div>`; }
@@ -3532,7 +3609,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=21;
+const APP_VER=22;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
