@@ -33,12 +33,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
   background:linear-gradient(rgba(30,12,48,0),rgba(30,12,48,.28) 35%,rgba(30,12,48,.55))}
 #bgLabel{position:absolute;left:2cqw;top:15cqh;font-size:2.5cqw;color:rgba(255,255,255,.85);background:rgba(0,0,0,.28);padding:.4cqh 1.6cqw;border-radius:2cqw}
 #tint{position:absolute;inset:0;pointer-events:none;transition:background .8s}
-/* 立ち絵（会話シーン）：腰〜太ももあたりまでのアップ見切れ構図（2026-12-11拡大：高さ97→124cqh＝約1.28倍、頭上端6→1cqh）。
+/* 立ち絵（会話シーン）：腰〜太ももあたりまでのアップ見切れ構図（2026-12-11拡大：高さ97→118cqh＝約1.22倍、頭上端はHUDに被らない6cqh）。
    ミニスカ＋黒タイツ（絵の高さの約55〜68%＝画面69〜85cqh）がメッセージウィンドウ上端（上から72cqh）の少し上まで見え、
    下半身はメッセージウィンドウの後ろへ沈める。窓の下の隙間（ツールバー周り）から脚が覗かないよう、窓の裏でフェードアウトさせる。
    脇役（だいちゃん/ゆういち）も同じ #chara を使うので同じフレーミングになる。 */
-#chara{position:absolute;left:0;right:0;top:calc(1cqh + env(safe-area-inset-top));height:124cqh;display:flex;justify-content:center;align-items:flex-start;isolation:isolate;
-  opacity:0;transform:translateY(1.5cqh);transition:opacity .3s,transform .3s;pointer-events:none;
+#chara{position:absolute;left:0;right:0;top:calc(6cqh + env(safe-area-inset-top));height:118cqh;display:flex;justify-content:center;align-items:flex-start;isolation:isolate;
+  opacity:0;transform:translateY(1.5cqh);transition:opacity .3s,transform .3s,top .3s,height .3s;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 68cqh,transparent 76cqh);mask-image:linear-gradient(#000 68cqh,transparent 76cqh)}
+/* ミニスカ＋黒タイツ衣装だけ少し引いて、黒タイツ（絵の55〜68%）が窓の上に見える構図にする */
+#chara.miniskirt{top:calc(4cqh + env(safe-area-inset-top));height:106cqh;
   -webkit-mask-image:linear-gradient(#000 66cqh,transparent 74cqh);mask-image:linear-gradient(#000 66cqh,transparent 74cqh)}
 #chara.show{opacity:1;transform:none}
 #charaImg{height:100%;max-width:none;object-fit:contain;object-position:top;display:block}
@@ -845,6 +848,7 @@ async function showChara(face, outfit){
   phoneClose();
   const r=++faceReq;
   const key = outfit || outfitLock;
+  el.chara.classList.toggle('miniskirt', key==='miniskirt');
   el.chara.classList.toggle('drunk', face==='drunk');
   if(key && key!=='suit'){
     // 季節衣装（spring/summer/autumn 等）が未生成の間は従来衣装へフォールバックする
@@ -907,7 +911,7 @@ const SUB_INFO = {friend:{file:'sub_friend', name:'だいちゃん'}, senpai:{fi
 const SUB_NAMES = Object.values(SUB_INFO).map(i=>i.name);
 async function showSub(kind){
   phoneClose();
-  const r=++faceReq, info=SUB_INFO[kind]; el.chara.classList.remove('drunk'); setEmote(null);
+  const r=++faceReq, info=SUB_INFO[kind]; el.chara.classList.remove('drunk','miniskirt'); setEmote(null);
   const url=await imgReady(info.file); if(r!==faceReq) return;
   if(url){ el.charaImg.src=url; el.charaImg.hidden=false; el.sil.hidden=true; }
   else { el.charaImg.hidden=true; el.sil.hidden=false; el.silFace.textContent=kind==='friend'?'🙂':'😎';
@@ -3308,7 +3312,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=18;
+const APP_VER=19;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
