@@ -2,7 +2,7 @@
 // - CACHE（アプリ用）：版ごとに名前が変わり、activate で旧版を削除する。index.html 等の本体用。
 // - VOICE_CACHE（ボイス用）：固定名。版が上がっても消さない（全892件の再ダウンロード防止）。
 // - MEDIA_CACHE（画像・BGM用）：固定名。stale-while-revalidate で同名上書きにも追随する。
-const CACHE = 'tokimeki-satoko-v22';
+const CACHE = 'tokimeki-satoko-v23';
 const VOICE_CACHE = 'tokimeki-voice-v1';
 const MEDIA_CACHE = 'tokimeki-media-v1';
 const KEEP = [CACHE, VOICE_CACHE, MEDIA_CACHE];

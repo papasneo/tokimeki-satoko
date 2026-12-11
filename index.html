@@ -2650,12 +2650,8 @@ async function rivalDuel(level){
   await S(level===1 ? '{nick}、勝負するの!? 見てるからね！' : 'ふたりとも、がんばって！ …{nick}、信じてるよ！','surprise');
   const i=await choose(['受けて立つ！','今回は見送る']);
   if(i===1){
-    await subSay('senpai','なんだ、つまんないな。…じゃ、さとこは俺が誘っとくぜ。');
-    await S('もう、ゆういちさんったら。…{nick}、また今度ね！','smile');
-    addTokimeki(CFG.DUEL_PASS_TOKI);
-    G.duels[G.turn]='pass';
-    if(G.tokimeki<CFG.RIVAL_TAKE_TOKI) G.rivalTake=G.turn;
-    hideChara(); return;
+    // 見送ろうとしても、ゆういちに煽られて強制的に勝負が始まる
+    await subSay('senpai','そんな事いって、さとこの前で恥をかきたくないからだろ？勝負だ！');
   }
   const won=await minigameYuichi(level);
   G.duels[G.turn]=won?'win':'lose';
@@ -3609,7 +3605,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=22;
+const APP_VER=23;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -3626,7 +3622,8 @@ function showUpdateBtn(){
   b.onclick=async()=>{ b.textContent='更新中…'; b.disabled=true;
     try{
       if('serviceWorker' in navigator){ const regs=await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r=>r.unregister())); }
-      if(window.caches){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }
+      // アプリ本体キャッシュだけ消す。ボイス・画像の専用キャッシュは残す（全892件の再ダウンロード防止）
+      if(window.caches){ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.startsWith('tokimeki-satoko-v')).map(k=>caches.delete(k))); }
     }catch(e){}
     location.reload();
   };
