@@ -1,4 +1,4 @@
-const CACHE = 'tokimeki-satoko-v15';
+const CACHE = 'tokimeki-satoko-v16';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
