@@ -650,15 +650,25 @@ const Voice = (()=>{
           await new Promise(res=>{ const t=setTimeout(res,4000); sw.addEventListener('controllerchange',()=>{ clearTimeout(t); res(); }); });
         }
       }catch(e){}
+      // キャッシュ済み（ボイス専用キャッシュ／移行前の旧キャッシュ含む）は取得をスキップする。
+      // 毎回全件を数え直す表示にならないよう、不足分だけをダウンロード対象にする。
+      let missing=urls;
+      try{
+        if(typeof caches!=='undefined'){
+          const checks=await Promise.all(urls.map(u=>caches.match(u,{ignoreSearch:true,ignoreVary:true}).then(h=>!!h).catch(()=>false)));
+          missing=urls.filter((u,idx)=>!checks[idx]);
+        }
+      }catch(e){}
+      if(!missing.length) return;
       let done=0, i=0;
       const badge=document.createElement('div');
       badge.id='voiceLoad';
       badge.style.cssText='position:absolute;left:2cqw;bottom:1.2cqh;z-index:30;pointer-events:none;font-size:2.6cqw;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)';
-      const show=()=>{ badge.textContent=`ボイス読み込み中 ${done}/${urls.length}`; };
+      const show=()=>{ badge.textContent=`ボイス読み込み中 ${done}/${missing.length}`; };
       show(); (el.game||document.body).appendChild(badge);
       const worker=async()=>{
-        while(i<urls.length){
-          const u=urls[i++];
+        while(i<missing.length){
+          const u=missing[i++];
           try{ const r=await fetch(u); if(r && r.ok) await r.arrayBuffer(); }catch(e){}
           done++; show();
         }
@@ -3522,7 +3532,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=20;
+const APP_VER=21;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
