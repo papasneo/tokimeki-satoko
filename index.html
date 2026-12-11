@@ -1195,19 +1195,19 @@ const SPOTS = {
     closeHigh:'{nick}と飲むの、ほんと楽しい！ またおつかれさま会しよ！',
     // 居酒屋の出来事はすべて「ベロベロさとこ」
     happen:[
-      {ask:[['drunk','あ〜、ちょっと酔ってきちゃったかも…。{nick}、わたし酔ってる〜？']], opts:[
+      {cg:'cg_drunk', ask:[['drunk','あ〜、ちょっと酔ってきちゃったかも…。{nick}、わたし酔ってる〜？']], opts:[
         {text:'ほんのり赤いよ、かわいい', t:3, r:[['blush','えっ、かわいいって…もう、{nick}ったら。えへへ〜。']]},
         {text:'お水をすすめる', stat:'sense', need:50,
           hi:{t:3, r:[['N','さっとお水を出すと、さとこはほっとした顔をした。'],['smile','気がつくね〜。ありがと、{nick}。']]},
           lo:{t:1, r:[['N','お水を頼んだけど、なかなか来ない…'],['drunk','大丈夫だよ〜！ まだまだ飲めるもん！']]}},
         {text:'もう一杯いっちゃう？', t:1, r:[['drunk','おっ、いいね〜！ じゃあ、もう一杯だけ〜！']]}]},
-      {ask:[['drunk','ねえねえ{nick}〜、ゲームの曲、口ずさんでいい〜？ ふふふ〜']], opts:[
+      {cg:'cg_drunk', ask:[['drunk','ねえねえ{nick}〜、ゲームの曲、口ずさんでいい〜？ ふふふ〜']], opts:[
         {text:'一緒に口ずさむ', t:3, r:[['drunk','わ〜い、デュエットだ〜！ …えへへ、楽しいね〜。']]},
         {text:'曲名を当てる', stat:'game', need:50,
           hi:{t:3, r:[['N','最初の2音で曲名を当てた。'],['drunk','せいか〜い！ {nick}、わかってる〜！']]},
           lo:{t:1, r:[['N','曲名がどうしても出てこない…'],['drunk','ふふふ〜、ヒントは…カエルが出てくるやつ〜！']]}},
         {text:'小声でね、と笑う', t:1, r:[['drunk','しー…だね。ふふっ。']]}]},
-      {ask:[['drunk','{nick}〜、もう一軒いこ〜！ …あれ、まっすぐ歩けない〜']], opts:[
+      {cg:'cg_drunk', ask:[['drunk','{nick}〜、もう一軒いこ〜！ …あれ、まっすぐ歩けない〜']], opts:[
         {text:'駅まで送る', t:3, r:[['N','ふらふらのさとこを、駅まで送った。'],['blush','…ありがと。{nick}、やさしいね。']]},
         {text:'しめのラーメンを提案', stat:'gourmet', need:55,
           hi:{t:3, r:[['N','近くの屋台で、しめの一杯。'],['drunk','しめのラーメン、天才じゃん〜！ しあわせ〜！']]},
@@ -2045,7 +2045,7 @@ const SEASON_EVENTS = {
           lo:{t:1, r:[['N','ビンゴの番号を読み上げまちがえた…'],['smile','あははっ、みんな笑ってたからオッケー！']]}},
         {text:'料理を取り分けて回る', t:2, r:[['smile','気がつくね〜！ わたしも手伝う！']]},
         {text:'さとこと乾杯の音頭をとる', t:3, r:[['smile','せーの、かんぱーい！ …ふふ、息ぴったり！']]}]},
-      {ask:[['drunk','ふふふ〜。{nick}〜、今年いちばん楽しかったこと、なに〜？']], opts:[
+      {cg:'cg_drunk', ask:[['drunk','ふふふ〜。{nick}〜、今年いちばん楽しかったこと、なに〜？']], opts:[
         {text:'さとことの思い出を話す', t:3, r:[['drunk','えへへ〜、わたしも〜。…{nick}といると、ぜんぶ楽しいんだもん〜']]},
         {text:'「さとこと過ごした時間、全部」って答える', stat:'sense', need:55,
           hi:{t:3, r:[['N','少し照れながら、正直に答えた。'],['drunk','えへへ〜、全部って…。{nick}、ずるい〜。わたしも全部だよ〜']]},
@@ -2439,6 +2439,7 @@ async function date(key, invited){
   for(const q of qs){
     if(q.mini){ total += await playAmusementMini(q); continue; }
     await playLines(q.ask);
+    if(q.cg && !G.cg[q.cg]){ G.cg[q.cg]=1; await cgScene(q.cg); }
     const o=q.opts[await chooseOpts(q.opts)];
     const res=resolveOpt(o);
     total+=await applyRes(res, pen);
@@ -2446,7 +2447,6 @@ async function date(key, invited){
   }
   if(key==='arcade' || key==='vr') total += await satokoDuel(key);
   if(key==='ramen' && total>=8 && !G.cg.cg_ramen_date){ G.cg.cg_ramen_date=1; await cgScene('cg_ramen_date'); }
-  if(key==='izakaya' && total>=7 && !G.cg.cg_drunk){ G.cg.cg_drunk=1; await cgScene('cg_drunk'); }
   if(bored) await S('{nick}、ここ最近よく来てるね！ …次はちがうところも行ってみたいな〜','pout');
   if(total>=9) await S('…今日、すっごく楽しかった。{nick}といると、時間があっという間だね。','blush');
   else if(G.stats[sp.stat]>=50) await S(sp.closeHigh,'smile');
@@ -2531,11 +2531,10 @@ async function seasonalEvent(key){
     if(sc.outfit) outfitLock=sc.outfit;
     if(sc.bg || sc.outfit) hideChara();
     await playLines(sc.ask);
+    if(sc.cg && !G.cg[sc.cg]){ G.cg[sc.cg]=1; await cgScene(sc.cg); }
     const o=sc.opts[await chooseOpts(sc.opts)];
     total+=await applyRes(resolveOpt(o));
   }
-  // 忘年会：ベロベロさとこのスチル（居酒屋デートでまだ見ていなければ）
-  if(key==='bonenkai' && !G.cg.cg_drunk){ G.cg.cg_drunk=1; await cgScene('cg_drunk'); }
   if(total>=CFG.SEASON_GREAT){ await playLines(ev.great); addTokimeki(CFG.SEASON_GREAT_TOKI); }
   await playLines(ev.outro);
   touchContact(); addFatigue(CFG.EVENT_FATIGUE);
@@ -3309,7 +3308,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=17;
+const APP_VER=18;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
