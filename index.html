@@ -463,7 +463,7 @@ const BG_INFO = {
 };
 // bg_campus は第1段階の背景。第2段階の職場設定では使わない。
 // bg_office / bg_aquarium は画像ファイルが無く、フォールバックのグラデーション表示になる。
-const CG_LABEL = {cg_aurora_confession:'オーロラの下の告白', cg_ramen_date:'ラーメンデート', cg_drunk:'ベロベロさとこ', cg_arcade_win:'ゲーセンで勝利',
+const CG_LABEL = {cg_aurora_confession:'オーロラの下の告白', cg_ramen_date:'ラーメンデート', cg_drunk_knit:'ベロベロさとこ', cg_arcade_win:'ゲーセンで勝利',
   cg_end_kouryaku:'ふたりの新しい挑戦', cg_end_gamer:'表彰台の上で', cg_end_ramen:'屋台の夢', cg_end_friend:'最高の相棒', cg_end_normal:'またね！', cg_end_true_sweet:'オーロラの下でふたり'};
 // 衣装バリエーション（satoko_outfit_*.png）。suit はまだ画像が無く、追加されれば自動で使われる。
 const OUTFITS = ['suit','jeans','knit','miniskirt','yukata','onepiece','winter','hoodie','spring','summer','autumn','onepiece_summer','onepiece_winter','hoodie_summer','hoodie_winter'];
@@ -1303,19 +1303,19 @@ const SPOTS = {
     closeHigh:'{nick}と飲むの、ほんと楽しい！ またおつかれさま会しよ！',
     // 居酒屋の出来事はすべて「ベロベロさとこ」
     happen:[
-      {cg:'cg_drunk', ask:[['drunk','あ〜、ちょっと酔ってきちゃったかも…。{nick}、わたし酔ってる〜？']], opts:[
+      {cg:'cg_drunk_knit', ask:[['drunk','あ〜、ちょっと酔ってきちゃったかも…。{nick}、わたし酔ってる〜？']], opts:[
         {text:'ほんのり赤いよ、かわいい', t:3, r:[['blush','えっ、かわいいって…もう、{nick}ったら。えへへ〜。']]},
         {text:'お水をすすめる', stat:'sense', need:50,
           hi:{t:3, r:[['N','さっとお水を出すと、さとこはほっとした顔をした。'],['smile','気がつくね〜。ありがと、{nick}。']]},
           lo:{t:1, r:[['N','お水を頼んだけど、なかなか来ない…'],['drunk','大丈夫だよ〜！ まだまだ飲めるもん！']]}},
         {text:'もう一杯いっちゃう？', t:1, r:[['drunk','おっ、いいね〜！ じゃあ、もう一杯だけ〜！']]}]},
-      {cg:'cg_drunk', ask:[['drunk','ねえねえ{nick}〜、ゲームの曲、口ずさんでいい〜？ ふふふ〜']], opts:[
+      {cg:'cg_drunk_knit', ask:[['drunk','ねえねえ{nick}〜、ゲームの曲、口ずさんでいい〜？ ふふふ〜']], opts:[
         {text:'一緒に口ずさむ', t:3, r:[['drunk','わ〜い、デュエットだ〜！ …えへへ、楽しいね〜。']]},
         {text:'曲名を当てる', stat:'game', need:50,
           hi:{t:3, r:[['N','最初の2音で曲名を当てた。'],['drunk','せいか〜い！ {nick}、わかってる〜！']]},
           lo:{t:1, r:[['N','曲名がどうしても出てこない…'],['drunk','ふふふ〜、ヒントは…カエルが出てくるやつ〜！']]}},
         {text:'小声でね、と笑う', t:1, r:[['drunk','しー…だね。ふふっ。']]}]},
-      {cg:'cg_drunk', ask:[['drunk','{nick}〜、もう一軒いこ〜！ …あれ、まっすぐ歩けない〜']], opts:[
+      {cg:'cg_drunk_knit', ask:[['drunk','{nick}〜、もう一軒いこ〜！ …あれ、まっすぐ歩けない〜']], opts:[
         {text:'駅まで送る', t:3, r:[['N','ふらふらのさとこを、駅まで送った。'],['blush','…ありがと。{nick}、やさしいね。']]},
         {text:'しめのラーメンを提案', stat:'gourmet', need:55,
           hi:{t:3, r:[['N','近くの屋台で、しめの一杯。'],['drunk','しめのラーメン、天才じゃん〜！ しあわせ〜！']]},
@@ -2153,7 +2153,7 @@ const SEASON_EVENTS = {
           lo:{t:1, r:[['N','ビンゴの番号を読み上げまちがえた…'],['smile','あははっ、みんな笑ってたからオッケー！']]}},
         {text:'料理を取り分けて回る', t:2, r:[['smile','気がつくね〜！ わたしも手伝う！']]},
         {text:'さとこと乾杯の音頭をとる', t:3, r:[['smile','せーの、かんぱーい！ …ふふ、息ぴったり！']]}]},
-      {cg:'cg_drunk', ask:[['drunk','ふふふ〜。{nick}〜、今年いちばん楽しかったこと、なに〜？']], opts:[
+      {cg:'cg_drunk_knit', ask:[['drunk','ふふふ〜。{nick}〜、今年いちばん楽しかったこと、なに〜？']], opts:[
         {text:'さとことの思い出を話す', t:3, r:[['drunk','えへへ〜、わたしも〜。…{nick}といると、ぜんぶ楽しいんだもん〜']]},
         {text:'「さとこと過ごした時間、全部」って答える', stat:'sense', need:55,
           hi:{t:3, r:[['N','少し照れながら、正直に答えた。'],['drunk','えへへ〜、全部って…。{nick}、ずるい〜。わたしも全部だよ〜']]},
@@ -3897,7 +3897,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=34;
+const APP_VER=35;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -3938,7 +3938,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 (function(){
   try{
     if(typeof Image==='undefined' || !document.body) return;
-    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
+    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk_knit.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
         heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
