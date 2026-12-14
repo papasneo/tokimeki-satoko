@@ -1002,7 +1002,7 @@ function dateOutfit(sp){
   const sea = season(cal(Math.min(G.turn,CFG.TURNS-1)).month);
   if(sp.outfit==='onepiece') return sea==='summer' ? 'onepiece_summer' : sea==='winter' ? 'onepiece_winter' : 'onepiece';
   if(sp.outfit==='hoodie')   return sea==='summer' ? 'hoodie_summer'   : sea==='winter' ? 'hoodie_winter'   : 'hoodie';
-  if(sp.outfit==='winter' || sp.outfit==='yukata' || sp.outfit==='miniskirt') return sp.outfit;
+  if(sp.outfit==='winter' || sp.outfit==='yukata' || sp.outfit==='miniskirt' || sp.outfit==='hiking') return sp.outfit;
   return sea;   // jeans / knit 系スポットは季節の私服（spring/summer/autumn/winter）
 }
 // 脇役：だいちゃん（情報通の友だち）／ゆういち（ライバルの先輩）
@@ -1797,7 +1797,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','プランが壮大すぎて、笑われてしまった。'],['smile','あははっ、夢は大きく、だね！']]} },
         {text:'うなずく', t:1, r:[['smile','ふふ、楽しみだなあ。']]}]},
     ]},
-  hiking:{name:'ハイキング', bg:'bg_hiking', stat:'tairyoku', outfit:'hoodie', unlock:15, best:'sporty', good:['casual','street'],
+  hiking:{name:'ハイキング', bg:'bg_hiking', stat:'tairyoku', outfit:'hiking', unlock:15, best:'sporty', good:['casual','street'],
     intro:[['smile','空気がおいしい〜！ 今日は山登りだよ！']],
     accept:['ハイキング!? 行く！ 運動靴、準備しとくね！','いいね！ 自然の中を歩くの、大好き！'],
     invite:'ねえ{nick}、今度の週末ハイキング行かない？ 景色のいい山道があるんだって！',
@@ -3169,6 +3169,20 @@ window.addEventListener('pageshow', e => { if(e.persisted && MG_PRELOAD_STARTED 
   mgIsolateRecords();
   for(const kind in MG_FRAMES){ try{ MG_FRAMES[kind].src = MG_EMBED_URL[kind]; }catch(err){} }
 } });
+// 対戦していない間に別タブ／別アプリへ移ったら本物の記録を戻す
+// （ときめきを開いたまま本物を開いても「記録が消えた」ように見えないように）。
+// 戻ってきたら再隔離してフレームを読み直す。対戦中は触らない。
+let MG_DUEL_ACTIVE = false;
+document.addEventListener('visibilitychange', () => {
+  if(MG_DUEL_ACTIVE || !MG_PRELOAD_STARTED) return;
+  if(document.hidden && MG_ISO){
+    for(const kind in MG_FRAMES){ try{ MG_FRAMES[kind].src = 'about:blank'; }catch(err){} }
+    mgRestoreRecords();
+  } else if(!document.hidden && !MG_ISO){
+    mgIsolateRecords();
+    for(const kind in MG_FRAMES){ try{ MG_FRAMES[kind].src = MG_EMBED_URL[kind]; }catch(err){} }
+  }
+});
 // 対戦までに裏で先読みしておく非表示iframe（読み込み待ちを対戦時に持ち込まない）
 // フレームは #mgame 内に置き、preload中は透明・操作不可。表示切替はCSSのみ（DOM移動は再読み込みになるため禁止）
 const MG_FRAMES = {};
@@ -3195,8 +3209,9 @@ function mgPreload(){
 async function mgEmbed(kind, opt){
   if(typeof window !== 'undefined' && window.__SIM) return mgPlay(kind, { ...opt, target: opt.simTarget || opt.target });
   Sound.duckBGM(true);   // ロード画面中からときめきBGMを止め、本物の音楽だけにする
+  MG_DUEL_ACTIVE = true;
   try{ return await mgEmbedInner(kind, opt); }
-  finally{ Sound.duckBGM(false); }
+  finally{ MG_DUEL_ACTIVE = false; Sound.duckBGM(false); }
 }
 async function mgEmbedInner(kind, opt){
   mgIsolateRecords();
@@ -3842,7 +3857,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=27;
+const APP_VER=28;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -3883,7 +3898,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 (function(){
   try{
     if(typeof Image==='undefined' || !document.body) return;
-    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
+    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
         heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
