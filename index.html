@@ -518,7 +518,7 @@ async function imgReady(base){ return (base in imgUrl) ? imgUrl[base] : await re
 // 任意のファイル名を使いたいときはここに書く（例: 'bgm_title':'audio/my_song.mp3'）
 const AUDIO_FILES = {};
 const Sound = (() => {
-  let ctx=null, master, bgmBus, seBus, seq=null, cur=null, want=null, fileAudio=null, bgmReq=0;
+  let ctx=null, master, bgmBus, seBus, seq=null, cur=null, want=null, fileAudio=null, bgmReq=0, bgmMuted=false;
   const probeCache = {}, seFiles = {};
   const NOTE = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
   const parse = s => s.split(/\s+/).filter(t=>t && t!=='|').map(t=>{ const [n,d]=t.split(':'); if(n==='R') return {m:null,d:+d}; const m=n.match(/^([A-G])(#?)(\d)$/); return {m:12*(+m[3]+1)+NOTE[m[1]]+(m[2]?1:0), d:+d}; });
@@ -612,6 +612,7 @@ const Sound = (() => {
     },
     async playBGM(name){
       want=name;
+      if(bgmMuted) return;   // ミニゲーム中はときめきBGMを止める（wantだけ覚えて終了後に復帰）
       if(!settings.bgm || !ctx){ stopAll(); cur=null; return; }
       if(cur===name) return;
       const r=++bgmReq; stopAll(); cur=name;
@@ -621,6 +622,8 @@ const Sound = (() => {
       else startSynth(name);
     },
     stopBGM(){ want=null; cur=null; bgmReq++; stopAll(); },
+    duckBGM(on){ if(on){ bgmMuted=true; cur=null; bgmReq++; stopAll(); }
+      else { bgmMuted=false; if(want) this.playBGM(want); } },
     refresh(){ const w=want; cur=null; if(w) this.playBGM(w); else stopAll(); },
     se(name){
       if(!settings.se || !ctx) return;
@@ -3123,10 +3126,49 @@ async function mgPlay(kind, opt){
   });
 }
 
-// 本物ゲームのiframe埋め込み対戦（同一オリジン）。30秒で強制終了してスコア判定。
+// 本物ゲームのiframe埋め込み対戦（同一オリジン）。45秒で強制終了してスコア判定。
 // 読み込めない・開始できない場合は内蔵ミニゲーム mgPlay にフォールバックする。
 const MG_EMBED_URL = { flap:'https://papasneo.github.io/patapata-satoko/',
                        rhythm:'https://papasneo.github.io/satoko-neon-live/game.html' };
+const MG_DUR = 45000;   // 対戦時間（45秒）
+// 本物ゲームのセーブキー（同一オリジンでlocalStorage共有のため、対戦中は記録なし初期状態にする）
+const MG_SAVE_KEYS = { flap:['patapata_satoko_v1'], rhythm:['satoko_neon_live_v2'] };
+const MG_BACKUP_KEY = 'tsm_mg_backup_v1';   // 退避した本物の記録（異常終了時は次回起動時に復元）
+let MG_ISO = null;   // 隔離中は {kind:{key:元の値 or null}} を保持
+function mgIsolateRecords(){
+  if(MG_ISO) return;
+  const data = {};
+  try{
+    for(const kind in MG_SAVE_KEYS){ data[kind] = {};
+      for(const k of MG_SAVE_KEYS[kind]) data[kind][k] = localStorage.getItem(k); }
+    localStorage.setItem(MG_BACKUP_KEY, JSON.stringify(data));   // 先に退避を保存してから消す
+    for(const kind in MG_SAVE_KEYS) for(const k of MG_SAVE_KEYS[kind]) localStorage.removeItem(k);
+  }catch(e){}
+  MG_ISO = data;
+}
+function mgRestoreRecords(){
+  let data = MG_ISO;
+  if(!data){ try{ const v = localStorage.getItem(MG_BACKUP_KEY); if(v) data = JSON.parse(v); }catch(e){} }
+  if(!data) return;
+  try{
+    for(const kind in MG_SAVE_KEYS) for(const k of MG_SAVE_KEYS[kind]){
+      const v = data[kind] ? data[kind][k] : null;
+      if(v === null || v === undefined) localStorage.removeItem(k);
+      else localStorage.setItem(k, v);
+    }
+    localStorage.removeItem(MG_BACKUP_KEY);
+  }catch(e){}
+  MG_ISO = null;
+}
+// 起動時：前回異常終了で退避が残っていたら本物の記録を復元する
+try{ if(localStorage.getItem(MG_BACKUP_KEY)) mgRestoreRecords(); }catch(e){}
+// ページ離脱時も復元する（bfcache復帰時は再隔離してフレームを読み直す）
+let MG_PRELOAD_STARTED = false;
+window.addEventListener('pagehide', () => { if(MG_ISO) mgRestoreRecords(); });
+window.addEventListener('pageshow', e => { if(e.persisted && MG_PRELOAD_STARTED && !MG_ISO){
+  mgIsolateRecords();
+  for(const kind in MG_FRAMES){ try{ MG_FRAMES[kind].src = MG_EMBED_URL[kind]; }catch(err){} }
+} });
 // 対戦までに裏で先読みしておく非表示iframe（読み込み待ちを対戦時に持ち込まない）
 // フレームは #mgame 内に置き、preload中は透明・操作不可。表示切替はCSSのみ（DOM移動は再読み込みになるため禁止）
 const MG_FRAMES = {};
@@ -3143,6 +3185,8 @@ function mgEnsureFrame(kind){
 }
 function mgPreload(){
   if(typeof window !== 'undefined' && window.__SIM) return;
+  MG_PRELOAD_STARTED = true;
+  mgIsolateRecords();   // 事前読み込みの段階で記録なし状態を用意する
   const box = $('#mgame');
   if(box.hidden){ box.hidden = false; box.classList.add('preload'); }
   mgEnsureFrame('flap');
@@ -3150,6 +3194,12 @@ function mgPreload(){
 }
 async function mgEmbed(kind, opt){
   if(typeof window !== 'undefined' && window.__SIM) return mgPlay(kind, { ...opt, target: opt.simTarget || opt.target });
+  Sound.duckBGM(true);   // ロード画面中からときめきBGMを止め、本物の音楽だけにする
+  try{ return await mgEmbedInner(kind, opt); }
+  finally{ Sound.duckBGM(false); }
+}
+async function mgEmbedInner(kind, opt){
+  mgIsolateRecords();
   const id = RUN.id, box = $('#mgame'), mult = mgMult();
   hideChara(); msgHide();
   box.classList.remove('preload');
@@ -3200,10 +3250,23 @@ async function mgEmbed(kind, opt){
   const readScore = () => kind === 'flap'
     ? Math.round(num('#rKm') + num('#rCoin') * 2)
     : Math.round(num('#rScore'));
+  // 結果画面・ポーズ画面からタイトル等へ戻れないよう、同一オリジンDOMへCSSを注入して隠す
+  // （終了操作に必要なボタンは非表示のままプログラムから強制クリックする）
+  const lockCss = kind === 'flap'
+    ? '#result button,#rkNameRow,#bQuit,#bQuitRes{display:none!important}'
+    : '#result button,#failOv button,#pRetryBtn,#quitBtn{display:none!important}';
+  const lockButtons = () => { const d = doc(); if(!d || !d.head) return;
+    if(d.getElementById('tsmMgLock')) return;
+    const st = d.createElement('style'); st.id = 'tsmMgLock'; st.textContent = lockCss;
+    d.head.appendChild(st); };
+  const clickForce = sel => { try{ const el = doc() && doc().querySelector(sel);
+      if(el){ el.click(); return true; } }catch(e){} return false; };
   const quitToResult = () => { clickIn('#pauseBtn');
-    setTimeout(() => clickIn(kind === 'flap' ? '#bQuit' : '#quitBtn'), 400); };
+    setTimeout(() => clickForce(kind === 'flap' ? '#bQuitRes' : '#quitBtn'), 400); };
   const cleanup = () => { overlay.remove(); frame.classList.remove('on');
-    // 次回対戦用に裏でリセット読み込み（タイトル状態に戻す）
+    // 本物の記録を復元してから、次回対戦用に再隔離＋裏でリセット読み込み（記録なし初期状態）
+    try{ frame.src = 'about:blank'; }catch(e){}
+    mgRestoreRecords(); mgIsolateRecords();
     try{ frame.src = MG_EMBED_URL[kind]; }catch(e){}
     box.classList.add('preload'); };
   const result = await new Promise(resolve => {
@@ -3222,6 +3285,7 @@ async function mgEmbed(kind, opt){
         userTapAt = Date.now(); });
     const timer = setInterval(() => {
       if(RUN.id !== id){ fallback(); return; }
+      lockButtons();
       const now = Date.now();
       if(phase === 'loading'){
         if(!loadedAt && isLoaded()) loadedAt = now;
@@ -3236,26 +3300,25 @@ async function mgEmbed(kind, opt){
         else if(userTapAt && now - userTapAt > 2500) beginPlay(userTapAt + 800);
         else if(!loadedAt && now - t0 > 30000) fallback();
       } else if(phase === 'playing'){
-        const left = 30000 - (now - playAt);
-        barEl.style.width = Math.max(0, left / 300) + '%';
+        const left = MG_DUR - (now - playAt);
+        barEl.style.width = Math.max(0, left / (MG_DUR / 100)) + '%';
         if(isResult()){ phase = 'ending'; endAt = now; }
         else if(left <= 0){ phase = 'ending'; endAt = now; quitToResult(); }
       } else if(phase === 'ending'){
         const sc = readScore();
         if(isResult() && (sc > 0 || now - endAt > 2500))
-          finish(sc > 0 ? sc : opt.target, now - playAt >= 29000);
+          finish(sc > 0 ? sc : opt.target, now - playAt >= MG_DUR - 1000);
         else if(now - endAt > 4000)
-          finish(sc > 0 ? sc : opt.target, now - playAt >= 29000);
+          finish(sc > 0 ? sc : opt.target, now - playAt >= MG_DUR - 1000);
       }
     }, 200);
   });
-  guard(id);
-  if(!result){ cleanup(); box.classList.remove('preload');
+  if(!result){ cleanup(); box.classList.remove('preload'); guard(id);
     const r = await mgPlay(kind, { ...opt, target: opt.simTarget || opt.target });
     mgPreload(); return r; }
   const score = Math.round(result.base * mult), won = score >= opt.target;
   Sound.se(won ? 'mgPerfect' : 'mgMiss'); mgVibrate(won ? [40, 60, 40] : 60);
-  cleanup(); box.classList.remove('preload');
+  cleanup(); box.classList.remove('preload'); guard(id);
   const resEl = document.createElement('div');
   resEl.innerHTML = `<div class="mgResult"><div class="mgCenter" style="position:static">
     <div class="mgTitle">${won ? 'WIN!' : 'LOSE…'}</div>
@@ -3270,20 +3333,20 @@ async function mgEmbed(kind, opt){
            hearts: 0, hits: result.survived ? 0 : 1 };
 }
 
-// ゆういちとの対決。level1：ぱたぱた30秒／level2：フィーバー30秒（本物iframe埋め込み）
+// ゆういちとの対決。level1：ぱたぱた45秒／level2：フィーバー45秒（本物iframe埋め込み）
 async function minigameYuichi(level){
   const id = RUN.id;
   if(level === 1){
-    const r = await mgEmbed('flap', { opponent: 'senpai', target: 1400, simTarget: 1000,
+    const r = await mgEmbed('flap', { opponent: 'senpai', target: 2000, simTarget: 1000,
       title: 'ゆういちとの対戦',
-      howto: '長押しで上昇、離すと下降。30秒でどこまで飛べるか勝負！' });
+      howto: '長押しで上昇、離すと下降。45秒でどこまで飛べるか勝負！' });
     guard(id);
-    if(r.won && r.hits === 0) addTokimeki(1);   // 30秒生き残って圧勝ボーナス
+    if(r.won && r.hits === 0) addTokimeki(1);   // 45秒生き残って圧勝ボーナス
     return r.won;
   }
-  const res = await mgEmbed('rhythm', { opponent: 'senpai', target: 150000, simTarget: 1300,
+  const res = await mgEmbed('rhythm', { opponent: 'senpai', target: 220000, simTarget: 1300,
     title: 'ゆういちとの対戦',
-    howto: 'SATOKO FEVERで30秒勝負！' });
+    howto: 'SATOKO FEVERで45秒勝負！' });
   guard(id);
   return res.won;
 }
@@ -3293,14 +3356,14 @@ async function satokoDuel(key){
   let r;
   if(key === 'arcade'){
     await S('ねえ{nick}、音ゲー対戦しよ！ 負けないからね！', 'smile');
-    r = await mgEmbed('rhythm', { opponent: 'satoko', target: 120000, simTarget: 1150,
+    r = await mgEmbed('rhythm', { opponent: 'satoko', target: 175000, simTarget: 1150,
       title: 'さとこと音ゲー対戦',
-      howto: 'SATOKO FEVERで30秒勝負！' });
+      howto: 'SATOKO FEVERで45秒勝負！' });
   } else {
     await S('VRフライト対戦、やろ！ {nick}に負けないよ！', 'smile');
-    r = await mgEmbed('flap', { opponent: 'satoko', target: 1100, simTarget: 850,
+    r = await mgEmbed('flap', { opponent: 'satoko', target: 1600, simTarget: 850,
       title: 'さとことVRフライト対戦',
-      howto: '長押しで上昇、離すと下降。30秒でどこまで飛べるか勝負！' });
+      howto: '長押しで上昇、離すと下降。45秒でどこまで飛べるか勝負！' });
   }
   guard(id);
   outfitLock = prevOutfit;
@@ -3779,7 +3842,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=26;
+const APP_VER=27;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
