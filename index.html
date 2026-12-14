@@ -211,6 +211,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 #mgame .mgTap{margin-top:1.6cqh;font-size:4.4cqw;font-weight:bold;color:#7ff6ff;animation:mgBlink 1.1s infinite}
 @keyframes mgBlink{0%,100%{opacity:1}50%{opacity:.35}}
 #mgame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#160a2e}
+#mgame.preload{background:transparent;pointer-events:none}
+#mgame iframe.mgPre{opacity:0;pointer-events:none;z-index:1}
+#mgame iframe.mgPre.on{opacity:1;pointer-events:auto;z-index:2}
 #mgame .mgLoad{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;background:radial-gradient(120% 90% at 50% 30%,#3b1163,#0a0418 75%);text-align:center;padding:0 8cqw}
 #mgame .mgLoad .heart{font-size:14cqw;color:#ff5fa2;animation:mgHeart .9s ease-in-out infinite;text-shadow:0 0 4cqw rgba(255,95,162,.8)}
 @keyframes mgHeart{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}45%{transform:scale(1.05)}60%{transform:scale(1.14)}}
@@ -2192,6 +2195,7 @@ const SEASON_EVENTS = {
 function checkpoint(){ CP=clone(G); LS.set(KEY.auto, {...CP, savedAt:Date.now()}); }
 
 async function mainFlow(){
+  mgPreload();
   el.hud.hidden=false; el.toolbar.hidden=false; updateHUD();
   if(G.phase==='prologue'){ checkpoint(); await prologue(); G.phase='weekday'; }
   while(G.turn<CFG.TURNS){
@@ -2238,8 +2242,23 @@ async function weekday(){
 }
 
 // 平日のはじめの「週替わり枠」：対決 > LINEメッセージ > 小イベント（何も起きないターンもある）
+async function introEvent(){
+  G.introDone=true;
+  hideChara(); setBg('bg_office'); outfitLock='suit';
+  await N('翌週。部署の先輩たちに、改めて挨拶することになった。');
+  await subSay('friend','はじめまして！ だいちゃんだ。困ったことがあったら、なんでも聞いてくれよ。');
+  await subSay('friend','あと、駅裏のラーメン屋の情報なら任せてくれ。さとこもよく行く店だぜ。');
+  hideChara();
+  await subSay('senpai','…ゆういちだ。となりの部署の先輩な。はじめまして。');
+  await subSay('senpai','さとことはゲーセン仲間だ。ゲームの腕なら、俺に勝てるやつはそういないけどな。');
+  hideChara();
+  await S('{nick}、ふたりともいい人だよ！ これからよろしくね！','smile');
+  hideChara();
+}
 async function weeklySlot(){
   if(G.turn===0) return;
+  if(G.turn===1 && !G.introDone) return introEvent();
+  if(G.turn>1) G.introDone=true;
   const lv=CFG.DUELS[G.turn];
   if(lv && !G.duels[G.turn]) return rivalDuel(lv);
   const r=Math.random();
@@ -2282,7 +2301,11 @@ async function doCommand(key){
   let ei=Math.floor(Math.random()*c.events.length);
   if(c.events.length>1 && ei===G.evLast[key]) ei=(ei+1+Math.floor(Math.random()*(c.events.length-1)))%c.events.length;
   G.evLast[key]=ei;
-  const ev=c.events[ei];
+  let ev=c.events[ei];
+  if(!G.introDone && ev.l.some(l=>l[0]==='@friend'||l[0]==='@senpai')){
+    const alt=c.events.find(e=>!e.l.some(l=>l[0]==='@friend'||l[0]==='@senpai'));
+    if(alt) ev=alt;
+  }
   if(key==='rest'){
     Sound.playBGM('night');
     addFatigue(-CFG.REST_RECOVER); floatText('疲れ回復！');
@@ -3104,23 +3127,59 @@ async function mgPlay(kind, opt){
 // 読み込めない・開始できない場合は内蔵ミニゲーム mgPlay にフォールバックする。
 const MG_EMBED_URL = { flap:'https://papasneo.github.io/patapata-satoko/',
                        rhythm:'https://papasneo.github.io/satoko-neon-live/game.html' };
+// 対戦までに裏で先読みしておく非表示iframe（読み込み待ちを対戦時に持ち込まない）
+// フレームは #mgame 内に置き、preload中は透明・操作不可。表示切替はCSSのみ（DOM移動は再読み込みになるため禁止）
+const MG_FRAMES = {};
+function mgEnsureFrame(kind){
+  const box = $('#mgame');
+  let f = MG_FRAMES[kind];
+  if(f && f.isConnected) return f;
+  f = document.createElement('iframe');
+  f.className = 'mgPre'; f.allow = 'autoplay'; f.title = kind;
+  f.src = MG_EMBED_URL[kind];
+  box.appendChild(f);
+  MG_FRAMES[kind] = f;
+  return f;
+}
+function mgPreload(){
+  if(typeof window !== 'undefined' && window.__SIM) return;
+  const box = $('#mgame');
+  if(box.hidden){ box.hidden = false; box.classList.add('preload'); }
+  mgEnsureFrame('flap');
+  setTimeout(() => mgEnsureFrame('rhythm'), 3000);
+}
 async function mgEmbed(kind, opt){
   if(typeof window !== 'undefined' && window.__SIM) return mgPlay(kind, { ...opt, target: opt.simTarget || opt.target });
   const id = RUN.id, box = $('#mgame'), mult = mgMult();
   hideChara(); msgHide();
-  box.innerHTML = `<iframe id="mgFrame" src="${MG_EMBED_URL[kind]}" allow="autoplay"></iframe>
-    <div class="mgTimeBar" id="mgTimeBar" hidden></div>
+  box.classList.remove('preload');
+  box.hidden = false;
+  const frame = mgEnsureFrame(kind);
+  frame.classList.add('on');
+  try{ frame.contentWindow.dispatchEvent(new Event('resize')); }catch(e){}
+  const overlay = document.createElement('div');
+  overlay.innerHTML = `<div class="mgTimeBar" id="mgTimeBar" hidden></div>
     <div class="mgLoad" id="mgLoad"><div class="mgTitle">${esc(opt.title)}</div>
       <div class="heart">♥</div>
       <div class="mgLoadBar"><i></i></div>
-      <div class="mgLoadNote" id="mgLoadNote">本物ゲームを読み込み中…<br>初回は読み込みに時間がかかります</div>
+      <div class="mgLoadNote" id="mgLoadNote">本物ゲームを読み込み中…</div>
       <div class="mgTap" id="mgStartTap" hidden>タップでスタート</div></div>`;
-  box.hidden = false;
-  const frame = $('#mgFrame'), loadEl = $('#mgLoad'), noteEl = $('#mgLoadNote'),
-        tapEl = $('#mgStartTap'), barEl = $('#mgTimeBar');
+  box.appendChild(overlay);
+  const loadEl = overlay.querySelector('#mgLoad'), noteEl = overlay.querySelector('#mgLoadNote'),
+        tapEl = overlay.querySelector('#mgStartTap'), barEl = overlay.querySelector('#mgTimeBar');
   const ev = expr => { try{ return frame.contentWindow.eval(expr); }catch(e){ return undefined; } };
-  const clickIn = sel => { try{ const el = frame.contentDocument.querySelector(sel);
-    if(el && el.offsetParent !== null){ el.click(); return true; } }catch(e){} return false; };
+  // 開始ボタンは position:fixed のことが多く offsetParent が null になるため、表示判定は computed style と矩形で行う
+  const clickIn = sel => { try{
+      const el = frame.contentDocument.querySelector(sel);
+      if(!el) return false;
+      const cs = frame.contentWindow.getComputedStyle(el), r = el.getBoundingClientRect();
+      if(cs.display === 'none' || cs.visibility === 'hidden' || r.width === 0 || r.height === 0) return false;
+      const opts = { bubbles:true, cancelable:true, view:frame.contentWindow };
+      el.dispatchEvent(new frame.contentWindow.PointerEvent('pointerdown', opts));
+      el.dispatchEvent(new frame.contentWindow.PointerEvent('pointerup', opts));
+      el.click();
+      return true;
+    }catch(e){ return false; } };
   const tryStart = () => {
     if(kind === 'flap'){ clickIn('#firstSkip'); if(clickIn('#warpList button')) return;
       clickIn('#bFree'); }
@@ -3131,6 +3190,10 @@ async function mgEmbed(kind, opt){
       return Math.round(d + c * 2); }
     return Math.round(ev('G?G.dispScore:0') || ev('typeof total==="function"?total():0') || 0);
   };
+  const cleanup = () => { overlay.remove(); frame.classList.remove('on');
+    // 次回対戦用に裏でリセット読み込み（タイトル状態に戻す）
+    try{ frame.src = MG_EMBED_URL[kind]; }catch(e){}
+    box.classList.add('preload'); };
   const result = await new Promise(resolve => {
     let phase = 'loading', playAt = 0, loadedAt = 0, lastClick = 0, done = false;
     const t0 = Date.now();
@@ -3143,9 +3206,9 @@ async function mgEmbed(kind, opt){
       const now = Date.now(), st = ev('typeof state!=="undefined"?state:undefined');
       if(phase === 'loading'){
         if(st !== undefined && !loadedAt) loadedAt = now;
-        if(loadedAt && now - lastClick > 1000){ lastClick = now; tryStart(); }
-        if(loadedAt && now - loadedAt > 3000) tapEl.hidden = false;
-        if(loadedAt && now - loadedAt > 9000){ loadEl.style.pointerEvents = 'none';
+        if(loadedAt && now - lastClick > 800){ lastClick = now; tryStart(); }
+        if(loadedAt && now - loadedAt > 2000) tapEl.hidden = false;
+        if(loadedAt && now - loadedAt > 7000){ loadEl.style.pointerEvents = 'none';
           loadEl.style.background = 'linear-gradient(rgba(10,4,24,.75),transparent 40%)';
           loadEl.style.justifyContent = 'flex-start'; loadEl.style.paddingTop = '6cqh';
           noteEl.innerHTML = '画面をタップしてスタートしてね'; }
@@ -3162,17 +3225,22 @@ async function mgEmbed(kind, opt){
     }, 200);
   });
   guard(id);
-  if(!result){ box.hidden = true; box.innerHTML = ''; return mgPlay(kind, { ...opt, target: opt.simTarget || opt.target }); }
+  if(!result){ cleanup(); box.classList.remove('preload');
+    const r = await mgPlay(kind, { ...opt, target: opt.simTarget || opt.target });
+    mgPreload(); return r; }
   const score = Math.round(result.base * mult), won = score >= opt.target;
   Sound.se(won ? 'mgPerfect' : 'mgMiss'); mgVibrate(won ? [40, 60, 40] : 60);
-  box.innerHTML = `<div class="mgResult"><div class="mgCenter" style="position:static">
+  cleanup(); box.classList.remove('preload');
+  const resEl = document.createElement('div');
+  resEl.innerHTML = `<div class="mgResult"><div class="mgCenter" style="position:static">
     <div class="mgTitle">${won ? 'WIN!' : 'LOSE…'}</div>
     <div class="mgScore">素点 ${result.base.toLocaleString()} × ゲーム力倍率 ${mult.toFixed(2)}<br>
     = <b>${score.toLocaleString()}</b> 点（目標 ${opt.target.toLocaleString()}）</div>
     <div class="mgTap">タップで進む</div></div></div>`;
+  box.appendChild(resEl);
   await new Promise(res => { const t = setTimeout(res, 4000);
     box.addEventListener('pointerdown', () => { clearTimeout(t); res(); }, { once:true }); });
-  box.hidden = true; box.innerHTML = '';
+  resEl.remove(); box.classList.add('preload');
   return { won, score, base: result.base, mult, target: opt.target,
            hearts: 0, hits: result.survived ? 0 : 1 };
 }
@@ -3686,7 +3754,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=24;
+const APP_VER=25;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
