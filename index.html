@@ -2518,16 +2518,14 @@ const STYLE_REACT = {
         ['blush','えっ、{nick}、今日ほんとに素敵なんだけど！ …ちょっとドキッとしちゃった。']],
   good:[['smile','今日の服、いい感じだね！ 似合ってるよ〜。'],
         ['smile','あ、その服いいね！ 今日、楽しみだなあ！']],
-  miss:[['normal','今日の服、ちょっと意外だったかも…？ でも{nick}らしくていいよ！'],
-        ['pout','もう、その服で来ちゃったの？ …ふふっ、まあいっか！'],
-        ['smile','あははっ、{nick}、気合いの入れどころが違うよ〜！ でも楽しも！']],
+  miss:[['normal','その服、今日の場所にはちょっと違うかも？ …でも{nick}らしくていいよ！'],
+        ['pout','もう、その服はここにはちょっと違うかも〜？ …ふふっ、まあいっか！'],
+        ['smile','あははっ、{nick}、その服は今日の場所にはちょっと違うかも？ でも楽しも！']],
 };
 // 到着後のさとこの反応。best＝ときめき+3／good＝+1／外れ＝+0（軽いツッコミ）。戻り値は評価（0〜2）
 async function styleReaction(sp, style){
   const r=rateStyle(sp,style);
-  let l;
-  if(r===0 && style==='knit' && [6,7,8].includes(cal(Math.min(G.turn,CFG.TURNS-1)).month)) l=['smile','サマーニットかぁ、涼しげでいいね！ …でも今日の場所には、ちょっと違ったかも？'];
-  else l=pick(r===2?STYLE_REACT.best:r===1?STYLE_REACT.good:STYLE_REACT.miss);
+  const l=pick(r===2?STYLE_REACT.best:r===1?STYLE_REACT.good:STYLE_REACT.miss);
   await S(l[1], l[0]);
   if(r===2) addTokimeki(2); else if(r===1) addTokimeki(1);
   return r;
@@ -3891,7 +3889,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=30;
+const APP_VER=31;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
