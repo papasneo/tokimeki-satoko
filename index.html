@@ -463,8 +463,15 @@ const BG_INFO = {
 };
 // bg_campus は第1段階の背景。第2段階の職場設定では使わない。
 // bg_office / bg_aquarium は画像ファイルが無く、フォールバックのグラデーション表示になる。
-const CG_LABEL = {cg_aurora_confession:'オーロラの下の告白', cg_ramen_date:'ラーメンデート', cg_drunk_knit:'ベロベロさとこ', cg_arcade_win:'ゲーセンで勝利',
-  cg_end_kouryaku:'ふたりの新しい挑戦', cg_end_gamer:'表彰台の上で', cg_end_ramen:'屋台の夢', cg_end_friend:'最高の相棒', cg_end_normal:'またね！', cg_end_true_sweet:'オーロラの下でふたり'};
+const CG_LABEL = {cg_ramen_date:'ラーメンデート', cg_drunk_knit:'ベロベロさとこ', cg_arcade_win:'ゲーセンで勝利',
+  cg_true01_look_up:'オーロラを見上げる横顔', cg_true02_turn_smile:'振り向いて微笑む', cg_true03_blush:'照れて頬を赤らめる', cg_true04_teary:'目を潤ませて',
+  cg_true05_confession:'オーロラの下の告白', cg_true06_hold_hands:'手をつないで', cg_true07_lean:'肩に寄りかかって', cg_true08_hug:'ぎゅっとハグ',
+  cg_true09_kiss_before:'目を閉じて', cg_true10_after_kiss:'キスのあとのはにかみ',
+  cg_kouryaku01_idea:'ひらめいた！', cg_kouryaku02_blush:'言い出しにくそうに', cg_kouryaku03_confession:'ふたりの新しい挑戦', cg_kouryaku04_smile:'がんばろね！',
+  cg_gamer01_focus:'決勝の集中', cg_gamer02_win:'優勝！', cg_gamer03_blush:'表彰台の上で', cg_gamer04_smile:'最高のパートナー',
+  cg_ramen01_eat:'いつものカウンターで', cg_ramen02_dream:'屋台の夢', cg_ramen03_blush:'その前に、ひとつだけ', cg_ramen04_smile:'しあわせ〜！',
+  cg_friend01_thanks:'最高の相棒', cg_friend02_ramen:'全部のせで締め！', cg_friend03_walk:'春の街を並んで',
+  cg_normal01_thanks:'1年間ありがとう', cg_normal02_wave:'またね！', cg_normal03_walk:'春の街へ'};
 // 衣装バリエーション（satoko_outfit_*.png）。suit はまだ画像が無く、追加されれば自動で使われる。
 const OUTFITS = ['suit','jeans','knit','miniskirt','yukata','onepiece','winter','hoodie','spring','summer','autumn','onepiece_summer','onepiece_winter','hoodie_summer','hoodie_winter'];
 const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...['casual','clean','knit','street','shirt','sporty'].flatMap(o=>['outfit_'+o,'outfit_'+o+'_summer','outfit_'+o+'_winter']), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai'];
@@ -786,6 +793,7 @@ const el = {
 
 // ---------- 状態 ----------
 let G = null;      // 現在のゲーム状態
+let REMINISCING = false;   // 回想再生中（セーブ・ロードを無効化し、ゲーム状態を壊さない）
 let CP = null;     // チェックポイント（セーブ対象。各週の平日／週末の開始時点）
 const RUN = {id:0};
 const ABORT = {abort:true};
@@ -3526,14 +3534,19 @@ async function endingTrue(){
   outfitLock='winter';
   await banner('そして――北欧');
   await N('夜空いっぱいに、緑と紫の光がゆれている。');
+  hideChara(); await showCG('cg_true01_look_up');
   await S('見て見て！ ほんとに…オーロラだ！','surprise');
+  await showCG('cg_true02_turn_smile');
   await S('……ねえ、{nick}。','blush');
-  hideChara(); await showCG('cg_aurora_confession');
+  await showCG('cg_true03_blush');
   await S('この1年、{nick}がずっととなりにいてくれて、毎日がすっごく楽しかった。','blush');
+  await showCG('cg_true04_teary');
   await S('気づいたら、いつも{nick}のこと考えてた。');
+  await showCG('cg_true05_confession');
   await S('{nick}のことが、好きです。');
   await S('これからも、となりで一緒に、いろんな景色を見てくれる？');
   await choose(['はい、よろこんで','ずっと一緒にいよう']);
+  await showCG('cg_true02_turn_smile');
   await S('……ありがと。えへへ、なんか照れるね。');
   await S('よし！ じゃあ次は、ふたりで何しよっか！');
   hideCG(); showChara('smile');
@@ -3542,39 +3555,50 @@ async function endingTrue(){
 }
 // v12：真エンドのご褒美シーン（寄り添う→照れ→スチル→手をつなぐ・肩に寄りかかる→ハグ→キス）。新規セリフ7件
 async function trueSweetScene(){
+  hideChara(); await showCG('cg_true01_look_up');
   await N('ふたりで並んで、空いっぱいにゆれる光を見上げる。');
   await N('夜風が少し冷たくて、どちらからともなく、そっと寄り添った。');
+  await showCG('cg_true03_blush');
   await S('……えへへ。なんだか、照れちゃうね。','blush');
-  hideChara(); await showCG('cg_end_true_sweet');
+  await showCG('cg_true01_look_up');
   await N('オーロラの光が、となりのさとこの横顔をやさしく照らしている。');
-  hideCG(); showChara('blush');
+  await showCG('cg_true06_hold_hands');
   await N('手袋ごしに、さとこの手がそっと重なった。そのまま、きゅっと指をからめる。');
   await S('手、あったかいね。…このまま、はなさないでね？','blush');
+  await showCG('cg_true07_lean');
   await N('さとこが、こてんと肩に頭をあずけてくる。');
   await S('ふふっ。オーロラもきれいだけど…{nick}のとなりが、いちばん落ち着くな。','smile');
+  await showCG('cg_true03_blush');
   await S('…ねえ、{nick}。ぎゅって、してもいい？','blush');
+  await showCG('cg_true08_hug');
   await N('返事のかわりに、そっとさとこを抱きしめた。');
   await N('腕の中で、さとこが小さく笑う。ふたりの白い息が、夜空にとけていく。');
   await S('…{nick}の心臓の音、すっごく速いよ。…わたしも、だけど。','blush');
+  await showCG('cg_true09_kiss_before');
   await N('さとこがそっと顔を上げて、目をとじた。');
   await N('ゆれる光の下で、ほんの一瞬、唇がふれた。');
+  await showCG('cg_true10_after_kiss');
   await S('……えへへ。いまの、ずっと忘れないからね。','blush');
   await S('{nick}、だいすき。これからも、よろしくね！','smile');
+  await showCG('cg_true06_hold_hands');
   await N('光のカーテンがゆれる夜空の下、ふたりは手をつないだまま、いつまでも空を見上げていた。');
 }
 async function endingKouryaku(){
   await S('ねえ、{nick}。…ちょっと、いいかな？','blush');
   await S('この1年、{nick}と一緒に案件を攻略してきて、わたし気づいたんだ。','normal');
+  hideChara(); await showCG('cg_kouryaku01_idea');
   await S('ひとりじゃ思いつかないアイデアも、{nick}とならどんどん出てくる。','smile');
   await S('ねえ、ふたりで新しいこと、はじめてみない？ わたしと一緒に、お仕事しよう！','smile');
   await choose(['一緒にやろう！','よろしくお願いします！']);
   await S('やった！ よし、まずはやってみよっか！','smile');
+  await showCG('cg_kouryaku02_blush');
   await S('ねえ…その前に、ひとつだけ言わせて。','blush');
-  hideChara(); await showCG('cg_end_kouryaku');
+  await showCG('cg_kouryaku03_confession');
   await S('{nick}のことが、好きです。これからも、となりにいてね。');
   await choose(['はい、よろこんで','ずっと一緒にいよう']);
+  await showCG('cg_kouryaku04_smile');
   await S('……ありがと。えへへ、がんばろね！');
-  hideCG(); hideChara();
+  hideChara();
   await N('こうして、ふたりの新しい挑戦がはじまった。となりには、いつもさとこの笑顔がある。');
 }
 async function endingGamer(){
@@ -3583,50 +3607,60 @@ async function endingGamer(){
   await choose(['絶対優勝しよう！','ふたりならいける！']);
   await S('よし、まずはやってみよっか！','smile');
   hideChara(); setBg('bg_arcade'); outfitLock='jeans';
+  hideChara(); await showCG('cg_gamer01_focus');
   await N('大会当日。ふたりの息はぴったりで、決勝まで勝ち進んだ。');
-  hideChara(); await showCG('cg_end_gamer');
+  await showCG('cg_gamer02_win');
   await S('……ねえ、{nick}。','blush');
+  await showCG('cg_gamer03_blush');
   await S('表彰台の上で言うのもなんだけど…わたし、{nick}のことが好きです。','blush');
   await S('これからも、となりで一緒にゲームしてくれる？');
   await choose(['はい、よろこんで','ずっと一緒にいよう']);
+  await showCG('cg_gamer04_smile');
   await S('……ありがと！ えへへ、最高のパートナーだね！');
-  hideCG(); hideChara();
+  hideChara();
   await N('表彰台の上で、さとこはとびきりの笑顔で笑った。優勝カップより、ずっとキラキラしていた。');
 }
 async function endingRamen(){
   await S('ねえ、{nick}。…ちょっと、いいかな？','blush');
   await S('この1年、{nick}とラーメンを食べ歩いてきて、わたし決めたんだ。','normal');
   hideChara(); setBg('bg_ramen'); outfitLock='hoodie';
+  hideChara(); await showCG('cg_ramen01_eat');
   await N('仕事帰り、いつものラーメン屋のカウンターで。');
-  hideChara(); await showCG('cg_end_ramen');
+  await showCG('cg_ramen02_dream');
   await S('いつか、ふたりでラーメン屋台を開きたいなって。','smile');
   await S('ねえ、{nick}も一緒にやってくれる？','smile');
   await choose(['もちろん！','一緒に開こう！']);
   await S('やった！ よし、まずはやってみよっか！','smile');
+  await showCG('cg_ramen03_blush');
   await S('ねえ…その前に、ひとつだけ。','blush');
   await S('{nick}のことが、好きです。これからも、となりで一緒にラーメン食べよ？');
   await choose(['はい、よろこんで','ずっと一緒にいよう']);
+  await showCG('cg_ramen04_smile');
   await S('……ありがと。えへへ、しあわせ〜！');
-  hideCG(); hideChara();
+  hideChara();
   await N('湯気の向こうで、さとこはとびきりの笑顔で笑った。ふたりのラーメン屋台の夢が、ここからはじまる。');
 }
 async function endingFriend(){
+  hideChara(); await showCG('cg_friend01_thanks');
   await S('この1年、ほんとにありがと。{nick}と遊んだり、ラーメン食べたり、全部いい思い出！','smile');
   await S('{nick}は、わたしの最高の相棒だよ。','smile');
   await S('来年度も、ずっとよろしくね！ 約束！','smile');
   await choose(['約束！','もちろん！']);
   await S('よし、じゃあ年度末の締めに、ラーメン行こ！ もちろん全部のせで！','smile');
   hideChara(); setBg('bg_ramen'); outfitLock='hoodie';
+  await showCG('cg_friend02_ramen');
   await S('いただきまーす！ 来年度も、よろしくね！','smile');
-  hideChara(); await showCG('cg_end_friend');
+  await showCG('cg_friend03_walk');
   await N('さとこと並んで、春の街を歩きだした。これからも、きっと楽しい日が続いていく。');
   hideCG();
 }
 async function endingNormal(){
+  hideChara(); await showCG('cg_normal01_thanks');
   await S('同じ部署で1年間、ありがとね！','smile');
   await S('お互い、新しい年度もがんばろうね。','smile');
-  hideChara(); await showCG('cg_end_normal');
+  await showCG('cg_normal02_wave');
   await S('またどこかで会えたら、ラーメンでも行こ！ じゃあね、元気で！','smile');
+  await showCG('cg_normal03_walk');
   hideChara();
   await N('さとこは笑顔で手をふって、春の街を歩いていった。');
   await N('なんだか、こっちまで元気をもらった気がする。');
@@ -3637,7 +3671,7 @@ function showResult(endId){
   const sc=calcScore(endId), end=ENDINGS.find(e=>e.id===endId);
   const rec=LS.get(KEY.rec,{seen:{},best:0}); rec.seen=rec.seen||{};
   const isBest=sc.total>(rec.best||0);
-  rec.seen[endId]=1; rec.best=Math.max(rec.best||0, sc.total); LS.set(KEY.rec,rec);
+  rec.seen[endId]=1; rec.best=Math.max(rec.best||0, sc.total); rec.nick=G.nick; rec.name=G.name; LS.set(KEY.rec,rec);
   // v12 思い出ポイント：スコア÷1000（切り捨て）＋エンディングボーナス
   const gain=Math.floor(sc.total/1000)+(end.mp||0), mp=mpLoad();
   mp.pts+=gain; mp.earned+=gain; LS.set(KEY.mp, mp);   // 累計プールへ加算（pts と earned は同値維持）
@@ -3712,7 +3746,7 @@ async function showTitleBg(){
 }
 function showTitle(){
   setTimeout(() => { try{ mgPreload(); }catch(e){} }, 800);   // タイトル表示後に裏で本物ゲームを先読み（初回ロードを遅らせない）
-  RUN.id++; resetStage(); G=null; CP=null; el.hud.hidden=true; el.toolbar.hidden=true;
+  RUN.id++; resetStage(); G=null; CP=null; REMINISCING=false; el.hud.hidden=true; el.toolbar.hidden=true;
   hideChara(); showTitleBg(); Sound.playBGM('title');
   const rec=LS.get(KEY.rec,{seen:{},best:0}), seenN=Object.keys(rec.seen||{}).length, hasAuto=!!LS.get(KEY.auto,null);
   el.screen.hidden=false; el.screen.className='title'; el.screen.onclick=null;
@@ -3723,6 +3757,7 @@ function showTitle(){
       <button id="tNew">はじめから</button>
       <button id="tCont" ${hasAuto?'':'disabled'}>つづきから</button>
       <button id="tLoad">ロード</button>
+      <button id="tRemi">回想</button>
       <button id="tSet">設定</button>
     </div>
     <button class="tRec" id="tRec">エンディング ${seenN}/${ENDINGS.length}　ベストスコア ${rec.best||0}${mpLoad().pts?`　思い出ポイント 累計${mpLoad().pts}`:''}</button>`;
@@ -3730,6 +3765,7 @@ function showTitle(){
   on('#tNew', showNameInput);
   on('#tCont', ()=>{ const d=LS.get(KEY.auto,null); if(d) loadGame(d); });
   on('#tLoad', ()=>openSaveLoad('load'));
+  on('#tRemi', ()=>openReminiscence());
   on('#tSet', ()=>openSettings());
   on('#tRec', ()=>openEndList());
 }
@@ -3797,7 +3833,7 @@ function openMenu(){
     const g=document.createElement('div'); g.className='menuGrid';
     g.append(
       btn('ステータス', openStatus), btn('バックログ', ()=>openLog(openMenu)),
-      btn('セーブ', ()=>openSaveLoad('save', openMenu)), btn('ロード', ()=>openSaveLoad('load', openMenu)),
+      ...(REMINISCING ? [] : [btn('セーブ', ()=>openSaveLoad('save', openMenu)), btn('ロード', ()=>openSaveLoad('load', openMenu))]),
       btn('設定', ()=>openSettings(openMenu)),
       btn('タイトルへ', ()=>{ if(confirm('タイトルにもどりますか？\n（オートセーブから「つづきから」で再開できます）')) showTitle(); }));
     body.appendChild(g);
@@ -3870,6 +3906,50 @@ function openEndList(){
   });
 }
 
+// ---------- 回想（到達済みエンディングの見直し） ----------
+function openReminiscence(){
+  openPanel('回想', body=>{
+    const rec=LS.get(KEY.rec,{seen:{},best:0}); const seen=rec.seen||{};
+    const l=document.createElement('div'); l.className='endList';
+    ENDINGS.forEach((e,i)=>{
+      const row=document.createElement('div');
+      if(seen[e.id]){
+        row.innerHTML=`${i+1}. ${esc(e.name)} `;
+        const b=btn('再生', ()=>{ closePanel(); playReminiscence(e.id); });
+        b.style.cssText='margin-left:2cqw;padding:.6cqh 3cqw;font-size:3.4cqw';
+        row.appendChild(b);
+      } else {
+        row.textContent=`${i+1}. ？？？`;
+        row.style.opacity='.55';
+      }
+      l.appendChild(row);
+    });
+    const n=document.createElement('div');
+    n.style.cssText='border:none;font-size:2.9cqw;opacity:.8';
+    n.textContent='※ 到達したエンディングだけ再生できます。回想中はセーブされません。';
+    l.appendChild(n);
+    body.appendChild(l);
+  });
+}
+function playReminiscence(endId){
+  const rec=LS.get(KEY.rec,{seen:{},best:0});
+  if(!(rec.seen||{})[endId]) return;
+  const auto=LS.get(KEY.auto,null);
+  const name=rec.name || (auto&&auto.name) || 'あなた';
+  const nick=rec.nick || (auto&&auto.nick) || name;
+  G=newState(name, nick); G.turn=CFG.TURNS; G.tokimeki=92; CP=null; REMINISCING=true;
+  const fn={true:endingTrue, kouryaku:endingKouryaku, gamer:endingGamer, ramen:endingRamen, friend:endingFriend, normal:endingNormal}[endId];
+  startRun(async()=>{
+    el.hud.hidden=false; el.toolbar.hidden=false;
+    hideChara(); setBg('bg_office'); Sound.playBGM('ending'); updateHUD('年度末');
+    outfitLock='suit';
+    await banner('回想：'+ENDINGS.find(e=>e.id===endId).name);
+    await fn();
+    hideCG(); hideChara(); msgHide();
+    showTitle();
+  });
+}
+
 // ---------- 入力 ----------
 el.game.addEventListener('click', e=>{
   if(overlayOpen || e.target.closest('button,input,#screen,#overlay,#choices')) return;
@@ -3897,7 +3977,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=35;
+const APP_VER=36;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -3938,7 +4018,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 (function(){
   try{
     if(typeof Image==='undefined' || !document.body) return;
-    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_aurora_confession.webp", "cg_drunk_knit.webp", "cg_end_friend.webp", "cg_end_gamer.webp", "cg_end_kouryaku.webp", "cg_end_normal.webp", "cg_end_ramen.webp", "cg_end_true_sweet.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
+    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_drunk_knit.webp", "cg_true01_look_up.webp", "cg_true02_turn_smile.webp", "cg_true03_blush.webp", "cg_true04_teary.webp", "cg_true05_confession.webp", "cg_true06_hold_hands.webp", "cg_true07_lean.webp", "cg_true08_hug.webp", "cg_true09_kiss_before.webp", "cg_true10_after_kiss.webp", "cg_kouryaku01_idea.webp", "cg_kouryaku02_blush.webp", "cg_kouryaku03_confession.webp", "cg_kouryaku04_smile.webp", "cg_gamer01_focus.webp", "cg_gamer02_win.webp", "cg_gamer03_blush.webp", "cg_gamer04_smile.webp", "cg_ramen01_eat.webp", "cg_ramen02_dream.webp", "cg_ramen03_blush.webp", "cg_ramen04_smile.webp", "cg_friend01_thanks.webp", "cg_friend02_ramen.webp", "cg_friend03_walk.webp", "cg_normal01_thanks.webp", "cg_normal02_wave.webp", "cg_normal03_walk.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
         heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
