@@ -3167,8 +3167,6 @@ async function mgEmbed(kind, opt){
   box.appendChild(overlay);
   const loadEl = overlay.querySelector('#mgLoad'), noteEl = overlay.querySelector('#mgLoadNote'),
         tapEl = overlay.querySelector('#mgStartTap'), barEl = overlay.querySelector('#mgTimeBar');
-  const ev = expr => { try{ return frame.contentWindow.eval(expr); }catch(e){ return undefined; } };
-  // 開始ボタンは position:fixed のことが多く offsetParent が null になるため、表示判定は computed style と矩形で行う
   const clickIn = sel => { try{
       const el = frame.contentDocument.querySelector(sel);
       if(!el) return false;
@@ -3185,42 +3183,69 @@ async function mgEmbed(kind, opt){
       clickIn('#bFree'); }
     else clickIn('#startBtn');
   };
-  const readScore = () => {
-    if(kind === 'flap'){ const d = ev('G?G.dist:0') || 0, c = ev('G?G.coins:0') || 0;
-      return Math.round(d + c * 2); }
-    return Math.round(ev('G?G.dispScore:0') || ev('typeof total==="function"?total():0') || 0);
-  };
+  // 本物側の state/G は let/const のスクリプトスコープ変数で間接evalから見えないため、検知はDOMベースで行う
+  const doc = () => { try{ return frame.contentDocument; }catch(e){ return null; } };
+  const vis = sel => { const d = doc(); if(!d) return false;
+    const el = d.querySelector(sel); if(!el || el.classList.contains('hidden')) return false;
+    try{ const cs = frame.contentWindow.getComputedStyle(el), r = el.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+    }catch(e){ return false; } };
+  const num = sel => { const d = doc(), el = d && d.querySelector(sel); if(!el) return 0;
+    const m = (el.textContent || '').replace(/,/g, '').match(/[\d.]+/);
+    return m ? parseFloat(m[0]) : 0; };
+  const startSel = kind === 'flap' ? '#bFree' : '#startBtn';
+  const isLoaded = () => { const d = doc(); return !!(d && d.querySelector(startSel)); };
+  const isPlaying = () => vis('#pauseBtn') && !vis('#result');
+  const isResult = () => vis('#result');
+  const readScore = () => kind === 'flap'
+    ? Math.round(num('#rKm') + num('#rCoin') * 2)
+    : Math.round(num('#rScore'));
+  const quitToResult = () => { clickIn('#pauseBtn');
+    setTimeout(() => clickIn(kind === 'flap' ? '#bQuit' : '#quitBtn'), 400); };
   const cleanup = () => { overlay.remove(); frame.classList.remove('on');
     // 次回対戦用に裏でリセット読み込み（タイトル状態に戻す）
     try{ frame.src = MG_EMBED_URL[kind]; }catch(e){}
     box.classList.add('preload'); };
   const result = await new Promise(resolve => {
     let phase = 'loading', playAt = 0, loadedAt = 0, lastClick = 0, done = false;
+    let userTapAt = 0, endAt = 0;
     const t0 = Date.now();
     const finish = (base, survived) => { if(done) return; done = true; clearInterval(timer);
       resolve({ base, survived }); };
     const fallback = () => { if(done) return; done = true; clearInterval(timer); resolve(null); };
-    loadEl.addEventListener('pointerdown', () => { if(phase !== 'playing') tryStart(); });
+    const beginPlay = now => { phase = 'playing'; playAt = now;
+      loadEl.hidden = true; barEl.hidden = false; };
+    loadEl.addEventListener('pointerdown', () => {
+      if(phase === 'loading'){ userTapAt = Date.now(); tryStart(); } });
+    box.addEventListener('pointerdown', () => {
+      if(phase === 'loading' && loadEl.style.pointerEvents === 'none' && !userTapAt)
+        userTapAt = Date.now(); });
     const timer = setInterval(() => {
       if(RUN.id !== id){ fallback(); return; }
-      const now = Date.now(), st = ev('typeof state!=="undefined"?state:undefined');
+      const now = Date.now();
       if(phase === 'loading'){
-        if(st !== undefined && !loadedAt) loadedAt = now;
+        if(!loadedAt && isLoaded()) loadedAt = now;
         if(loadedAt && now - lastClick > 800){ lastClick = now; tryStart(); }
         if(loadedAt && now - loadedAt > 2000) tapEl.hidden = false;
-        if(loadedAt && now - loadedAt > 7000){ loadEl.style.pointerEvents = 'none';
+        if(loadedAt && now - loadedAt > 7000 && loadEl.style.pointerEvents !== 'none'){
+          loadEl.style.pointerEvents = 'none';
           loadEl.style.background = 'linear-gradient(rgba(10,4,24,.75),transparent 40%)';
           loadEl.style.justifyContent = 'flex-start'; loadEl.style.paddingTop = '6cqh';
           noteEl.innerHTML = '画面をタップしてスタートしてね'; }
-        if(st === 'play'){ phase = 'playing'; playAt = now;
-          loadEl.hidden = true; barEl.hidden = false; }
-        else if(now - t0 > 30000) fallback();
+        if(isPlaying()) beginPlay(now);
+        else if(userTapAt && now - userTapAt > 2500) beginPlay(userTapAt + 800);
+        else if(!loadedAt && now - t0 > 30000) fallback();
       } else if(phase === 'playing'){
         const left = 30000 - (now - playAt);
         barEl.style.width = Math.max(0, left / 300) + '%';
-        if(left <= 0) finish(readScore(), true);
-        else if(st === 'result' || st === 'dying' || st === 'goal')
-          finish(readScore(), false);
+        if(isResult()){ phase = 'ending'; endAt = now; }
+        else if(left <= 0){ phase = 'ending'; endAt = now; quitToResult(); }
+      } else if(phase === 'ending'){
+        const sc = readScore();
+        if(isResult() && (sc > 0 || now - endAt > 2500))
+          finish(sc > 0 ? sc : opt.target, now - playAt >= 29000);
+        else if(now - endAt > 4000)
+          finish(sc > 0 ? sc : opt.target, now - playAt >= 29000);
       }
     }, 200);
   });
@@ -3754,7 +3779,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=25;
+const APP_VER=26;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
