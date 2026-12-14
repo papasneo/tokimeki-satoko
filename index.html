@@ -1178,7 +1178,7 @@ const CMDS = {
    pool:   そのスポットだけの会話（ここから2つ）→ デート中の選択は合計3回
    選択肢: {text, t:質(0〜3), r:[[表情, セリフ]]} または能力で反応が変わる {text, stat, need, hi:{t,r,cg?}, lo:{t,r}} */
 const SPOTS = {
-  ramen:{name:'ラーメン屋', bg:'bg_ramen', stat:'gourmet', outfit:'hoodie', unlock:0, best:'casual', good:['street'],
+  ramen:{name:'ラーメン屋', bg:'bg_ramen', stat:'gourmet', outfit:'hoodie', unlock:0, best:'casual', good:['street','knit'],
     intro:[['smile','ここ、ずっと来てみたかったんだ〜！']],
     accept:['いいね、行く行く！ ラーメン、ちょうど食べたかったんだ〜！','ラーメン!? 行く！ {nick}、わかってるね〜！'],
     invite:'ねえ{nick}、今度の週末ひま？ 気になるラーメン屋さん見つけたんだけど、一緒に行かない？',
@@ -1237,7 +1237,7 @@ const SPOTS = {
         {text:'次のお店の話をする', t:2, r:[['surprise','えっ、次も一緒に行ってくれるの？ リスト作っとくね！']]},
         {text:'もうおなかいっぱい', t:1, r:[['smile','だよね〜！ しあわせ〜。']]}]},
     ]},
-  arcade:{name:'ゲーセン', bg:'bg_arcade', stat:'game', outfit:'jeans', unlock:0, best:'street', good:['casual'],
+  arcade:{name:'ゲーセン', bg:'bg_arcade', stat:'game', outfit:'jeans', unlock:0, best:'street', good:['casual','sporty'],
     intro:[['smile','ゲーセンひさしぶり！ テンション上がる〜！']],
     accept:['ゲーセン!? 行く！ 久しぶりに対戦しよ！','いいね！ 新しい台、気になってたんだ！'],
     invite:'ねえ{nick}、今度の週末ゲーセン行かない？ 新しい台が入ったんだって！',
@@ -1296,7 +1296,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','覚えきれずに、2面でやられた…'],['smile','ゾンビ多すぎ！ でも笑った〜！']]}},
         {text:'ひたすら撃ちまくる', t:1, r:[['smile','あははっ、弾切れ早っ！ リロードして〜！']]}]},
     ]},
-  izakaya:{name:'居酒屋', bg:'bg_izakaya', stat:'gourmet', outfit:'knit', unlock:20, best:'casual', good:['street','knit','shirt'],
+  izakaya:{name:'居酒屋', bg:'bg_izakaya', stat:'gourmet', outfit:'knit', unlock:20, best:'casual', good:['knit','shirt','street'],
     intro:[['smile','おつかれさま！ 今日は飲んじゃうよ〜！']],
     accept:['居酒屋!? 行く行く！ おつかれさま会しよ！','いいね！ ちょっと飲みたい気分だったんだ〜！'],
     invite:'ねえ{nick}、今度おつかれさま会しない？ 気になる居酒屋さんあるんだ！',
@@ -1354,7 +1354,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','気づいたら揚げ物ばかり頼んでいた…'],['smile','あははっ、茶色い！ でもおいしい！']]}},
         {text:'全部たのむ', t:1, r:[['surprise','全部!? …あははっ、食べきれるかな！']]}]},
     ]},
-  cafe:{name:'カフェ', bg:'bg_cafe', stat:'sense', outfit:'onepiece', unlock:10, best:'shirt', good:['knit','clean'],
+  cafe:{name:'カフェ', bg:'bg_cafe', stat:'sense', outfit:'onepiece', unlock:10, best:'shirt', good:['knit','clean','casual'],
     intro:[['smile','このカフェ、落ち着くんだよね〜！']],
     accept:['カフェ!? 行く！ ゆっくりおしゃべりしよ！','いいね！ 新しいカフェ、気になってたんだ！'],
     invite:'ねえ{nick}、今度の週末カフェ行かない？ ゆっくりおしゃべりしたいな〜。',
@@ -1411,7 +1411,7 @@ const SPOTS = {
         {text:'一緒にぶらぶら見る', t:2, r:[['smile','見て、カエルのマグカップ！ かわいい〜！']]},
         {text:'入り口で待っている', t:0, r:[['normal','えー、一緒に見ようよ！ ほら、入って入って！']]}]},
     ]},
-  aquarium:{name:'水族館', bg:'bg_aquarium', stat:'kouryaku', outfit:'jeans', unlock:40, best:'clean', good:['knit','casual','shirt'],
+  aquarium:{name:'水族館', bg:'bg_aquarium', stat:'kouryaku', outfit:'jeans', unlock:40, best:'clean', good:['shirt','knit','casual'],
     intro:[['smile','水族館、ひさしぶり！ きれいだね〜！']],
     accept:['水族館!? 行く！ ずっと行ってみたかったんだ〜！','いいね！ 癒やされに行こ！'],
     invite:'ねえ{nick}、今度の週末水族館行かない？ イルカのショーがあるんだって！',
@@ -1466,7 +1466,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','ヒトデが思ったより動いて、ふたりでびっくりした。'],['smile','あははっ、生きてる〜！']]}},
         {text:'ハンカチを用意して待つ', t:2, r:[['smile','準備いい〜！ ありがと！']]}]},
     ]},
-  illumination:{name:'イルミネーション', bg:'bg_street_night', stat:'sense', outfit:'winter', unlock:60, best:'knit', good:['clean'],
+  illumination:{name:'イルミネーション', bg:'bg_street_night', stat:'sense', outfit:'winter', unlock:60, best:'knit', good:['clean','shirt'],
     intro:[['smile','わ〜、きれい！ 冬の夜って、なんだか特別だよね。']],
     accept:['イルミネーション!? 行く！ 楽しみ〜！','いいね！ 冬のキラキラ、見に行こ！'],
     invite:'ねえ{nick}、今度の週末イルミネーション見に行かない？ すっごくきれいな場所があるんだ！',
@@ -1519,7 +1519,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','選んだ星は、ちょっと割れていた…'],['smile','あははっ、交換してもらお！']]}},
         {text:'ソーセージを買う', t:1, r:[['smile','花より団子〜！ わたしも食べる！']]}]},
     ]},
-  amusement:{name:'遊園地', bg:'bg_amusement', stat:'tairyoku', outfit:'jeans', unlock:25, best:'casual', good:['street','sporty'],
+  amusement:{name:'遊園地', bg:'bg_amusement', stat:'tairyoku', outfit:'jeans', unlock:25, best:'casual', good:['sporty','street'],
     intro:[['smile','遊園地だ〜！ ジェットコースター、乗ろ乗ろ！']],
     accept:['遊園地!? 行く！ 絶叫系、わたし得意だよ！','いいね！ 一日中遊んじゃお！'],
     invite:'ねえ{nick}、今度の週末遊園地行かない？ ジェットコースター、一緒に乗ろ！',
@@ -1573,7 +1573,7 @@ const SPOTS = {
         {text:'明日の仕事の話をする', t:1, r:[['smile','明日もがんばろね！ …でも今は、ショーに集中しよ！']]}]},
     ]},
   // ---- v11 新スポット（能力値で解放）----
-  karaoke:{name:'カラオケ', bg:'bg_karaoke', stat:'sense', outfit:'knit', unlock:0, need:['sense',25], best:'street', good:['casual'],
+  karaoke:{name:'カラオケ', bg:'bg_karaoke', stat:'sense', outfit:'knit', unlock:0, need:['sense',25], best:'knit', good:['casual','shirt'],
     intro:[['smile','カラオケ、ひさしぶり〜！ 今日は歌うぞ〜！']],
     accept:['カラオケ!? 行く行く！ のど、あっためておくね！','いいね！ 歌いたい曲、いっぱいあるんだ〜！'],
     invite:'ねえ{nick}、今度の週末カラオケ行かない？ 思いっきり歌いたい気分なんだ〜！',
@@ -1610,7 +1610,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','選んだ曲は、さとこの好みとは少し違ったようだ…'],['smile','でもこの曲もいいね！ 新しい発見！']]}},
         {text:'あえて古い名曲を歌う', t:1, r:[['surprise','わ、渋い！ でもなんか泣けてくる〜！']]}]},
     ]},
-  bowling:{name:'ボーリング', bg:'bg_bowling', stat:'tairyoku', outfit:'jeans', unlock:0, need:['tairyoku',25], best:'sporty', good:['casual','street'],
+  bowling:{name:'ボーリング', bg:'bg_bowling', stat:'tairyoku', outfit:'jeans', unlock:0, need:['tairyoku',25], best:'casual', good:['street','shirt'],
     intro:[['smile','ボーリング！ 久しぶりすぎて、投げ方忘れたかも〜！']],
     accept:['ボーリング!? 行く！ 勝負しよ〜！','いいね！ ストライク、とっちゃうよ！'],
     invite:'ねえ{nick}、今度の週末ボーリング行かない？ ストライク出したいんだ〜！',
@@ -1645,7 +1645,7 @@ const SPOTS = {
         {text:'さとこと同じ重さにする', t:2, r:[['smile','おそろいの重さ！ 競争だね！']]},
         {text:'指の穴の大きさで選ぶ', t:1, r:[['normal','それも大事だよね！ ぴったりのが一番！']]}]},
     ]},
-  zoo:{name:'動物園', bg:'bg_zoo', stat:'kouryaku', outfit:'hoodie', unlock:15, best:'casual', good:['knit','sporty'],
+  zoo:{name:'動物園', bg:'bg_zoo', stat:'kouryaku', outfit:'hoodie', unlock:15, best:'casual', good:['sporty','knit','shirt'],
     intro:[['smile','動物園だ〜！ 動物に会えるの、ずっと楽しみにしてたんだ！']],
     accept:['動物園!? 行く！ 動物、大好きなんだ〜！','いいね！ ゆっくり歩いて、癒やされに行こ！'],
     invite:'ねえ{nick}、今度の週末動物園行かない？ ふれあいコーナーがあるんだって！',
@@ -1680,7 +1680,7 @@ const SPOTS = {
         {text:'ふたりでおそろいを探す', t:2, r:[['smile','おそろい、いいね！ どれにしよっかな〜。']]},
         {text:'ぬいぐるみに話しかける', t:1, r:[['smile','あははっ、かわいい！ 連れて帰りたくなっちゃう！']]}]},
     ]},
-  vr:{name:'VR体験', bg:'bg_vr', stat:'game', outfit:'jeans', unlock:0, need:['game',30], best:'street', good:['casual'],
+  vr:{name:'VR体験', bg:'bg_vr', stat:'game', outfit:'jeans', unlock:0, need:['game',30], best:'street', good:['casual','knit'],
     intro:[['surprise','VR体験！ 未来みたい〜！ ワクワクしてきた！']],
     accept:['VR!? 行く！ ずっと体験してみたかったんだ〜！','いいね！ 未来の世界、いっしょに冒険しよ！'],
     invite:'ねえ{nick}、今度の週末VR行かない？ 話題のアトラクションがあるんだって！',
@@ -1715,7 +1715,7 @@ const SPOTS = {
         {text:'次のステージを選ぶ', t:2, r:[['smile','いいね！ 次はどんな世界かな〜！']]},
         {text:'お弁当の話をする', t:1, r:[['smile','あははっ、おなかすいたね！ あとで食べよ！']]}]},
     ]},
-  mall:{name:'ショッピングモール', bg:'bg_mall', stat:'sense', outfit:'onepiece', unlock:0, need:['sense',15], best:'clean', good:['street','casual','shirt'],
+  mall:{name:'ショッピングモール', bg:'bg_mall', stat:'sense', outfit:'onepiece', unlock:0, need:['sense',15], best:'clean', good:['shirt','casual','street'],
     intro:[['smile','モールだ〜！ 見たいお店、いっぱいあるんだ！']],
     accept:['ショッピング!? 行く行く！ お店、まわりたいところあるんだ！','いいね！ ウィンドウショッピング、大好き！'],
     invite:'ねえ{nick}、今度の週末モール行かない？ 気になるお店がいっぱいあるんだ！',
@@ -1748,7 +1748,7 @@ const SPOTS = {
         {text:'そのまま話を続ける', t:2, r:[['smile','ふふっ、気づいてないみたいに話すんだから。']]},
         {text:'バランスをくずしてよろける', t:0, r:[['surprise','あっ、だいじょうぶ!? …ふふっ、びっくりした！']]}]},
     ]},
-  italian:{name:'イタリアンレストラン', bg:'bg_italian', stat:'sense', outfit:'onepiece', unlock:50, best:'clean', good:['knit','shirt'],
+  italian:{name:'イタリアンレストラン', bg:'bg_italian', stat:'sense', outfit:'onepiece', unlock:50, best:'clean', good:['shirt','knit'],
     intro:[['blush','わ…すてきなお店。今日はちょっと、特別な日みたいだね。']],
     accept:['イタリアン!? 行く！ ちょっとおしゃれして行くね！','いいね！ あのお店、ずっと気になってたんだ！'],
     invite:'ねえ{nick}、今度の週末、気になってたイタリアンのお店に行かない？ ちょっと特別な感じのところなんだ。',
@@ -2490,7 +2490,7 @@ const STYLE_SEASON_DESC = {
 };
 const SPOT_MOOD = {'ラーメン屋':'気取らず行けるお店だ','ゲーセン':'若い子でにぎわってる場所だ','居酒屋':'ちょっといい雰囲気のお店だ',
   'カフェ':'ゆったり落ち着いたカフェだ','水族館':'きれいな水槽が並ぶ、落ち着いた場所だ','イルミネーション':'ロマンチックな夜景スポットだ',
-  '遊園地':'一日中動き回る場所だ','カラオケ':'みんなで盛り上がる場所だ','ボーリング':'体を動かす場所だ',
+  '遊園地':'一日中動き回る場所だ','カラオケ':'ゆったり盛り上がる場所だ','ボーリング':'気軽に体を動かす場所だ',
   '動物園':'のんびり歩き回る場所だ','VR体験':'最新のゲーム体験だ','ショッピングモール':'おしゃれなお店が並んでる場所だ','イタリアンレストラン':'ドレスコードのある、高めのお店だ','ハイキング':'山道を歩く、運動系のデートだ'};
 async function chooseStyle(sp){
   showPrompt(`今日のデートは「${sp.name}」。${SPOT_MOOD[sp.name]||''}。何を着ていこう？`);
@@ -3897,7 +3897,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=33;
+const APP_VER=34;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
