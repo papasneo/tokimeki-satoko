@@ -915,7 +915,7 @@ let faceReq=0, bgReq=0;
 //   衣装絵は表情が1種類なので、表情は頭の横の「エモート」（♡・！・💧など）で表す。
 //   衣装絵が無いときは表情立ち絵にフォールバック。
 let outfitLock = null;   // 場面の衣装（各場面のはじめに設定する）
-const EMOTE = {smile:'♪', blush:'♡', surprise:'！', pout:'💢', sad:'💧', drunk:'🍺'};
+const EMOTE = {smile:'♪', blush:'♡', surprise:'！', pout:'💦', sad:'💧', drunk:'🍺'};
 function setEmote(face){
   const m=EMOTE[face]||'';
   el.emote.textContent=m; el.emote.classList.remove('on');
@@ -3168,7 +3168,8 @@ function mgSeedFever(){
     localStorage.setItem('satoko_neon_live_v2', JSON.stringify({
       best:{}, ofs:0, name:'プレイヤー', song:0, diff:1, cards:{}, st:{},
       eq:{out:'navy', light:'rainbow', stage:'neon'},
-      unl:{saikyo:true, aikudasaimase:true}, lb:{last:today, streak:1}, newHide:'lantern'}));
+      unl:{saikyo:true, aikudasaimase:true}, lb:{last:today, streak:1}, newHide:'lantern',
+      news:{gift1:1}, gfSeen:{t:999999999, s:999999999}}));
   }catch(e){}
 }
 // 起動時：前回異常終了で退避が残っていたら本物の記録を復元する
@@ -3301,7 +3302,7 @@ async function mgEmbedInner(kind, opt){
   // （終了操作に必要なボタンは非表示のままプログラムから強制クリックする）
   const lockCss = kind === 'flap'
     ? '#result button,#rkNameRow,#bQuit,#bQuitRes{display:none!important}'
-    : '#result button,#failOv button,#pRetryBtn,#quitBtn{display:none!important}';
+    : '#result button,#failOv button,#pRetryBtn,#quitBtn,.spop,#giftOv,.gf-pop{display:none!important}';
   const lockButtons = () => { const d = doc(); if(!d || !d.head) return;
     if(d.getElementById('tsmMgLock')) return;
     const st = d.createElement('style'); st.id = 'tsmMgLock'; st.textContent = lockCss;
@@ -3889,7 +3890,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=31;
+const APP_VER=32;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
