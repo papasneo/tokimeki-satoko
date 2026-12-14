@@ -3161,7 +3161,8 @@ function mgRestoreRecords(){
   MG_ISO = null;
 }
 // 隔離中（記録なし初期状態）のフィーバー用シード：ログインボーナス・新曲・名前入力ポップアップを出さず、
-// 「さとこ最強説」（通常は解放曲）も選べるようにする。本物の記録は退避済みで、対戦後に復元される。
+// 解放曲「さとこ最強説」「愛くださいませ」も選べるようにする（songOk は store.unl[曲id] を見る）。
+// 本物の記録は退避済みで、対戦後に復元される。
 function mgSeedFever(){
   if(!MG_ISO) return;   // 隔離中でなければ本物の記録に触れない
   try{
@@ -3169,7 +3170,7 @@ function mgSeedFever(){
     localStorage.setItem('satoko_neon_live_v2', JSON.stringify({
       best:{}, ofs:0, name:'プレイヤー', song:0, diff:1, cards:{}, st:{},
       eq:{out:'navy', light:'rainbow', stage:'neon'},
-      unl:{saikyo:true}, lb:{last:today, streak:1}, newHide:'lantern'}));
+      unl:{saikyo:true, aikudasaimase:true}, lb:{last:today, streak:1}, newHide:'lantern'}));
   }catch(e){}
 }
 // 起動時：前回異常終了で退避が残っていたら本物の記録を復元する
@@ -3226,7 +3227,7 @@ async function mgEmbed(kind, opt){
   finally{ MG_DUEL_ACTIVE = false; Sound.duckBGM(false); }
 }
 async function mgEmbedInner(kind, opt){
-  mgIsolateRecords();
+  mgIsolateRecords(); mgSeedFever();   // 事前読み込みが間に合っていない場合も、フレーム生成前にシードを用意する
   const id = RUN.id, box = $('#mgame'), mult = mgMult();
   hideChara(); msgHide();
   box.classList.remove('preload');
@@ -3255,11 +3256,15 @@ async function mgEmbedInner(kind, opt){
       el.click();
       return true;
     }catch(e){ return false; } };
-  // フィーバーの曲：対戦通算1回目=SATOKO FEVER（SONGS[0]）、2回目=さとこ最強説（SONGS[5]）、以降交互
-  const songIdx = kind === 'rhythm' ? (((G.feverDuels = (G.feverDuels || 0) + 1) % 2 === 1) ? 0 : 5) : 0;
-  const songName = songIdx === 5 ? 'さとこ最強説' : 'SATOKO FEVER';
+  // フィーバーの曲：ゆういち戦は1回目=SATOKO FEVER（SONGS[0]）、2回目=さとこ最強説（SONGS[5]）、以降交互。
+  // さとことの対戦（ゲーセン）は「愛くださいませ」（SONGS[8]）固定で、ゆういち戦の回数には数えない。
+  let songIdx = 0, songName = 'SATOKO FEVER';
+  if(kind === 'rhythm' && opt.opponent === 'satoko'){ songIdx = 8; songName = '愛くださいませ'; }
+  else if(kind === 'rhythm'){
+    G.feverDuels = (G.feverDuels || 0) + 1;
+    if(G.feverDuels % 2 === 0){ songIdx = 5; songName = 'さとこ最強説'; }
+  }
   if(kind === 'rhythm') noteEl.textContent = '「' + songName + '」を読み込み中…';
-  let songPicked = false;
   const tryStart = () => {
     if(kind === 'flap'){ clickIn('#firstSkip'); if(clickIn('#warpList button')) return;
       clickIn('#bFree'); return; }
@@ -3269,10 +3274,12 @@ async function mgEmbedInner(kind, opt){
     if(vis('#nmPop')){ clickIn('#nmLater'); return; }     // 名前入力を飛ばす
     if(vis('#home')){ clickIn('#hmLive'); return; }       // タイトル→LIVE（育成モード等は選ばせない）
     if(vis('#title')){
-      if(!songPicked){
-        if(songIdx === 0 || clickIn('#cdDots button[data-i="' + songIdx + '"]')) songPicked = true;
-        return; }
-      clickIn('#startBtn');                                // LIVE START
+      // 選曲が実際に反映されたか（ドットの .on と開始ボタンの有効化）を毎回確認してから開始する。
+      // クリックが空振りしたまま開始ボタンを押し続けると曲選択画面で止まるため。
+      const d = doc(), dot = d && d.querySelector('#cdDots button[data-i="' + songIdx + '"]');
+      const btn = d && d.querySelector('#startBtn');
+      if(!dot || !dot.classList.contains('on')){ clickIn('#cdDots button[data-i="' + songIdx + '"]'); return; }
+      if(btn && !btn.disabled) clickIn('#startBtn');      // LIVE START
     }
   };
   // 本物側の state/G は let/const のスクリプトスコープ変数で間接evalから見えないため、検知はDOMベースで行う
@@ -3884,7 +3891,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=29;
+const APP_VER=30;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
