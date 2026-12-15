@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ときめきさとこ">
-<title>ときめきさとこメモリアル</title>
+<title>ときめきさとこメモリアル フルボイスver</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -248,8 +248,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .tLogo .s2{right:-3cqw;top:2cqh;font-size:3.6cqw;animation-delay:.8s}
 .tLogo .s3{left:4cqw;bottom:-.5cqh;font-size:3cqw;animation-delay:1.5s;color:#ffd6ec}
 .tLogo .s4{right:9cqw;bottom:-1.5cqh;font-size:4cqw;animation-delay:.4s;color:#e3c4ff}
-/* 「第2段階」：ロゴ右下に斜めのリボン。キャラの頭（31cqh〜）より上に収まる */
-.tVer{position:absolute;right:-2cqw;bottom:-3.6cqh;transform:rotate(-6deg);font-size:2.9cqw;font-weight:bold;letter-spacing:.1em;color:#fff;
+/* 「フルボイスver」：ロゴ右下に斜めのリボン。キャラの頭（31cqh〜）より上に収まる */
+.tVer{position:absolute;right:-2cqw;bottom:-3.6cqh;transform:rotate(-6deg);font-size:3.4cqw;font-weight:bold;letter-spacing:.08em;color:#fff;white-space:nowrap;
   background:linear-gradient(90deg,#8e44ad,#d35fb7);padding:.4cqh 3cqw;border-radius:3cqw;border:.3cqw solid #ffd6ec;box-shadow:0 .4cqh 1.2cqw rgba(40,0,60,.45)}
 /* タイトルボタン：左列・同じ幅/高さ/間隔 */
 .tBtns{position:absolute;left:5cqw;width:44cqw;bottom:calc(11cqh + env(safe-area-inset-bottom));display:grid;grid-auto-rows:6.4cqh;gap:1.6cqh}
@@ -272,6 +272,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .splashTxt{display:inline-block;font-size:5cqw;font-weight:bold;animation:blink 1.4s infinite;margin-top:1.4cqh;padding:.8cqh 6cqw;border-radius:5cqw;
   background:linear-gradient(90deg,rgba(142,68,173,.85),rgba(211,95,183,.85));border:.35cqw solid #ffd6ec;box-shadow:0 0 3cqw rgba(255,150,210,.6)}
 .splashSub{font-size:3cqw;opacity:.85;margin-top:1.4cqh;text-align:center;line-height:1.6}
+.splashVer{display:inline-block;font-size:3.6cqw;font-weight:bold;letter-spacing:.08em;color:#fff;margin-top:1cqh;padding:.4cqh 4cqw;border-radius:3cqw;
+  background:linear-gradient(90deg,#8e44ad,#d35fb7);border:.3cqw solid #ffd6ec;box-shadow:0 .4cqh 1.2cqw rgba(40,0,60,.45);transform:rotate(-3deg)}
 /* 起動ロゴ演出（ロード画面 #bootLoad の最前面）：ぱぱすアーケード → さいとう presents → さとう → さとこ presents */
 .bootStage{display:flex;flex-direction:column;align-items:center;gap:2.2cqh;text-align:center;padding:0 4vw;max-width:100vw;box-sizing:border-box}
 .bootLogo{display:block;width:min(88vw,540px);max-width:100%;max-height:40vh;object-fit:contain;opacity:0;transform:scale(.82);
@@ -3831,19 +3833,27 @@ function loadGame(data){
 
 function showSplash(){
   el.screen.hidden=false; el.screen.className='splash';
-  el.screen.innerHTML=`<img class="splashImg" src="images/title.webp" alt="ときめきさとこメモリアル">
-    <div class="splashFoot"><div class="tSub">さとこゲーム第三弾</div><div class="splashTxt">タップしてはじめる</div><div class="splashSub">音が出ます<br>（設定でOFFにできます）</div></div>`;
-  el.screen.onclick=()=>{ el.screen.onclick=null; Sound.init(); showTitle(); };
-  // 起動ロゴ演出（ロード画面側で再生）が終わったらタイトルへ。タップで終えた場合だけ音を初期化する
-  // （自動で終わった場合は最初のタップで Sound.init され、want に残したタイトルBGMが鳴り始める）。
-  // ロード画面のスクリプトが動かなかった場合は上のタップ画面がそのまま入口になる。
-  let splashDone=false;
-  window.__finishSplash=tapped=>{
-    if(splashDone) return; splashDone=true;
-    el.screen.onclick=null;
-    if(tapped) Sound.init();
-    showTitle();
+  el.screen.innerHTML=`<img class="splashImg" src="images/title.webp" alt="ときめきさとこメモリアル フルボイスver">
+    <div class="splashFoot"><div class="tSub">さとこゲーム第三弾</div><div><span class="splashVer">フルボイスver</span></div><div class="splashTxt">タップしてスタート</div><div class="splashSub">音が出ます<br>（設定でOFFにできます）</div></div>`;
+  // 起動ロゴ演出（ロード画面側で再生）が終わったら、この「タップしてスタート」画面を見せる。
+  // 演出中のタップはスキップとしてこの画面へ進むだけで、タイトルへは行かない。
+  // ここでタップして初めて音を初期化し、タイトル画面へ進む（タイトルBGMが鳴り始める）。
+  let splashDone=false, splashReady=false;
+  el.screen.onclick=()=>{
+    if(!splashReady) return;   // ロゴ演出中のタップ（スキップ）では進まない
+    el.screen.onclick=null; Sound.init(); showTitle();
   };
+  window.__finishSplash=()=>{
+    if(splashDone) return; splashDone=true;
+    // スキップのタップがそのままスタート扱いにならないよう、少し待ってから受け付ける
+    setTimeout(()=>{ splashReady=true; }, 350);
+  };
+  // ロード画面のスクリプトが動かなかった場合の保険：一定時間でタップ画面を入口にする
+  setTimeout(()=>{
+    if(splashDone) return; splashDone=true;
+    const b=document.getElementById && document.getElementById('bootLoad'); if(b) b.remove();
+    splashReady=true;
+  }, 22000);
 }
 // タイトル画面の背景はキービジュアル title.png（立ち絵 #chara は出さない）
 async function showTitleBg(){
@@ -3860,7 +3870,7 @@ function showTitle(){
   el.screen.hidden=false; el.screen.className='title'; el.screen.onclick=null;
   el.screen.innerHTML=`<div class="tTop"><div class="tSub">さとこゲーム第三弾</div>
       <div class="tLogo"><h1><span class="l1">ときめきさとこ</span><span class="l2">メモリアル</span></h1>
-        <i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">♡</i><i class="spk s4">✧</i><div class="tVer">第2.5段階</div></div></div>
+        <i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">♡</i><i class="spk s4">✧</i><div class="tVer">フルボイスver</div></div></div>
     <div class="tBtns">
       <button id="tNew">はじめから</button>
       <button id="tCont" ${hasAuto?'':'disabled'}>つづきから</button>
@@ -4136,7 +4146,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=49;
+const APP_VER=50;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -4188,7 +4198,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
         stage = document.getElementById('bootStage'), swap = document.getElementById('bpSwap');
     var pulse = setInterval(function(){ if(heart) heart.style.transform = heart.style.transform==='scale(1.18)' ? 'scale(1)' : 'scale(1.18)'; }, 450);
     // 起動ロゴ演出：ぱぱすアーケード → さいとう presents → さとう → さとこ presents（約3.6秒）
-    // 読み込み完了と演出完了の両方が揃ったらタイトルへ。タップしたら即スキップしてタイトルへ。
+    // 読み込み完了と演出完了の両方が揃ったら「タップしてスタート」画面へ。タップしたら即スキップして同じ画面へ。
     var loadDone = false, animDone = false, tapped = false, timers = [];
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     function at(ms, fn){ timers.push(setTimeout(fn, reduce ? Math.min(ms, 120) : ms)); }
