@@ -537,6 +537,7 @@ async function imgReady(base){ return (base in imgUrl) ? imgUrl[base] : await re
 const AUDIO_FILES = {'bgm_aurora':'audio/bgm_aurora2.mp3'};
 const Sound = (() => {
   let ctx=null, master, bgmBus, seBus, seq=null, cur=null, want=null, fileAudio=null, bgmReq=0, bgmMuted=false;
+  const fadingAudios = new Set();   // フェードアウト中の旧BGM（画面を隠したらまとめて止める）
   const probeCache = {}, seFiles = {};
   const NOTE = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
   const parse = s => s.split(/\s+/).filter(t=>t && t!=='|').map(t=>{ const [n,d]=t.split(':'); if(n==='R') return {m:null,d:+d}; const m=n.match(/^([A-G])(#?)(\d)$/); return {m:12*(+m[3]+1)+NOTE[m[1]]+(m[2]?1:0), d:+d}; });
@@ -599,9 +600,31 @@ const Sound = (() => {
     },60);
     seq=st;
   }
-  function stopAll(){
+  // ファイルBGMの切り替えは急に切らず、旧曲をフェードアウト・新曲をフェードインさせる
+  // （年度末のオーケストラ曲から真エンドのピアノ曲へ移る場面でぶつ切りに聞こえないように）
+  function fadeOutAudio(a, ms){
+    if(!a) return;
+    if(ms<=0 || a.paused){ a.pause(); return; }
+    fadingAudios.add(a);
+    const step = a.volume / Math.max(1, Math.round(ms/50));
+    const timer = setInterval(()=>{
+      a.volume = Math.max(0, a.volume - step);
+      if(a.volume<=0){ clearInterval(timer); a.pause(); fadingAudios.delete(a); }
+    },50);
+    a._fadeTimer = timer;
+  }
+  function fadeInAudio(a, target, ms){
+    a.volume = 0;
+    const step = target / Math.max(1, Math.round(ms/50));
+    const timer = setInterval(()=>{
+      if(a!==fileAudio){ clearInterval(timer); return; }   // 途中で切り替わったらフェードアウト側に任せる
+      a.volume = Math.min(target, a.volume + step);
+      if(a.volume>=target) clearInterval(timer);
+    },50);
+  }
+  function stopAll(fadeMs=900){
     if(seq){ clearInterval(seq.timer); const b=seq.bus; try{ b.gain.setTargetAtTime(0,ctx.currentTime,0.12); }catch(e){} setTimeout(()=>b.disconnect(),900); seq=null; }
-    if(fileAudio){ fileAudio.pause(); fileAudio=null; }
+    if(fileAudio){ const a=fileAudio; fileAudio=null; fadeOutAudio(a, fadeMs); }
   }
   function probe(url){
     if(!(url in probeCache)) probeCache[url] = (async()=>{
@@ -625,7 +648,7 @@ const Sound = (() => {
       bgmBus=ctx.createGain(); bgmBus.gain.value=.6; bgmBus.connect(master);
       seBus=ctx.createGain(); seBus.gain.value=.8; seBus.connect(master);
       SE_NAMES.forEach(n=>findFile('se',n).then(u=>{ seFiles[n]=u; }));
-      document.addEventListener('visibilitychange',()=>{ if(document.hidden){ ctx.suspend(); if(fileAudio) fileAudio.pause(); } else { ctx.resume(); if(fileAudio) fileAudio.play().catch(()=>{}); } });
+      document.addEventListener('visibilitychange',()=>{ if(document.hidden){ ctx.suspend(); if(fileAudio) fileAudio.pause(); fadingAudios.forEach(a=>{ clearInterval(a._fadeTimer); a.pause(); }); fadingAudios.clear(); } else { ctx.resume(); if(fileAudio) fileAudio.play().catch(()=>{}); } });
       if(want){ const w=want; cur=null; this.playBGM(w); }
     },
     async playBGM(name){
@@ -633,14 +656,14 @@ const Sound = (() => {
       if(bgmMuted) return;   // ミニゲーム中はときめきBGMを止める（wantだけ覚えて終了後に復帰）
       if(!settings.bgm || !ctx){ stopAll(); cur=null; return; }
       if(cur===name) return;
-      const r=++bgmReq; stopAll(); cur=name;
+      const r=++bgmReq; stopAll(1200); cur=name;
       const url=await findFile('bgm',name);
       if(r!==bgmReq) return;
-      if(url){ fileAudio=new Audio(url); fileAudio.loop=true; fileAudio.volume=.3; fileAudio.play().catch(()=>{}); }
+      if(url){ fileAudio=new Audio(url); fileAudio.loop=true; fileAudio.play().catch(()=>{}); fadeInAudio(fileAudio,.3,1200); }
       else startSynth(name);
     },
-    stopBGM(){ want=null; cur=null; bgmReq++; stopAll(); },
-    duckBGM(on){ if(on){ bgmMuted=true; cur=null; bgmReq++; stopAll(); }
+    stopBGM(){ want=null; cur=null; bgmReq++; stopAll(600); },
+    duckBGM(on){ if(on){ bgmMuted=true; cur=null; bgmReq++; stopAll(250); }
       else { bgmMuted=false; if(want) this.playBGM(want); } },
     refresh(){ const w=want; cur=null; if(w) this.playBGM(w); else stopAll(); },
     se(name){
@@ -4080,7 +4103,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=46;
+const APP_VER=47;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
