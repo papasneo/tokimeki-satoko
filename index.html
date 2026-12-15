@@ -272,6 +272,33 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .splashTxt{display:inline-block;font-size:5cqw;font-weight:bold;animation:blink 1.4s infinite;margin-top:1.4cqh;padding:.8cqh 6cqw;border-radius:5cqw;
   background:linear-gradient(90deg,rgba(142,68,173,.85),rgba(211,95,183,.85));border:.35cqw solid #ffd6ec;box-shadow:0 0 3cqw rgba(255,150,210,.6)}
 .splashSub{font-size:3cqw;opacity:.85;margin-top:1.4cqh;text-align:center;line-height:1.6}
+/* 起動ロゴ演出（ロード画面 #bootLoad の最前面）：ぱぱすアーケード → さいとう presents → さとう → さとこ presents */
+.bootStage{display:flex;flex-direction:column;align-items:center;gap:2.2cqh;text-align:center;padding:0 6cqw}
+.bootLogo{font-size:11cqw;font-weight:900;letter-spacing:.04em;line-height:1.15;opacity:0;transform:scale(.82);
+  background:linear-gradient(#fff 0%,#ffd1ee 32%,#e58ad6 58%,#a35ae0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 .3cqw #fff) drop-shadow(0 .6cqw 0 #5b2a86) drop-shadow(0 0 2.6cqw rgba(211,95,183,.8));
+  transition:opacity .55s ease,transform .55s cubic-bezier(.2,1.6,.4,1)}
+.bootLogoSub{font-size:3.2cqw;letter-spacing:.55em;text-indent:.55em;color:#ffd6ec;opacity:0;transition:opacity .5s ease .15s}
+.bootPresents{display:flex;align-items:baseline;justify-content:center;font-size:7.5cqw;font-weight:900;letter-spacing:.06em;color:#fff;
+  opacity:0;transform:translateY(1.2cqh);transition:opacity .5s ease,transform .5s ease;text-shadow:0 0 2cqw rgba(211,95,183,.65)}
+.bootPresents .bpName{display:inline-flex;align-items:baseline}
+.bootPresents .bpCh{display:inline-block;overflow:hidden;max-width:1.2em;transition:max-width .45s ease,opacity .35s ease,transform .45s ease,color .3s ease}
+.bootPresents .bpWord{font-size:.52em;font-weight:bold;letter-spacing:.18em;color:#ffd6ec;margin-left:.5em}
+.bootStage.step1 .bootLogo{opacity:1;transform:scale(1)}
+.bootStage.step1 .bootLogoSub{opacity:.9}
+.bootStage.step2 .bootPresents{opacity:1;transform:none}
+/* さいとう → さとう：「い」が縮んで消え、残りが寄る */
+.bootStage.step3 .bpDrop{max-width:0;opacity:0;transform:translateY(-.35em) rotate(-14deg)}
+/* さとう → さとこ：「う」が「こ」に替わり、名前全体がピンクに光って大きくなる */
+.bootStage.step4 .bootPresents{transform:scale(1.14)}
+.bootStage.step4 .bpName{color:#ffb3e0;text-shadow:0 0 1cqw #ff8fc7,0 0 3.2cqw rgba(255,79,154,.85)}
+.bootStage.step4 .bpSwap{animation:bpPop .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes bpPop{0%{transform:scale(.4) rotate(-16deg)}60%{transform:scale(1.35) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+.bootSkip{font-size:12px;letter-spacing:.2em;opacity:.55}
+@media (prefers-reduced-motion:reduce){
+  .bootLogo,.bootLogoSub,.bootPresents,.bootPresents .bpCh{transition-duration:.01s}
+  .bootStage.step4 .bpSwap{animation:none}
+}
 #screen.form{background:linear-gradient(#3b1d57,#1d0b2c);padding:calc(env(safe-area-inset-top) + 8cqh) 7cqw 4cqh}
 .form h2{font-size:5.6cqw;text-align:center;margin:0 0 5cqh}
 .form label{display:block;font-size:3.8cqw;margin-bottom:3cqh}
@@ -3811,6 +3838,16 @@ function showSplash(){
   el.screen.innerHTML=`<img class="splashImg" src="images/title.webp" alt="ときめきさとこメモリアル">
     <div class="splashFoot"><div class="tSub">さとこゲーム第三弾</div><div class="splashTxt">タップしてはじめる</div><div class="splashSub">音が出ます<br>（設定でOFFにできます）</div></div>`;
   el.screen.onclick=()=>{ el.screen.onclick=null; Sound.init(); showTitle(); };
+  // 起動ロゴ演出（ロード画面側で再生）が終わったらタイトルへ。タップで終えた場合だけ音を初期化する
+  // （自動で終わった場合は最初のタップで Sound.init され、want に残したタイトルBGMが鳴り始める）。
+  // ロード画面のスクリプトが動かなかった場合は上のタップ画面がそのまま入口になる。
+  let splashDone=false;
+  window.__finishSplash=tapped=>{
+    if(splashDone) return; splashDone=true;
+    el.screen.onclick=null;
+    if(tapped) Sound.init();
+    showTitle();
+  };
 }
 // タイトル画面の背景はキービジュアル title.png（立ち絵 #chara は出さない）
 async function showTitleBg(){
@@ -4103,7 +4140,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=47;
+const APP_VER=48;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -4132,13 +4169,20 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 </script>
 
 <!-- ロード画面（画像プリロード） -->
-<div id="bootLoad" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#1a0f1e,#2b1530);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#ffd6ec;font-family:sans-serif;transition:opacity .5s">
-  <div style="font-size:15px;letter-spacing:.35em;opacity:.85">ときめきさとこメモリアル</div>
-  <div id="bootHeart" style="font-size:44px;line-height:1;transition:transform .4s">♡</div>
+<div id="bootLoad" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 90% at 50% 38%,#3b1d57 0%,#241031 55%,#160a22 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#ffd6ec;font-family:sans-serif;transition:opacity .5s">
+  <div class="bootStage" id="bootStage" aria-label="ぱぱすアーケード さとこ presents">
+    <div>
+      <div class="bootLogo">ぱぱすアーケード</div>
+      <div class="bootLogoSub">PAPAS ARCADE</div>
+    </div>
+    <div class="bootPresents"><span class="bpName"><span class="bpCh">さ</span><span class="bpCh bpDrop">い</span><span class="bpCh">と</span><span class="bpCh bpSwap" id="bpSwap">う</span></span><span class="bpWord">presents</span></div>
+  </div>
+  <div id="bootHeart" style="font-size:30px;line-height:1;transition:transform .4s">♡</div>
   <div style="width:min(70vw,320px);height:8px;border-radius:99px;background:rgba(255,214,236,.18);overflow:hidden">
     <div id="bootBar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ff8fc7,#ffd6ec);transition:width .25s"></div>
   </div>
   <div id="bootPct" style="font-size:13px;opacity:.85">読み込み中… 0%</div>
+  <div class="bootSkip">タップでスキップ</div>
 </div>
 <script>
 (function(){
@@ -4147,14 +4191,36 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
     var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_arcade_win_date.webp", "cg_drunk_knit.webp", "cg_true01_look_up.webp", "cg_true02_turn_smile.webp", "cg_true03_blush.webp", "cg_true04_teary.webp", "cg_true05_confession.webp", "cg_true06_hold_hands.webp", "cg_true07_lean2.webp", "cg_true08_hug2.webp", "cg_true09_kiss2.webp", "cg_true10_after_kiss.webp", "cg_true11_hug_wide.webp", "cg_true12_kiss_wide.webp", "cg_kouryaku01_idea.webp", "cg_kouryaku02_blush.webp", "cg_kouryaku03_confession.webp", "cg_kouryaku04_smile.webp", "cg_gamer01_focus.webp", "cg_gamer02_win.webp", "cg_gamer03_blush.webp", "cg_gamer04_smile.webp", "cg_ramen01_eat.webp", "cg_ramen02_dream.webp", "cg_ramen03_blush.webp", "cg_ramen04_smile.webp", "cg_friend01_thanks.webp", "cg_friend02_ramen.webp", "cg_friend03_walk.webp", "cg_normal01_thanks.webp", "cg_normal02_wave.webp", "cg_normal03_walk.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "sub_ayu.webp", "sub_isogai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
-        heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
+        heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad'),
+        stage = document.getElementById('bootStage'), swap = document.getElementById('bpSwap');
     var pulse = setInterval(function(){ if(heart) heart.style.transform = heart.style.transform==='scale(1.18)' ? 'scale(1)' : 'scale(1.18)'; }, 450);
-    function finish(){
-      if(finished) return; finished = true; clearInterval(pulse);
+    // 起動ロゴ演出：ぱぱすアーケード → さいとう presents → さとう → さとこ presents（約3.6秒）
+    // 読み込み完了と演出完了の両方が揃ったらタイトルへ。タップしたら即スキップしてタイトルへ。
+    var loadDone = false, animDone = false, tapped = false, timers = [];
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function at(ms, fn){ timers.push(setTimeout(fn, reduce ? Math.min(ms, 120) : ms)); }
+    if(stage){
+      at(60,   function(){ stage.classList.add('step1'); });                    // ロゴ登場
+      at(950,  function(){ stage.classList.add('step2'); });                    // さいとう presents
+      at(1850, function(){ stage.classList.add('step3'); });                    // い が消えて さとう
+      at(2600, function(){ if(swap) swap.textContent = 'こ'; stage.classList.add('step4'); });  // さとこ presents
+      at(3600, function(){ animDone = true; maybeFinish(); });
+    } else { animDone = true; }
+    function maybeFinish(){
+      if(finished || !loadDone || !animDone) return;
+      finished = true; clearInterval(pulse);
+      timers.forEach(clearTimeout);
       if(bar) bar.style.width = '100%';
       if(pct) pct.textContent = '読み込み完了！';
-      setTimeout(function(){ if(box){ box.style.opacity = '0'; setTimeout(function(){ box.remove(); }, 550); } }, 250);
+      setTimeout(function(){
+        if(box){ box.style.opacity = '0'; setTimeout(function(){ box.remove(); }, 550); }
+        if(window.__finishSplash) window.__finishSplash(tapped);
+      }, 200);
     }
+    function finish(){ loadDone = true; maybeFinish(); }
+    if(box) box.addEventListener('pointerdown', function(){
+      tapped = true; animDone = true; loadDone = true; maybeFinish();
+    });
     function tick(){
       done++;
       var p = Math.round(done/total*100);
