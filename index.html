@@ -485,7 +485,7 @@ const CG_LABEL = {cg_ramen_date:'ラーメンデート', cg_drunk_knit:'ベロ�
   cg_normal01_thanks:'1年間ありがとう', cg_normal02_wave:'またね！', cg_normal03_walk:'春の街へ'};
 // 衣装バリエーション（satoko_outfit_*.png）。suit はまだ画像が無く、追加されれば自動で使われる。
 const OUTFITS = ['suit','jeans','knit','miniskirt','yukata','onepiece','winter','hoodie','spring','summer','autumn','onepiece_summer','onepiece_winter','hoodie_summer','hoodie_winter'];
-const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...['casual','clean','knit','street','shirt','sporty'].flatMap(o=>['outfit_'+o,'outfit_'+o+'_summer','outfit_'+o+'_winter']), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai'];
+const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...['casual','clean','knit','street','shirt','sporty'].flatMap(o=>['outfit_'+o,'outfit_'+o+'_summer','outfit_'+o+'_winter']), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai', 'sub_ayu', 'sub_isogai'];
 const ENDINGS = [
   {id:'true',     name:'真エンド「オーロラの下で」', bonus:3000, mp:3},
   {id:'kouryaku', name:'案件攻略エンド', bonus:2000, mp:2},
@@ -877,12 +877,11 @@ const N = raw => say('', raw);
 function S(raw, face, vars){ if(vars) raw=vline(raw, vars);
   if(phone.on) return say('さとこ', raw);   // スマホUI中は立ち絵を出さず、吹き出しで表示
   if(face) showChara(face); else if(!el.chara.classList.contains('show')) showChara('normal'); return say('さとこ', raw); }
-// lines: [[表情, セリフ]]。表情の代わりに 'N'＝地の文、'@friend'＝だいちゃん、'@senpai'＝ゆういち、'@boss'＝課長（立ち絵なし）
+// lines: [[表情, セリフ]]。表情の代わりに 'N'＝地の文、'@friend'＝だいちゃん、'@senpai'＝ゆういち、'@ayu'＝あゆちゃん、'@boss'＝磯貝社長
 async function playLines(lines){
   for(const [f,t] of lines){
     if(f==='N') await N(t);
-    else if(f==='@friend' || f==='@senpai') await subSay(f.slice(1), t);
-    else if(f==='@boss'){ hideChara(); await say('課長', t); }
+    else if(f==='@friend' || f==='@senpai' || f==='@ayu' || f==='@boss') await subSay(f.slice(1), t);
     else await S(t,f);
   }
 }
@@ -1026,8 +1025,9 @@ function dateOutfit(sp, key){
   if(sp.outfit==='winter' || sp.outfit==='yukata' || sp.outfit==='miniskirt' || sp.outfit==='hiking') return sp.outfit;
   return sea;   // jeans / knit 系スポットは季節の私服（spring/summer/autumn/winter）
 }
-// 脇役：だいちゃん（情報通の友だち）／ゆういち（ライバルの先輩）
-const SUB_INFO = {friend:{file:'sub_friend', name:'だいちゃん'}, senpai:{file:'sub_senpai', name:'ゆういち'}};
+// 脇役：だいちゃん（情報通の友だち）／ゆういち（ライバルの先輩）／あゆちゃん（さとこの友人、たまに登場）／磯貝社長（全身緑色の服の社長）
+const SUB_INFO = {friend:{file:'sub_friend', name:'だいちゃん'}, senpai:{file:'sub_senpai', name:'ゆういち'},
+  ayu:{file:'sub_ayu', name:'あゆちゃん'}, boss:{file:'sub_isogai', name:'磯貝社長'}};
 const SUB_NAMES = Object.values(SUB_INFO).map(i=>i.name);
 async function showSub(kind){
   phoneClose();
@@ -1037,7 +1037,7 @@ async function showSub(kind){
   el.chara.classList.remove('drunk','miniskirt'); setEmote(null);
   const url=await imgReady(info.file); if(r!==faceReq) return;
   if(url){ await applyCharaImg(info.file, url, r); }
-  else { el.charaImg.hidden=true; el.sil.hidden=false; el.silFace.textContent=kind==='friend'?'🙂':'😎';
+  else { el.charaImg.hidden=true; el.sil.hidden=false; el.silFace.textContent=kind==='friend'?'🙂':kind==='ayu'?'🌸':kind==='boss'?'👔':'😎';
          el.silLabel.innerHTML=`${info.name}<small>仮絵：${info.file}.webp</small>`;
          shownKey=info.file; el.chara.classList.add('show'); }
 }
@@ -1991,15 +1991,15 @@ const MINI = [
       lo:{t:1, r:[['N','手伝ったけど、途中で眠気に負けそうになった…'],['smile','あははっ、ありがと！ あとはわたしがやるね！']], eff:{fatigue:6}}},
     {text:'あたたかい飲み物を置く', t:2, r:[['blush','…ありがと。これでがんばれる。']]},
     {text:'「無理しないでね」と声をかける', t:1, r:[['smile','うん、ありがと！ もうちょっとで終わるから！']]}]},
-  // ---- 仕事のイベント（who:'work'）。課長は「厳しいけど悪い人ではない」描き方。さとこは課長の悪口・愚痴を言わない ----
-  {id:'work_scolded', who:'work', min:2, lines:[['N','課長の席の前で、さとこが資料を手に立っている。'],
+  // ---- 仕事のイベント（who:'work'）。磯貝社長は「厳しいけど悪い人ではない」描き方。さとこは磯貝社長の悪口・愚痴を言わない ----
+  {id:'work_scolded', who:'work', min:2, lines:[['N','磯貝社長の席の前で、さとこが資料を手に立っている。'],
       ['@boss','さとこさん、この資料、先月の数字のままになってるよ。お客さんに出す前に、もう一度見直してね。'],
       ['@boss','…いつも丁寧な仕事をしてくれてるから、気づいてもらえると思って。頼んだよ。'],
       ['N','席にもどってきたさとこは、少ししょんぼりしている。'],['sad','…やっちゃった。確認したつもりだったんだけどな〜。']], opts:[
-    {text:'言葉で励ます', t:2, r:[['N','「課長も、期待してるから言ってくれたんだと思うよ」と伝えた。'],['smile','…うん、そうだよね。課長、ちゃんと見てくれてるんだ。'],['smile','よし、まずはやってみよっか！ 次は完ぺきにする！']]},
+    {text:'言葉で励ます', t:2, r:[['N','「磯貝社長も、期待してるから言ってくれたんだと思うよ」と伝えた。'],['smile','…うん、そうだよね。磯貝社長、ちゃんと見てくれてるんだ。'],['smile','よし、まずはやってみよっか！ 次は完ぺきにする！']]},
     {text:'甘いものを差し入れる', t:3, r:[['N','チョコレートをそっとデスクに置いた。'],['blush','えっ、わたしに？ …ありがと。甘いもので元気出た！'],['smile','よーし、もうひとがんばり！']]},
-    {text:'一緒に資料の直しを手伝う', t:2, r:[['N','ふたりで数字を一つずつ確認して、資料を直した。'],['surprise','もう終わった!? {nick}、天才じゃん！'],['smile','課長にも「よく直したね」って言ってもらえた！ ありがと！']], eff:{kouryaku:2}}]},
-  {id:'work_myresult', who:'work', min:4, lines:[['N','朝礼で、課長がチームの成績を発表した。'],
+    {text:'一緒に資料の直しを手伝う', t:2, r:[['N','ふたりで数字を一つずつ確認して、資料を直した。'],['surprise','もう終わった!? {nick}、天才じゃん！'],['smile','磯貝社長にも「よく直したね」って言ってもらえた！ ありがと！']], eff:{kouryaku:2}}]},
+  {id:'work_myresult', who:'work', min:4, lines:[['N','朝礼で、磯貝社長がチームの成績を発表した。'],
       ['@boss','今週は{name}さんのチームがいちばんの成績だった。お客さんからもお礼のメールが届いてるよ。よくがんばったね。'],
       ['N','席にもどると、さとこが目をきらきらさせて待っていた。'],['surprise','{nick}、すごいね！ 朝礼で名前呼ばれてたじゃん！']], opts:[
     {text:'さとこのアドバイスのおかげだよ', t:3, r:[['blush','えっ、わたし？ …そう言ってもらえると、すっごくうれしい。'],['smile','でも、がんばったのは{nick}だからね！']]},
@@ -2010,7 +2010,7 @@ const MINI = [
     {text:'手分けして一緒にやる', t:3, r:[['N','ふたりで手分けして、資料をまとめきった。'],['smile','終わった〜！ {nick}の作った表、すっごく見やすい！ ほんとにありがと！']], eff:{kouryaku:2, fatigue:8}},
     {text:'進め方を一緒に考える', t:2, r:[['N','作業の順番を整理して、効率のいい段取りを一緒に組み立てた。'],['smile','この順番なら早く終わりそう！ さすが{nick}！']], eff:{kouryaku:3, fatigue:6}},
     {text:'最後まで付き合う', t:3, r:[['N','終わるまで隣で作業を手伝った。帰り道、夜風が気持ちよかった。'],['blush','…今日、{nick}がいてくれて心強かった。ありがと。']], eff:{kouryaku:1, fatigue:10}}]},
-  {id:'work_praised', who:'work', min:8, lines:[['N','昼休み、さとこが小走りでやってきた。'],['smile','{nick}、聞いて聞いて！ この前の案件、課長に「よくまとめてくれた」ってほめてもらえたの！'],
+  {id:'work_praised', who:'work', min:8, lines:[['N','昼休み、さとこが小走りでやってきた。'],['smile','{nick}、聞いて聞いて！ この前の案件、磯貝社長に「よくまとめてくれた」ってほめてもらえたの！'],
       ['smile','チームのみんなが手伝ってくれたおかげなんだけどね。えへへ。']], opts:[
     {text:'すごい！ 一緒に喜ぶ', t:3, r:[['blush','ありがと！ {nick}が一緒に喜んでくれるのが、いちばんうれしいかも。']]},
     {text:'さとこならできると思ってた', t:3, r:[['surprise','ほんと？ …そんなふうに思ってくれてたんだ。'],['blush','うれしいな。']]},
@@ -2103,6 +2103,19 @@ const MINI = [
     {text:'次は絶対勝ちます', r:[['N','その日から、ゲーセン通いにも気合いが入った。']], eff:{game:3}},
     {text:'さとこに特訓を頼む', t:2, r:[['smile','特訓!? いいよ、任せて！ ゆういちさんの癖、知ってるんだ〜！']], eff:{game:2}},
     {text:'お手やわらかに…', r:[['@senpai','やだね。手加減はしない主義だ。']]}]},
+  // ---- あゆちゃん（さとこの友人。本編には深く関わらず、たまに顔を出す。明るく、からかいつつ応援してくれる） ----
+  {id:'ayu_tease', who:'ayu', min:3, lines:[['N','昼休み、さとこの友だちのあゆちゃんが声をかけてきた。'],['@ayu','{nick}さん、さとこちゃんとすごく仲良しだよね〜。'],['@ayu','ふたりでいるところ、よく見かけるよ。ふふ。']], opts:[
+    {text:'照れてごまかす', r:[['@ayu','あはは、顔に出てる〜！ かわいいね。'],['N','あゆちゃんにからかわれて、なんだか顔が熱くなった。']]},
+    {text:'「さとこ、いい人だよね」と言う', t:1, r:[['@ayu','でしょでしょ！ さとこちゃん、すごくいい子なんだよ。'],['@ayu','{nick}さん、大事にしてあげてね。']]},
+    {text:'あゆちゃんとさとこの話を聞く', r:[['@ayu','さとこちゃんとは、よくカフェでおしゃべりするんだ〜。'],['@ayu','今度、みんなでごはん行こうね！']]}]},
+  {id:'ayu_advice', who:'ayu', min:7, lines:[['N','帰り道、あゆちゃんとばったり会った。'],['@ayu','{nick}さん、週末さとこちゃんと出かけるんでしょ？'],['@ayu','さとこちゃん、場所に合わせた服の人を「気が合うな〜」って思うタイプだよ。']], opts:[
+    {text:'服装の相談にのってもらう', r:[['@ayu','うんうん、その場所なら、清潔感のある感じがおすすめ！'],['N','あゆちゃんのアドバイス、すごく参考になった。']], eff:{sense:3}},
+    {text:'さとこの好みを聞く', t:1, r:[['@ayu','紫色のものを見ると、つい手に取っちゃうんだって。'],['@ayu','あと、ラーメンとゲームの話は止まらないよ〜。']]},
+    {text:'お礼にジュースをおごる', r:[['@ayu','やった、ありがと〜！ 応援してるからね！']], eff:{fatigue:-4}}]},
+  {id:'ayu_cheer', who:'ayu', min:13, cond:()=>G.tokimeki>=40, lines:[['N','あゆちゃんが、にこにこしながら近づいてきた。'],['@ayu','ねえねえ、最近さとこちゃん、すごく楽しそうなんだよ。'],['@ayu','{nick}さんのおかげだと思うな〜。ふふ。']], opts:[
+    {text:'「これからも仲良くしたい」と言う', t:1, r:[['@ayu','うんうん、その気持ち、大事にしてね！'],['@ayu','わたしはふたりを応援してるから〜！']]},
+    {text:'照れて頭をかく', r:[['@ayu','あはは、照れてる〜！ さとこちゃんにも言っとこっと。'],['N','あゆちゃんは楽しそうに手を振って行った。']]},
+    {text:'さとこの様子を聞く', r:[['@ayu','この前も「{nick}がさ〜」って、にこにこ話してたよ。'],['@ayu','ほんと、いい感じだと思うな〜。']]}]},
 ];
 
 /* ---------- 季節イベント（その週末をまるごと使う本格イベント。1周で各1回） ----------
@@ -2118,7 +2131,7 @@ const SEASON_EVENTS = {
         lo:{t:1, r:[['N','帯の色を言おうとして、ちょっと迷ってしまった。'],['smile','ふふ、紫だよ！ わたしの色！']]}},
       {text:'夏って感じだね', t:1, r:[['smile','でしょ〜！ 今日は思いっきり夏しよ！']]}]},
     scenes:[
-      {ask:[['smile','屋台いっぱい！ 何からいく？']], opts:[
+      {ask:[['smile','屋台いっぱい！ 何からいく？'],['N','屋台の列で、あゆちゃんとばったり会った。'],['@ayu','さとこちゃん、浴衣かわいい〜！ {nick}さんと一緒なんだね。ふふ、楽しんでね！']], opts:[
         {text:'射的で景品をねらう', stat:'game', need:45,
           hi:{t:3, r:[['N','ねらいすました一発で、カエルのぬいぐるみを撃ち落とした！'],['surprise','すごっ！ …えっ、わたしにくれるの？ 大事にする！']]},
           lo:{t:1, r:[['N','コルクの弾は、景品の横をすり抜けた…'],['smile','おしい〜！ 次はわたしが取ってあげる！']]}},
@@ -2144,7 +2157,7 @@ const SEASON_EVENTS = {
     great:[['blush','…今日のこと、たぶんずっと忘れない。'],['blush','{nick}と来られて、よかった。']],
     outro:[['smile','夏祭り、最高だったね！ 浴衣、また着よっかな。']]},
   trip:{turn:11, title:'社員旅行', bg:'bg_office', outfit:'jeans',
-    intro:[['N','9月の社員旅行。朝、会社の前に集合して、バスで山あいの温泉街へ。'],['smile','旅行だ〜！ {nick}、バスの席となりでいい？']],
+    intro:[['N','9月の社員旅行。朝、会社の前に集合して、バスで山あいの温泉街へ。'],['N','全身緑色の服の磯貝社長が、みんなに声をかけた。'],['@boss','みんな、今日は仕事を忘れて楽しんでくれ。…くれぐれも、羽目を外しすぎないようにな。'],['smile','旅行だ〜！ {nick}、バスの席となりでいい？']],
     scenes:[
       {bg:'bg_cafe', ask:[['N','サービスエリアで休憩。だいちゃんが「バスでなにかやろうぜ」と言い出した。'],['smile','{nick}、なにする？']], opts:[
         {text:'みんなでクイズ大会を仕切る', stat:'kouryaku', need:50,
@@ -2159,7 +2172,7 @@ const SEASON_EVENTS = {
           hi:{t:3, r:[['N','息の合ったダンスに、宴会場が拍手喝采！'],['smile','やったー！ {nick}、最高の相棒！']]},
           lo:{t:1, r:[['N','途中で振り付けを忘れて、ふたりで笑ってごまかした。'],['smile','あははっ、ウケたからオッケー！']]}},
         {text:'即席コントの台本を考える', stat:'sense', need:55,
-          hi:{t:3, r:[['N','「AIと壁打ちする会社員」のコントで、会場が大爆笑。'],['surprise','部長まで笑ってた！ 台本、天才じゃん！']]},
+          hi:{t:3, r:[['N','「AIと壁打ちする会社員」のコントで、会場が大爆笑。'],['surprise','磯貝社長まで笑ってた！ 台本、天才じゃん！']]},
           lo:{t:1, r:[['N','オチがすべった。'],['smile','でもゆういちさんだけ大笑いしてたよ！']]}},
         {text:'さとこに任せて手拍子', t:1, r:[['smile','じゃあ…カエルのものまね！ …えっ、ウケた!?']]}]},
       {bg:'bg_street_night', ask:[['N','宴会のあと、浴衣で温泉街を散歩した。'],['smile','夜風、気持ちいいね。']], opts:[
@@ -2174,7 +2187,7 @@ const SEASON_EVENTS = {
   bonenkai:{turn:17, title:'忘年会', bg:'bg_izakaya', outfit:'knit', night:true,
     intro:[['N','12月の終わり、部署の忘年会。'],['smile','{nick}、今年いちねん、おつかれさま！ 今日は飲もっ！']],
     scenes:[
-      {ask:[['N','幹事のだいちゃんが、段取りでてんてこまいだ。'],['@friend','{nick}、さとこ、ちょっと助けてくれ〜！']], opts:[
+      {ask:[['N','幹事のだいちゃんが、段取りでてんてこまいだ。'],['@friend','{nick}、さとこ、ちょっと助けてくれ〜！'],['@ayu','わたしも手伝うよ〜！ {nick}さん、さとこちゃん、今年も仲良しだったね。ふふ。']], opts:[
         {text:'ビンゴ大会を仕切る', stat:'kouryaku', need:60,
           hi:{t:3, r:[['N','景品の並べ方から進行まで、てきぱき仕切った。'],['smile','{nick}、段取り完璧！ 天才じゃん！']]},
           lo:{t:1, r:[['N','ビンゴの番号を読み上げまちがえた…'],['smile','あははっ、みんな笑ってたからオッケー！']]}},
@@ -2283,6 +2296,12 @@ async function introEvent(){
   await subSay('senpai','さとことはゲーセン仲間だ。ゲームの腕なら、俺に勝てるやつはそういないけどな。');
   hideChara();
   await S('{nick}、ふたりともいい人だよ！ これからよろしくね！','smile');
+  hideChara();
+  await N('そこへ、さとこの友だちがやってきた。');
+  await subSay('ayu','はじめまして！ あゆだよ。さとこちゃんとは大の仲良しなんだ〜。');
+  await subSay('ayu','{nick}さんのこと、さとこちゃんから聞いてるよ。ふふ、よろしくね！');
+  hideChara();
+  await S('あゆちゃんは、わたしの大事な友だちなんだ！','smile');
   hideChara();
 }
 async function weeklySlot(){
@@ -2569,6 +2588,15 @@ async function date(key, invited){
   if(outfitLock==='miniskirt') await N('今日のさとこは、珍しくミニスカート＋黒タイツだ。なんだか新鮮だ。');
   await playLines(sp.intro);
   await styleReaction(sp, style);   // 服装への反応（best +3／good +1／外れ +0）
+  // あゆちゃんと偶然の出会い（1回だけ。からかいつつ応援してくれる）
+  if(G.turn>=3 && !G.miniSeen.ayu_date){
+    G.miniSeen.ayu_date=1;
+    await N('そこへ、さとこの友だちのあゆちゃんが通りかかった。');
+    await subSay('ayu','あれ、さとこちゃん！ …{nick}さんと一緒なんだね。ふふ、いい感じ〜。');
+    await S('あ、あゆちゃん！ …えへへ、今日は{nick}とお出かけなの。','blush');
+    await subSay('ayu','じゃあ、わたしは邪魔しないように行くね。ふたりとも、楽しんで〜！');
+    hideChara();
+  }
   // 反応の「質」（選択肢の t：3=大成功 2=良い 1=いまいち 0=空振り）を TOKI_TABLE でときめき度に換算する。
   // 疲れすぎ・同じスポットの連続は質が1段下がる。
   let pen=0, total=0;
@@ -4052,7 +4080,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=42;
+const APP_VER=43;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -4093,7 +4121,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 (function(){
   try{
     if(typeof Image==='undefined' || !document.body) return;
-    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_arcade_win_date.webp", "cg_drunk_knit.webp", "cg_true01_look_up.webp", "cg_true02_turn_smile.webp", "cg_true03_blush.webp", "cg_true04_teary.webp", "cg_true05_confession.webp", "cg_true06_hold_hands.webp", "cg_true07_lean2.webp", "cg_true08_hug2.webp", "cg_true09_kiss2.webp", "cg_true10_after_kiss.webp", "cg_true11_hug_wide.webp", "cg_true12_kiss_wide.webp", "cg_kouryaku01_idea.webp", "cg_kouryaku02_blush.webp", "cg_kouryaku03_confession.webp", "cg_kouryaku04_smile.webp", "cg_gamer01_focus.webp", "cg_gamer02_win.webp", "cg_gamer03_blush.webp", "cg_gamer04_smile.webp", "cg_ramen01_eat.webp", "cg_ramen02_dream.webp", "cg_ramen03_blush.webp", "cg_ramen04_smile.webp", "cg_friend01_thanks.webp", "cg_friend02_ramen.webp", "cg_friend03_walk.webp", "cg_normal01_thanks.webp", "cg_normal02_wave.webp", "cg_normal03_walk.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
+    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_arcade_win_date.webp", "cg_drunk_knit.webp", "cg_true01_look_up.webp", "cg_true02_turn_smile.webp", "cg_true03_blush.webp", "cg_true04_teary.webp", "cg_true05_confession.webp", "cg_true06_hold_hands.webp", "cg_true07_lean2.webp", "cg_true08_hug2.webp", "cg_true09_kiss2.webp", "cg_true10_after_kiss.webp", "cg_true11_hug_wide.webp", "cg_true12_kiss_wide.webp", "cg_kouryaku01_idea.webp", "cg_kouryaku02_blush.webp", "cg_kouryaku03_confession.webp", "cg_kouryaku04_smile.webp", "cg_gamer01_focus.webp", "cg_gamer02_win.webp", "cg_gamer03_blush.webp", "cg_gamer04_smile.webp", "cg_ramen01_eat.webp", "cg_ramen02_dream.webp", "cg_ramen03_blush.webp", "cg_ramen04_smile.webp", "cg_friend01_thanks.webp", "cg_friend02_ramen.webp", "cg_friend03_walk.webp", "cg_normal01_thanks.webp", "cg_normal02_wave.webp", "cg_normal03_walk.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "sub_ayu.webp", "sub_isogai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
         heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
