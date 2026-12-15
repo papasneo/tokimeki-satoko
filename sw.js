@@ -2,7 +2,7 @@
 // - CACHE（アプリ用）：版ごとに名前が変わり、activate で旧版を削除する。index.html 等の本体用。
 // - VOICE_CACHE（ボイス用）：固定名。版が上がっても消さない（全892件の再ダウンロード防止）。
 // - MEDIA_CACHE（画像・BGM用）：固定名。stale-while-revalidate で同名上書きにも追随する。
-const CACHE = 'tokimeki-satoko-v44';
+const CACHE = 'tokimeki-satoko-v45';
 const VOICE_CACHE = 'tokimeki-voice-v1';
 const MEDIA_CACHE = 'tokimeki-media-v1';
 const KEEP = [CACHE, VOICE_CACHE, MEDIA_CACHE];
@@ -91,6 +91,15 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const path = new URL(e.request.url).pathname;
   if (/\/version\.json$/.test(path)) { e.respondWith(versionFetch(e.request)); return; }
+  // ボイス一覧 manifest.json はネットワーク優先（メディアキャッシュの stale-while-revalidate だと
+  // 更新直後の1回目だけ旧一覧が返り、新しく声を付けたセリフが無音になるため）。失敗時のみキャッシュ。
+  if (/\/audio\/voice\/manifest\.json$/.test(path)) {
+    e.respondWith(fetch(e.request, {cache: 'no-store'}).then(res => {
+      if (res && res.ok) { const c = res.clone(); caches.open(MEDIA_CACHE).then(m => m.put(e.request, c)).catch(() => {}); }
+      return res;
+    }).catch(() => caches.match(e.request, {ignoreSearch: true, ignoreVary: true}).then(hit => hit || Response.error())));
+    return;
+  }
   if (/\/audio\/voice\/[^/]+\.mp3$/.test(path)) { e.respondWith(voiceFetch(e.request)); return; }
   if (/\/(images|audio)\//.test(path)) { e.respondWith(swrFetch(e.request, MEDIA_CACHE)); return; }
   e.respondWith(swrFetch(e.request, CACHE));
