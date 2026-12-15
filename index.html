@@ -534,7 +534,7 @@ async function imgReady(base){ return (base in imgUrl) ? imgUrl[base] : await re
 
 // ---------- 音（Web Audio の簡易BGM/SE。audio/ にファイルを置くと差し替え） ----------
 // 任意のファイル名を使いたいときはここに書く（例: 'bgm_title':'audio/my_song.mp3'）
-const AUDIO_FILES = {};
+const AUDIO_FILES = {'bgm_aurora':'audio/bgm_aurora2.mp3'};
 const Sound = (() => {
   let ctx=null, master, bgmBus, seBus, seq=null, cur=null, want=null, fileAudio=null, bgmReq=0, bgmMuted=false;
   const probeCache = {}, seFiles = {};
@@ -557,7 +557,7 @@ const Sound = (() => {
     night:{tempo:76, tracks:[
       {wave:'sine', vol:.15, notes:parse('A4:1 C5:1 E5:2 | D5:1 C5:1 B4:2 | G4:1 B4:1 D5:2 | C5:3 R:1 | A4:1 C5:1 E5:2 | G5:1 F5:1 E5:2 | D5:1 B4:1 C5:1 D5:1 | A4:4')},
       {wave:'triangle', vol:.12, notes:parse('A2:4 | F2:4 | G2:4 | C3:4 | A2:4 | F2:4 | G2:4 | A2:4')}]},
-    // 真エンドのオーロラ。audio/bgm_aurora.mp3 があればそちらを使う
+    // 真エンドのオーロラ。AUDIO_FILES で audio/bgm_aurora2.mp3（魔王魂 Heavenly ループ版）を使う
     aurora:{tempo:60, tracks:[
       {wave:'sine', vol:.15, notes:parse('E5:2 B5:2 | A5:2 G5:2 | F#5:2 E5:2 | B4:4 | C5:2 G5:2 | F#5:2 E5:2 | D5:2 F#5:2 | E5:4')},
       {wave:'triangle', vol:.12, notes:parse('E3:4 | C3:4 | D3:4 | B2:4 | A2:4 | C3:4 | D3:4 | E3:4')}]},
@@ -4080,7 +4080,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=45;
+const APP_VER=46;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
