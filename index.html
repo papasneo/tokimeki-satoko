@@ -463,7 +463,7 @@ const BG_INFO = {
 };
 // bg_campus は第1段階の背景。第2段階の職場設定では使わない。
 // bg_office / bg_aquarium は画像ファイルが無く、フォールバックのグラデーション表示になる。
-const CG_LABEL = {cg_ramen_date:'ラーメンデート', cg_drunk_knit:'ベロベロさとこ', cg_arcade_win:'ゲーセンで勝利',
+const CG_LABEL = {cg_ramen_date:'ラーメンデート', cg_drunk_knit:'ベロベロさとこ', cg_arcade_win:'ゲーセンで勝利', cg_arcade_win_date:'ゲーセンで勝利（私服）',
   cg_true01_look_up:'オーロラを見上げる横顔', cg_true02_turn_smile:'振り向いて微笑む', cg_true03_blush:'照れて頬を赤らめる', cg_true04_teary:'目を潤ませて',
   cg_true05_confession:'オーロラの下の告白', cg_true06_hold_hands:'手をつないで', cg_true07_lean:'肩に寄りかかって', cg_true08_hug:'ぎゅっとハグ',
   cg_true09_kiss_before:'目を閉じて', cg_true10_after_kiss:'キスのあとのはにかみ',
@@ -1006,7 +1006,9 @@ const OUTFIT_FALLBACK = {spring:'jeans', summer:'onepiece', autumn:'knit',
 // 春＝長袖で春色／夏＝半袖で涼しく／秋＝長袖で秋色／冬＝コート＋マフラー＋ニット（winter は既存絵がそのまま該当）
 function seasonOutfit(){ return season(cal(Math.min(G.turn,CFG.TURNS-1)).month); }
 // デート衣装も季節で着替える。スポットの性格（ワンピース系／パーカー系）は残し、それ以外は季節の私服になる
-function dateOutfit(sp){
+// ただしCGが出る3スポット（ラーメン=hoodie／ゲーセン=jeans／居酒屋=knit）はCGの衣装と合わせるためスポット衣装固定
+function dateOutfit(sp, key){
+  if(key==='ramen' || key==='arcade' || key==='izakaya') return sp.outfit;
   const sea = season(cal(Math.min(G.turn,CFG.TURNS-1)).month);
   if(sp.outfit==='onepiece') return sea==='summer' ? 'onepiece_summer' : sea==='winter' ? 'onepiece_winter' : 'onepiece';
   if(sp.outfit==='hoodie')   return sea==='summer' ? 'hoodie_summer'   : sea==='winter' ? 'hoodie_winter'   : 'hoodie';
@@ -1273,7 +1275,7 @@ const SPOTS = {
     pool:[
       {ask:[['smile','何から遊ぶ？']], opts:[
         {text:'格ゲーで対戦！', stat:'game', need:50,
-          hi:{t:3, cg:'cg_arcade_win', r:[['N','白熱の接戦！ 最後の一撃で、なんと勝利した！'],['surprise','うそ、負けた!? 天才じゃん！ もう1回！']]},
+          hi:{t:3, cg:'cg_arcade_win_date', r:[['N','白熱の接戦！ 最後の一撃で、なんと勝利した！'],['surprise','うそ、負けた!? 天才じゃん！ もう1回！']]},
           lo:{t:1, r:[['N','あっという間に負けてしまった…'],['smile','いい勝負…ってことにしとこ！ コツ、今度教えるね！']]}},
         {text:'クレーンゲーム', stat:'sense', need:40,
           hi:{t:3, r:[['N','ねらいをさだめて…ぬいぐるみを一発でゲット！'],['blush','え、くれるの？ …ありがと。大事にするね。']]},
@@ -2545,7 +2547,7 @@ async function date(key, invited){
   const style=await chooseStyle(sp);   // 出かける前に服装を選ぶ（選ぶまで進まない）
   setBg(sp.bg); Sound.playBGM(key==='izakaya'||key==='illumination'?'night':'date'); updateHUD('デート');
   // レア衣装：ミニスカ＋黒タイツ（滅多に履かない。仲良し以上でたまに）
-  outfitLock = (G.tokimeki>=40 && Math.random()<0.15) ? 'miniskirt' : dateOutfit(sp);
+  outfitLock = (G.tokimeki>=40 && Math.random()<0.15) ? 'miniskirt' : dateOutfit(sp, key);
   await banner(`デート：${sp.name}`);
   if(outfitLock==='miniskirt') await N('今日のさとこは、珍しくミニスカート＋黒タイツだ。なんだか新鮮だ。');
   await playLines(sp.intro);
@@ -2573,14 +2575,15 @@ async function date(key, invited){
   for(const q of qs){
     if(q.mini){ total += await playAmusementMini(q); continue; }
     await playLines(q.ask);
-    if(q.cg && !G.cg[q.cg]){ G.cg[q.cg]=1; await cgScene(q.cg); }
+    // ミニスカレア衣装の日はCGの衣装と合わないため出さず、フラグも立てない（次回通常衣装で出る）
+    if(q.cg && outfitLock!=='miniskirt' && !G.cg[q.cg]){ G.cg[q.cg]=1; await cgScene(q.cg); }
     const o=q.opts[await chooseOpts(q.opts)];
     const res=resolveOpt(o);
     total+=await applyRes(res, pen);
-    if(res.cg && !G.cg[res.cg]){ G.cg[res.cg]=1; await cgScene(res.cg); }
+    if(res.cg && outfitLock!=='miniskirt' && !G.cg[res.cg]){ G.cg[res.cg]=1; await cgScene(res.cg); }
   }
   if(key==='arcade' || key==='vr') total += await satokoDuel(key);
-  if(key==='ramen' && total>=8 && !G.cg.cg_ramen_date){ G.cg.cg_ramen_date=1; await cgScene('cg_ramen_date'); }
+  if(key==='ramen' && total>=8 && outfitLock!=='miniskirt' && !G.cg.cg_ramen_date){ G.cg.cg_ramen_date=1; await cgScene('cg_ramen_date'); }
   if(bored) await S('{nick}、ここ最近よく来てるね！ …次はちがうところも行ってみたいな〜','pout');
   if(total>=9) await S('…今日、すっごく楽しかった。{nick}といると、時間があっという間だね。','blush');
   else if(G.stats[sp.stat]>=50) await S(sp.closeHigh,'smile');
@@ -3563,7 +3566,7 @@ async function trueSweetScene(){
   await showCG('cg_true01_look_up');
   await N('オーロラの光が、となりのさとこの横顔をやさしく照らしている。');
   await showCG('cg_true06_hold_hands');
-  await N('手袋ごしに、さとこの手がそっと重なった。そのまま、きゅっと指をからめる。');
+  await N('さとこの手がそっと重なった。そのまま、きゅっと指をからめる。');
   await S('手、あったかいね。…このまま、はなさないでね？','blush');
   await showCG('cg_true07_lean');
   await N('さとこが、こてんと肩に頭をあずけてくる。');
@@ -3641,7 +3644,9 @@ async function endingRamen(){
   await N('湯気の向こうで、さとこはとびきりの笑顔で笑った。ふたりのラーメン屋台の夢が、ここからはじまる。');
 }
 async function endingFriend(){
-  hideChara(); await showCG('cg_friend01_thanks');
+  hideChara();
+  await N('年度末の仕事を終えて、私服に着替えたさとこと春の街へ出た。');
+  await showCG('cg_friend01_thanks');
   await S('この1年、ほんとにありがと。{nick}と遊んだり、ラーメン食べたり、全部いい思い出！','smile');
   await S('{nick}は、わたしの最高の相棒だよ。','smile');
   await S('来年度も、ずっとよろしくね！ 約束！','smile');
@@ -3977,7 +3982,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=36;
+const APP_VER=37;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -4018,7 +4023,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 (function(){
   try{
     if(typeof Image==='undefined' || !document.body) return;
-    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_drunk_knit.webp", "cg_true01_look_up.webp", "cg_true02_turn_smile.webp", "cg_true03_blush.webp", "cg_true04_teary.webp", "cg_true05_confession.webp", "cg_true06_hold_hands.webp", "cg_true07_lean.webp", "cg_true08_hug.webp", "cg_true09_kiss_before.webp", "cg_true10_after_kiss.webp", "cg_kouryaku01_idea.webp", "cg_kouryaku02_blush.webp", "cg_kouryaku03_confession.webp", "cg_kouryaku04_smile.webp", "cg_gamer01_focus.webp", "cg_gamer02_win.webp", "cg_gamer03_blush.webp", "cg_gamer04_smile.webp", "cg_ramen01_eat.webp", "cg_ramen02_dream.webp", "cg_ramen03_blush.webp", "cg_ramen04_smile.webp", "cg_friend01_thanks.webp", "cg_friend02_ramen.webp", "cg_friend03_walk.webp", "cg_normal01_thanks.webp", "cg_normal02_wave.webp", "cg_normal03_walk.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
+    var files = ["ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_arcade_win_date.webp", "cg_drunk_knit.webp", "cg_true01_look_up.webp", "cg_true02_turn_smile.webp", "cg_true03_blush.webp", "cg_true04_teary.webp", "cg_true05_confession.webp", "cg_true06_hold_hands.webp", "cg_true07_lean.webp", "cg_true08_hug.webp", "cg_true09_kiss_before.webp", "cg_true10_after_kiss.webp", "cg_kouryaku01_idea.webp", "cg_kouryaku02_blush.webp", "cg_kouryaku03_confession.webp", "cg_kouryaku04_smile.webp", "cg_gamer01_focus.webp", "cg_gamer02_win.webp", "cg_gamer03_blush.webp", "cg_gamer04_smile.webp", "cg_ramen01_eat.webp", "cg_ramen02_dream.webp", "cg_ramen03_blush.webp", "cg_ramen04_smile.webp", "cg_friend01_thanks.webp", "cg_friend02_ramen.webp", "cg_friend03_walk.webp", "cg_normal01_thanks.webp", "cg_normal02_wave.webp", "cg_normal03_walk.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
         heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad');
