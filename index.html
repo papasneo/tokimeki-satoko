@@ -37,9 +37,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
    ミニスカ＋黒タイツ（絵の高さの約55〜68%＝画面69〜85cqh）がメッセージウィンドウ上端（上から72cqh）の少し上まで見え、
    下半身はメッセージウィンドウの後ろへ沈める。窓の下の隙間（ツールバー周り）から脚が覗かないよう、窓の裏でフェードアウトさせる。
    脇役（だいちゃん/ゆういち）も同じ #chara を使うので同じフレーミングになる。 */
-#chara{position:absolute;left:0;right:0;top:calc(6cqh + env(safe-area-inset-top));height:118cqh;display:flex;justify-content:center;align-items:flex-start;isolation:isolate;
+#chara{position:absolute;left:0;right:0;top:calc(8cqh + env(safe-area-inset-top));height:104cqh;display:flex;justify-content:center;align-items:flex-start;isolation:isolate;
   opacity:0;transform:translateY(1.5cqh);transition:opacity .3s,transform .3s,top .3s,height .3s;pointer-events:none;
-  -webkit-mask-image:linear-gradient(#000 68cqh,transparent 76cqh);mask-image:linear-gradient(#000 68cqh,transparent 76cqh)}
+  -webkit-mask-image:linear-gradient(#000 62cqh,transparent 70cqh);mask-image:linear-gradient(#000 62cqh,transparent 70cqh)}
 /* ミニスカ＋黒タイツ衣装だけ少し引いて、黒タイツ（絵の55〜68%）が窓の上に見える構図にする */
 #chara.miniskirt{top:calc(4cqh + env(safe-area-inset-top));height:106cqh;
   -webkit-mask-image:linear-gradient(#000 66cqh,transparent 74cqh);mask-image:linear-gradient(#000 66cqh,transparent 74cqh)}
@@ -49,8 +49,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
    声の大きさで弾み、無音部分では止まる。使えない環境では固定の上下動にフォールバック */
 #chara.talking #charaImg{transform-origin:50% 0}
 #chara.talking:not(.talkVol) #charaImg{animation:talk .62s ease-in-out infinite}
-#chara.talking.talkVol #charaImg{transform:translateY(calc(var(--talk,0) * -7px)) scale(calc(1 + var(--talk,0) * .014));transition:transform .06s linear}
-@keyframes talk{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.006)}}
+#chara.talking.talkVol #charaImg{transform:translateY(calc(var(--talk,0) * -2px));transition:transform .06s linear}
+@keyframes talk{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
 @media (prefers-reduced-motion:reduce){#chara.talking #charaImg{animation:none;transform:none;transition:none}}
 /* タイトル画面中：全身表示。キャラは右寄せ・画面下部に接地（ロゴ・ボタンと重ならない） */
 /* タイトル画面・スプラッシュ中は立ち絵を出さない（キービジュアル title.png が主役。立ち絵が背景の家具に乗って見えるのを防ぐ） */
@@ -101,7 +101,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
   padding:calc(env(safe-area-inset-top) + 1.4cqh) 3cqw 3cqh;background:linear-gradient(rgba(30,12,48,.85),rgba(30,12,48,0))}
 #hudDate{font-size:4.6cqw;font-weight:bold;text-shadow:0 0 1cqw #000}
 #hudPhase{display:inline-block;margin-top:.5cqh;font-size:3cqw;background:#8e44ad;padding:.2cqh 2.4cqw;border-radius:3cqw}
-.fat{display:flex;align-items:center;gap:1.5cqw;margin-top:.8cqh;font-size:2.8cqw}
+.fat{display:flex;align-items:center;gap:1.5cqw;margin-top:.8cqh;font-size:3.2cqw;font-weight:bold;background:rgba(30,12,48,.55);padding:.5cqh 2cqw;border-radius:2.5cqw;width:fit-content}
+.fat .bar{width:26cqw;height:1.7cqh}
+.fat.warn{color:#ffd76a}
+.fat.danger{color:#fff;background:rgba(160,20,40,.75);animation:fatBlink .8s infinite}
+@keyframes fatBlink{0%,100%{box-shadow:0 0 0 rgba(255,60,60,0)}50%{box-shadow:0 0 3cqw rgba(255,60,60,.95)}}
+@media (prefers-reduced-motion:reduce){.fat.danger{animation:none}}
+#goalHint{margin-top:.6cqh;font-size:2.7cqw;color:#ffd6ec;text-shadow:0 0 1cqw #000;text-align:right}
 .bar{position:relative;width:22cqw;height:1.2cqh;background:rgba(255,255,255,.25);border-radius:1cqh;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:1cqh;transition:width .5s,background .5s}
 #fatTxt{min-width:12cqw}
@@ -126,7 +132,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .srow .bar .goal{position:absolute;left:60%;top:0;bottom:0;width:.3cqw;background:rgba(255,255,255,.6)}
 
 /* メッセージ・選択肢・ツールバー */
-#msg{position:absolute;left:3cqw;right:3cqw;bottom:8cqh;height:20cqh;z-index:6;background:rgba(36,16,56,.88);border:.5cqw solid #b57edc;border-radius:3cqw;
+#msg{position:absolute;left:3cqw;right:3cqw;bottom:8cqh;height:20cqh;z-index:6;background:rgba(36,16,56,.97);border:.5cqw solid #b57edc;border-radius:3cqw;
   padding:3.2cqh 4.5cqw 2cqh;box-shadow:0 0 3cqw rgba(181,126,220,.45)}
 #msg.hidden{display:none}
 #msgName{position:absolute;top:-2.4cqh;left:4cqw;background:linear-gradient(90deg,#8e44ad,#d35fb7);padding:.5cqh 4cqw;border-radius:5cqw;font-size:3.8cqw;font-weight:bold}
@@ -401,7 +407,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
     <div class="hl">
       <div id="hudDate">4月 第1週</div>
       <div id="hudPhase">平日</div>
-      <div class="fat"><span>疲れ</span><div class="bar"><i id="fatBar"></i></div><span id="fatTxt">元気</span></div>
+      <div class="fat" id="fatBox"><span id="fatIcon">💪</span><span>疲れ</span><div class="bar"><i id="fatBar"></i></div><span id="fatTxt">元気</span></div>
     </div>
     <div class="hr">
       <div class="heartRow">
@@ -416,6 +422,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
         </div>
       </div>
       <div class="bar" id="tokiBar"><i id="tokiBarFill"></i></div>
+      <div id="goalHint">🎯 年度末までにときめきを上げよう</div>
     </div>
   </div>
   <div id="statsPanel" hidden></div>
@@ -450,14 +457,14 @@ const CFG = {
   MONTHS: [4,5,6,7,8,9,10,11,12,1,2,3],          // 各月2ターン（前半・後半）
   START_STAT: 10, START_TOKIMEKI: 5, STAT_MAX: 100,
   CMD_GAIN: [10, 13],          // 育成コマンドの上昇量（ランダム幅）
-  CMD_FATIGUE: 22,             // 育成コマンドの疲れ
-  REST_RECOVER: 60,            // 平日「休む」の回復量
-  WEEKEND_REST: 25,            // 週末ゆっくりの回復量
-  DATE_FATIGUE: 8,             // デートの疲れ
+  CMD_FATIGUE: 15,             // 育成コマンドの疲れ
+  REST_RECOVER: 70,            // 平日「休む」の回復量
+  WEEKEND_REST: 35,            // 週末ゆっくりの回復量
+  DATE_FATIGUE: 5,             // デートの疲れ
   EVENT_FATIGUE: 6,            // 季節イベントの疲れ
-  FATIGUE_TIRED: 50, TIRED_MULT: 0.8,           // 疲れ50以上で効果0.8倍
-  FATIGUE_EXHAUSTED: 80, EXHAUSTED_MULT: 0.5,   // 疲れ80以上で効果0.5倍・デート失敗しやすい
-  REPEAT_MULT: 0.6, REPEAT_FATIGUE: 6,          // 同じコマンド連続のペナルティ
+  FATIGUE_TIRED: 60, TIRED_MULT: 0.85,           // 疲れ50以上で効果0.8倍
+  FATIGUE_EXHAUSTED: 85, EXHAUSTED_MULT: 0.6,   // 疲れ80以上で効果0.5倍・デート失敗しやすい
+  REPEAT_MULT: 0.6, REPEAT_FATIGUE: 4,          // 同じコマンド連続のペナルティ
   CAMEO_RATE: 0.2,             // 育成中にさとこが顔を出す確率（ときめき+1）
   INVITE_MIN_TOKI: 15, INVITE_BASE: 0.08, INVITE_PER_TOKI: 0.005,   // さとこから誘われる確率（v10イベント増量パックで頻度アップ）
   ACCEPT_BASE: 0.55, ACCEPT_PER_TOKI: 0.005, ACCEPT_STAT_BONUS: 0.1,  // デートOK率
@@ -509,7 +516,7 @@ const CG_LABEL = {cg_ramen_date:'ラーメンデート', cg_drunk_knit:'ベロ�
   cg_friend01_thanks:'最高の相棒', cg_friend02_ramen:'全部のせで締め！', cg_friend03_walk:'春の街を並んで',
   cg_normal01_thanks:'1年間ありがとう', cg_normal02_wave:'またね！', cg_normal03_walk:'春の街へ'};
 // 衣装バリエーション（satoko_outfit_*.png）。suit はまだ画像が無く、追加されれば自動で使われる。
-const OUTFITS = ['suit','jeans','knit','miniskirt','yukata','onepiece','winter','hoodie','spring','summer','autumn','onepiece_summer','onepiece_winter','hoodie_summer','hoodie_winter'];
+const OUTFITS = ['suit','jeans','knit','miniskirt','yukata','onepiece2','winter','hoodie','spring','summer','autumn','onepiece_summer2','onepiece_winter2','hoodie_summer','hoodie_winter'];
 const ALL_IMAGES = [...Object.keys(FACES).map(f=>'satoko_'+f), ...OUTFITS.map(o=>'satoko_outfit_'+o), ...['casual','clean','knit','street','shirt','sporty'].flatMap(o=>['outfit_'+o,'outfit_'+o+'_summer','outfit_'+o+'_winter']), ...Object.keys(BG_INFO), ...Object.keys(CG_LABEL), 'sub_friend', 'sub_senpai', 'sub_ayu', 'sub_isogai'];
 const ENDINGS = [
   {id:'true',     name:'真エンド「オーロラの下で」', bonus:3000, mp:3},
@@ -544,7 +551,7 @@ const KEY = {auto:'tsm_autosave', slot:i=>'tsm_slot'+i, read:'tsm_read', rec:'ts
 const MP_STAT = 3, MP_MAX_PER_STAT = 10;
 // 旧・消費型で保存されたデータ（pts < earned）は pts = max(pts, earned) へ寄せて救済（過去に使った分も戻る）
 function mpLoad(){ const d=LS.get(KEY.mp,null)||{}; const pool=Math.max(0, d.pts|0, d.earned|0); return {pts:pool, earned:pool}; }
-const settings = Object.assign({bgm:true, se:true, voice:true, speed:'normal'}, LS.get(KEY.set, {}));
+const settings = Object.assign({bgm:true, se:true, voice:true, speed:'normal', talk:true}, LS.get(KEY.set, {}));
 const TEXT_SPEED = {slow:55, normal:30, fast:12, instant:0};
 
 // ---------- 画像（images/ に置くだけで差し替え） ----------
@@ -770,7 +777,7 @@ const Voice = (()=>{
   const reducedMotion=()=>{ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
   function talk(on){
     try{
-      el.chara.classList.toggle('talking', !!on);
+      el.chara.classList.toggle('talking', !!on && settings.talk!==false);
       if(!on){ el.chara.classList.remove('talkVol'); el.chara.style.removeProperty('--talk');
         if(talkRaf) cancelAnimationFrame(talkRaf); talkRaf=0; talkLevel=0; }
     }catch(e){}
@@ -1058,8 +1065,8 @@ function phoneBubble(side, text){
 }
 function phoneScroll(){ el.phoneChat.scrollTop=el.phoneChat.scrollHeight; }
 // 季節衣装が未生成のときの代替（画像が揃えば自動で季節版が使われる）
-const OUTFIT_FALLBACK = {spring:'jeans', summer:'onepiece', autumn:'knit',
-  onepiece_summer:'onepiece', onepiece_winter:'onepiece', hoodie_summer:'hoodie', hoodie_winter:'winter'};
+const OUTFIT_FALLBACK = {spring:'jeans', summer:'onepiece2', autumn:'knit',
+  onepiece_summer2:'onepiece2', onepiece_winter2:'onepiece2', hoodie_summer:'hoodie', hoodie_winter:'winter'};
 // 季節の私服（休日のLINEや、スポット衣装が無いときに使う）
 // 春＝長袖で春色／夏＝半袖で涼しく／秋＝長袖で秋色／冬＝コート＋マフラー＋ニット（winter は既存絵がそのまま該当）
 function seasonOutfit(){ return season(cal(Math.min(G.turn,CFG.TURNS-1)).month); }
@@ -1068,7 +1075,7 @@ function seasonOutfit(){ return season(cal(Math.min(G.turn,CFG.TURNS-1)).month);
 function dateOutfit(sp, key){
   if(key==='ramen' || key==='arcade' || key==='izakaya') return sp.outfit;
   const sea = season(cal(Math.min(G.turn,CFG.TURNS-1)).month);
-  if(sp.outfit==='onepiece') return sea==='summer' ? 'onepiece_summer' : sea==='winter' ? 'onepiece_winter' : 'onepiece';
+  if(sp.outfit==='onepiece2') return sea==='summer' ? 'onepiece_summer2' : sea==='winter' ? 'onepiece_winter2' : 'onepiece2';
   if(sp.outfit==='hoodie')   return sea==='summer' ? 'hoodie_summer'   : sea==='winter' ? 'hoodie_winter'   : 'hoodie';
   if(sp.outfit==='winter' || sp.outfit==='yukata' || sp.outfit==='miniskirt' || sp.outfit==='hiking') return sp.outfit;
   return sea;   // jeans / knit 系スポットは季節の私服（spring/summer/autumn/winter）
@@ -1132,7 +1139,13 @@ function updateHUD(phase){
   $('#tokiBarFill').style.width=G.tokimeki+'%';
   const f=G.fatigue, fb=$('#fatBar');
   fb.style.width=f+'%'; fb.style.background = f>=CFG.FATIGUE_EXHAUSTED?'#ff5a5a':f>=CFG.FATIGUE_TIRED?'#ffb347':'#7ddc8a';
-  $('#fatTxt').textContent = f>=CFG.FATIGUE_EXHAUSTED?'へとへと':f>=CFG.FATIGUE_TIRED?'お疲れぎみ':'元気';
+  $('#fatTxt').textContent = f>=CFG.FATIGUE_EXHAUSTED?'へとへと！休もう':f>=70?'かなり疲れてる':f>=CFG.FATIGUE_TIRED?'お疲れぎみ':'元気';
+  const fatBox=$('#fatBox');
+  if(fatBox){ fatBox.classList.toggle('danger', f>=70);
+    fatBox.classList.toggle('warn', f>=CFG.FATIGUE_TIRED && f<70);
+    $('#fatIcon').textContent = f>=70?'⚠️':f>=CFG.FATIGUE_TIRED?'💦':'💪'; }
+  const gh=$('#goalHint');
+  if(gh) gh.textContent = G.turn>=CFG.TURNS ? '🎯 年度末！' : `🎯 年度末まであと${CFG.TURNS-G.turn}ターン・ときめきを上げよう`;
   if(!el.stats.hidden) renderStats();
 }
 function renderStats(){
@@ -1168,7 +1181,10 @@ function touchContact(){ if(!G) return; G.lastContactTurn=G.turn; G.auraOn=false
 function auraTick(){
   if(!G || G.turn<CFG.LONELY_TURNS) return;
   if(auraActive()){
-    if(!G.auraOn){ G.auraOn=true; toast('さとこが少しさみしそう…。デートかメッセージで声をかけてあげよう'); }
+    if(!G.auraOn){ G.auraOn=true;
+      if(!G.auraExplained){ G.auraExplained=true;
+        toast('💜さみしいオーラ発生！ しばらく連絡がないと、さとこがさみしくなってときめきが少しずつ下がっちゃう。週末にメッセージ1通かデートで晴れるよ');
+      } else toast('さとこが少しさみしそう…。デートかメッセージで声をかけてあげよう'); }
     addTokimeki(-CFG.LONELY_DECAY);
   }
 }
@@ -1429,7 +1445,7 @@ const SPOTS = {
           lo:{t:1, r:[['N','気づいたら揚げ物ばかり頼んでいた…'],['smile','あははっ、茶色い！ でもおいしい！']]}},
         {text:'全部たのむ', t:1, r:[['surprise','全部!? …あははっ、食べきれるかな！']]}]},
     ]},
-  cafe:{name:'カフェ', bg:'bg_cafe', stat:'sense', outfit:'onepiece', unlock:10, best:'shirt', good:['knit','clean','casual'],
+  cafe:{name:'カフェ', bg:'bg_cafe', stat:'sense', outfit:'onepiece2', unlock:10, best:'shirt', good:['knit','clean','casual'],
     intro:[['smile','このカフェ、落ち着くんだよね〜！']],
     accept:['カフェ!? 行く！ ゆっくりおしゃべりしよ！','いいね！ 新しいカフェ、気になってたんだ！'],
     invite:'ねえ{nick}、今度の週末カフェ行かない？ ゆっくりおしゃべりしたいな〜。',
@@ -1790,7 +1806,7 @@ const SPOTS = {
         {text:'次のステージを選ぶ', t:2, r:[['smile','いいね！ 次はどんな世界かな〜！']]},
         {text:'お弁当の話をする', t:1, r:[['smile','あははっ、おなかすいたね！ あとで食べよ！']]}]},
     ]},
-  mall:{name:'ショッピングモール', bg:'bg_mall', stat:'sense', outfit:'onepiece', unlock:0, need:['sense',15], best:'clean', good:['shirt','casual','street'],
+  mall:{name:'ショッピングモール', bg:'bg_mall', stat:'sense', outfit:'onepiece2', unlock:0, need:['sense',15], best:'clean', good:['shirt','casual','street'],
     intro:[['smile','モールだ〜！ 見たいお店、いっぱいあるんだ！']],
     accept:['ショッピング!? 行く行く！ お店、まわりたいところあるんだ！','いいね！ ウィンドウショッピング、大好き！'],
     invite:'ねえ{nick}、今度の週末モール行かない？ 気になるお店がいっぱいあるんだ！',
@@ -1823,7 +1839,7 @@ const SPOTS = {
         {text:'そのまま話を続ける', t:2, r:[['smile','ふふっ、気づいてないみたいに話すんだから。']]},
         {text:'バランスをくずしてよろける', t:0, r:[['surprise','あっ、だいじょうぶ!? …ふふっ、びっくりした！']]}]},
     ]},
-  italian:{name:'イタリアンレストラン', bg:'bg_italian', stat:'sense', outfit:'onepiece', unlock:50, best:'clean', good:['shirt','knit'],
+  italian:{name:'イタリアンレストラン', bg:'bg_italian', stat:'sense', outfit:'onepiece2', unlock:50, best:'clean', good:['shirt','knit'],
     intro:[['blush','わ…すてきなお店。今日はちょっと、特別な日みたいだね。']],
     accept:['イタリアン!? 行く！ ちょっとおしゃれして行くね！','いいね！ あのお店、ずっと気になってたんだ！'],
     invite:'ねえ{nick}、今度の週末、気になってたイタリアンのお店に行かない？ ちょっと特別な感じのところなんだ。',
@@ -2256,7 +2272,7 @@ const SEASON_EVENTS = {
     ],
     great:[['blush','…今年、{nick}に会えて、ほんとによかった。'],['blush','来年も、となりにいてね。']],
     outro:[['smile','おつかれさま！ よいお年を…って、まだ早いか！ ふふ。']]},
-  valentine:{turn:20, title:'バレンタイン', bg:'bg_office', outfit:'onepiece',
+  valentine:{turn:20, title:'バレンタイン', bg:'bg_office', outfit:'onepiece2',
     intro:[['N','2月14日。仕事終わり、さとこに呼び止められた。'],['blush','{nick}、ちょっといい？ …はい、これ。手作りチョコ。']],
     scenes:[
       {ask:[['blush','…初めて作ったから、形はちょっと…。ど、どうかな？']], opts:[
@@ -2297,11 +2313,43 @@ async function mainFlow(){
   await yearEnd();
 }
 
+// ---------- チュートリアル（プロローグ後＋タイトルから見直し可） ----------
+const TUTORIAL_HTML = `
+<div style="line-height:1.75">
+<p><b>🎯 目標</b><br>4月から翌年3月までの1年間（全24ターン）。同僚のさとこと仲良くなって、<b>年度末までに「ときめき度」を上げる</b>のが目標だよ。ときめきが高いほど、年度末の結末が良くなる。画面右上のハートと「年度末まであと○ターン」が目安だよ。</p>
+<p><b>📅 1ターンの流れ</b><br>1ターン＝約2週間。<b>平日</b>はコマンドを選んで能力をみがき、<b>週末</b>はさとこをデートに誘ったり、メッセージを送ったりして過ごそう。デートは誘った翌週末に行く「予約制」だよ。</p>
+<p><b>💪 5つの能力を上げると何がある？</b><br>
+・<b>攻略力</b>（AIと壁打ち）：仕事イベントやデートの選択肢で成功しやすくなる<br>
+・<b>ゲーム力</b>（ゲーセン通い）：VR体験が解放（30〜）。対戦ミニゲームのスコア倍率も上がる<br>
+・<b>グルメ力</b>（ラーメン食べ歩き）：ラーメン屋・居酒屋の選択肢で成功しやすくなる<br>
+・<b>体力</b>（ランニング）：ボーリングが解放（25〜）。遊園地やハイキングでも活躍<br>
+・<b>センス</b>（おしゃれ研究）：ショッピングモール（15〜）・カラオケ（25〜）が解放。服装選びも大事<br>
+能力が高いと、デートやイベントで「能力勝負」の選択肢に成功して、ときめきが大きく上がるよ。</p>
+<p><b>💗 ときめきが上がると</b><br>新しいデート先が解放される（カフェ10〜、動物園・ハイキング15〜、居酒屋20〜、遊園地25〜、水族館40〜、イタリアン50〜、イルミネーション60〜）。特別な場面の<b>スチル（一枚絵）</b>も増えていくよ。見たスチルはタイトルの「図鑑」でいつでも見直せる。忘年会みたいな可愛い場面も、仲良くなるほど増えていくよ。</p>
+<p><b>😴 疲れに注意</b><br>平日コマンドやデートで疲れがたまる。画面左上の疲れゲージが黄色・赤くなったら要注意。疲れすぎると能力の伸びが悪くなったり、デートを断られやすくなったりする。平日の「休む」や週末のんびりで回復しよう。無理せず、デートの前は元気でいるのがコツ。</p>
+<p><b>💜 さみしいオーラ</b><br>しばらくデートもメッセージもないと、さとこがさみしくなって「さみしいオーラ」が発生し、ときめきが少しずつ下がっちゃう。週末にメッセージを1通送るか、デートに誘えば晴れるよ。</p>
+<p><b>👔 服装選び</b><br>デートの前に服装を選ぶよ。場所の雰囲気に合った服装だと、さとこが喜んでときめきが上がる。</p>
+</div>`;
+function openTutorial(back){
+  openPanel('あそびかた', body=>{ body.innerHTML=TUTORIAL_HTML; }, back);
+}
+async function showTutorial(){
+  if(typeof window!=='undefined' && window.__SIM) return;
+  await new Promise(res=>{
+    openTutorial();
+    const b=el.ovFoot.querySelector('button');
+    if(b){ b.textContent='わかった！'; b.onclick=e=>{ e.stopPropagation(); Sound.se('select'); closePanel(); res(); }; }
+    else res();
+  });
+}
+
 async function prologue(){
   setBg('bg_office'); Sound.playBGM('daily'); updateHUD('プロローグ'); hideChara();
   outfitLock='suit';
   await banner('4月 プロローグ');
-  await N('4月、新年度のはじまり。オフィスのロビーに、春の光が差し込んでいる。');
+  await N('4月、新年度のはじまり。今日からこの部署に配属された。緊張で、少しだけ手のひらに汗がにじむ。');
+  await N('（新しい職場、新しい同僚たち。うまくやっていけるだろうか。……いや、まずは笑顔で挨拶だ）');
+  await N('オフィスのロビーに、春の光が差し込んでいる。そこへ、明るい声が響いた。');
   await S('あ、もしかして同じ部署の人？','surprise');
   await S('はじめまして！ わたしは、さとこ。お名前は？','smile');
   await N('「{name}です」と名乗った。');
@@ -2311,8 +2359,9 @@ async function prologue(){
   await S('あとね、夢があるの。いつか北欧で、オーロラを見ること！','smile');
   await S('…って、初対面でいきなり語っちゃった。えへへ。よし、まずはやってみよっか！','blush');
   hideChara();
+  await N('（同僚のさとこ。明るくて、なんだか放っておけない人だ。この1年、仕事もプライベートも全力でいこう）');
   await N('こうして、さとことの1年間が始まった。');
-  await N('【あそびかた】1ターンは約2週間。平日はコマンドで能力をみがき、週末はさとこをデートに誘おう。疲れたら休むのも大事！');
+  await showTutorial();
 }
 
 async function weekday(){
@@ -2492,7 +2541,7 @@ async function weekend(){
       // 誘いはLINEで送る（スマホUI）。まず自分から空きを聞くメッセージを送り、さとこの返信を吹き出しで出す
       const lastTurn = G.turn>=CFG.TURNS-1;   // 最終ターンは「来週」が無いので、予約にせずその週末に行く
       phoneOpen();
-      const ask=`${lastTurn?'今週末':'来週の週末'}、空いてる？ ${sp.name}に行ってみたいんやけど、どう？`;
+      const ask=`${lastTurn?'今週末':'来週の週末'}、空いてる？ ${sp.name}に行ってみたいんだけど、どうかな？`;
       pushLog('', '▶ '+ask, true); phoneBubble('out', ask);
       Sound.se('phone'); await wait(500);
       const lock=spotLock(sp);
@@ -2838,7 +2887,7 @@ async function mgPlay(kind, opt){
   const cityUrl = kind === 'flap' ? await imgReady('mg_bg_city') : null;
   const stageUrl = kind === 'rhythm' ? await imgReady('mg_bg_stage') : null;
   const spriteUrl = kind === 'flap' ? await imgReady('satoko_outfit_hoodie') : null;
-  const stageSatokoUrl = kind === 'rhythm' ? await imgReady('satoko_outfit_onepiece') : null;
+  const stageSatokoUrl = kind === 'rhythm' ? await imgReady('satoko_outfit_onepiece2') : null;
   guard(id);
   hideChara(); msgHide();
   box.innerHTML = `<div class="mgHud" id="mgHud"></div><canvas id="mgCanvas" width="${MG_W}" height="${MG_H}"></canvas>
@@ -3326,9 +3375,29 @@ function mgPreload(){
     ['fever.mp3','saikyo.mp3','aikudasaimase.mp3'].forEach((f,i) =>
       setTimeout(() => { try{ fetch('https://papasneo.github.io/satoko-neon-live/' + f).then(r => r.blob()).catch(() => {}); }catch(e){} }, 2500 + i * 2000)); }
 }
+// 対戦ミニゲームの操作説明（開始前に表示、タップで開始）
+async function mgTutorial(kind, opt){
+  const box = $('#mgame');
+  hideChara(); msgHide();
+  box.classList.remove('preload'); box.hidden = false;
+  const how = kind === 'flap'
+    ? '👆 <b>長押しで上昇、離すと下降</b><br>障害物をよけながら、ハートを集めて飛ぼう。<br>制限時間は<b>45秒</b>。遠くまで飛んでコインを集めるほど高得点だよ。'
+    : '🎵 <b>リズムに合わせてタップ</b><br>流れてくるノーツが判定ラインに重なった瞬間に、左右のレーンをタップしよう。<br>制限時間は<b>45秒</b>。コンボをつなぐほど高得点だよ。';
+  const ov = document.createElement('div');
+  ov.innerHTML = `<div class="mgLoad"><div class="mgTitle">${esc(opt.title)}</div>
+    <div class="mgLoadNote" style="font-size:4.2cqw;line-height:1.8;color:#fff">${how}<br>🎯 目標スコア <b style="color:#ffe38a">${opt.target.toLocaleString()}点</b>（ゲーム力が高いほど倍率アップ）</div>
+    <div class="mgTap">タップでスタート</div></div>`;
+  box.appendChild(ov);
+  await new Promise(res => {
+    const t = setTimeout(res, 20000);
+    ov.addEventListener('pointerdown', () => { clearTimeout(t); res(); }, { once:true });
+  });
+  ov.remove();
+}
 async function mgEmbed(kind, opt){
   if(typeof window !== 'undefined' && window.__SIM) return mgPlay(kind, { ...opt, target: opt.simTarget || opt.target });
   Sound.duckBGM(true);   // ロード画面中からときめきBGMを止め、本物の音楽だけにする
+  await mgTutorial(kind, opt);
   MG_DUEL_ACTIVE = true;
   try{ return await mgEmbedInner(kind, opt); }
   finally{ MG_DUEL_ACTIVE = false; Sound.duckBGM(false); }
@@ -3875,7 +3944,7 @@ function showTitle(){
       <button id="tNew">はじめから</button>
       <button id="tCont" ${hasAuto?'':'disabled'}>つづきから</button>
       <button id="tLoad">ロード</button>
-      <div class="tRow"><button id="tRemi">回想</button><button id="tGallery">図鑑</button></div>
+      <div class="tRow"><button id="tRemi">回想</button><button id="tGallery">図鑑</button><button id="tHow">あそびかた</button></div>
       <button id="tSet">設定</button>
     </div>
     <div class="tCredit">音楽：魔王魂</div>
@@ -3886,6 +3955,7 @@ function showTitle(){
   on('#tLoad', ()=>openSaveLoad('load'));
   on('#tRemi', ()=>openReminiscence());
   on('#tGallery', ()=>openGallery());
+  on('#tHow', ()=>openTutorial());
   on('#tSet', ()=>openSettings());
   on('#tRec', ()=>openEndList());
 }
@@ -4013,6 +4083,7 @@ function openSettings(back){
     row('BGM', [[true,'ON'],[false,'OFF']], settings.bgm, v=>{ settings.bgm=v; Sound.refresh(); });
     row('効果音', [[true,'ON'],[false,'OFF']], settings.se, v=>{ settings.se=v; });
     row('ボイス', [[true,'ON'],[false,'OFF']], settings.voice, v=>{ settings.voice=v; if(!v) Voice.stop(); });
+    row('話すときの動き', [[true,'ON'],[false,'OFF']], settings.talk!==false, v=>{ settings.talk=v; if(!v) el.chara.classList.remove('talking','talkVol'); });
     row('文字の速さ', [['slow','遅'],['normal','普'],['fast','速'],['instant','瞬']], settings.speed, v=>{ settings.speed=v; });
     const n=document.createElement('div'); n.style.cssText='margin-top:2cqh;font-size:2.9cqw;opacity:.8;line-height:1.6';
     n.textContent='音楽：魔王魂（作曲：森田交一）。ゲーム内の音源ファイルの抽出・再利用は禁止です。';
@@ -4146,7 +4217,7 @@ setBg('bg_office');
 showSplash();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // ===== 更新チェック（公開時は APP_VER と version.json の v と sw.js のキャッシュ名を一緒に上げる） =====
-const APP_VER=50;
+const APP_VER=51;
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
@@ -4191,7 +4262,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpd
 (function(){
   try{
     if(typeof Image==='undefined' || !document.body) return;
-    var files = ["papas_arcade_logo.webp", "ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_arcade_win_date.webp", "cg_drunk_knit.webp", "cg_true01_look_up.webp", "cg_true02_turn_smile.webp", "cg_true03_blush.webp", "cg_true04_teary.webp", "cg_true05_confession.webp", "cg_true06_hold_hands.webp", "cg_true07_lean2.webp", "cg_true08_hug2.webp", "cg_true09_kiss2.webp", "cg_true10_after_kiss.webp", "cg_true11_hug_wide.webp", "cg_true12_kiss_wide.webp", "cg_kouryaku01_idea.webp", "cg_kouryaku02_blush.webp", "cg_kouryaku03_confession.webp", "cg_kouryaku04_smile.webp", "cg_gamer01_focus.webp", "cg_gamer02_win.webp", "cg_gamer03_blush.webp", "cg_gamer04_smile.webp", "cg_ramen01_eat.webp", "cg_ramen02_dream.webp", "cg_ramen03_blush.webp", "cg_ramen04_smile.webp", "cg_friend01_thanks.webp", "cg_friend02_ramen.webp", "cg_friend03_walk.webp", "cg_normal01_thanks.webp", "cg_normal02_wave.webp", "cg_normal03_walk.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece.webp", "satoko_outfit_onepiece_summer.webp", "satoko_outfit_onepiece_winter.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "sub_ayu.webp", "sub_isogai.webp", "title.webp"];
+    var files = ["papas_arcade_logo.webp", "ico_penlight.webp", "mg_bg_city.webp", "mg_bg_sky.webp", "mg_bg_stage.webp", "bg_amusement.webp", "bg_aquarium.webp", "bg_arcade.webp", "bg_aurora.webp", "bg_bowling.webp", "bg_cafe.webp", "bg_campus.webp", "bg_hiking.webp", "bg_italian.webp", "bg_izakaya.webp", "bg_karaoke.webp", "bg_mall.webp", "bg_office.webp", "bg_ramen.webp", "bg_room.webp", "bg_street_night.webp", "bg_vr.webp", "bg_zoo.webp", "cg_arcade_win.webp", "cg_arcade_win_date.webp", "cg_drunk_knit.webp", "cg_true01_look_up.webp", "cg_true02_turn_smile.webp", "cg_true03_blush.webp", "cg_true04_teary.webp", "cg_true05_confession.webp", "cg_true06_hold_hands.webp", "cg_true07_lean2.webp", "cg_true08_hug2.webp", "cg_true09_kiss2.webp", "cg_true10_after_kiss.webp", "cg_true11_hug_wide.webp", "cg_true12_kiss_wide.webp", "cg_kouryaku01_idea.webp", "cg_kouryaku02_blush.webp", "cg_kouryaku03_confession.webp", "cg_kouryaku04_smile.webp", "cg_gamer01_focus.webp", "cg_gamer02_win.webp", "cg_gamer03_blush.webp", "cg_gamer04_smile.webp", "cg_ramen01_eat.webp", "cg_ramen02_dream.webp", "cg_ramen03_blush.webp", "cg_ramen04_smile.webp", "cg_friend01_thanks.webp", "cg_friend02_ramen.webp", "cg_friend03_walk.webp", "cg_normal01_thanks.webp", "cg_normal02_wave.webp", "cg_normal03_walk.webp", "cg_ramen_date.webp", "outfit_casual.webp", "outfit_casual_summer.webp", "outfit_casual_winter.webp", "outfit_clean.webp", "outfit_clean_summer.webp", "outfit_clean_winter.webp", "outfit_knit.webp", "outfit_knit_summer.webp", "outfit_knit_winter.webp", "outfit_shirt.webp", "outfit_shirt_summer.webp", "outfit_shirt_winter.webp", "outfit_sporty.webp", "outfit_sporty_summer.webp", "outfit_sporty_winter.webp", "outfit_street.webp", "outfit_street_summer.webp", "outfit_street_winter.webp", "satoko_blush.webp", "satoko_drunk.webp", "satoko_normal.webp", "satoko_outfit_autumn.webp", "satoko_outfit_hiking.webp", "satoko_outfit_hoodie.webp", "satoko_outfit_hoodie_summer.webp", "satoko_outfit_hoodie_winter.webp", "satoko_outfit_jeans.webp", "satoko_outfit_knit.webp", "satoko_outfit_miniskirt.webp", "satoko_outfit_onepiece2.webp", "satoko_outfit_onepiece_summer2.webp", "satoko_outfit_onepiece_winter2.webp", "satoko_outfit_spring.webp", "satoko_outfit_summer.webp", "satoko_outfit_winter.webp", "satoko_outfit_yukata.webp", "satoko_pout.webp", "satoko_sad.webp", "satoko_smile.webp", "satoko_surprise.webp", "sub_friend.webp", "sub_senpai.webp", "sub_ayu.webp", "sub_isogai.webp", "title.webp"];
     var total = files.length, done = 0, finished = false;
     var bar = document.getElementById('bootBar'), pct = document.getElementById('bootPct'),
         heart = document.getElementById('bootHeart'), box = document.getElementById('bootLoad'),
